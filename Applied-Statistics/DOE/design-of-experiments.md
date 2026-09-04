@@ -1,5 +1,5 @@
 # Design of Experiments
-Rev. 0 | Created: 2026-08-30 | Updated: 2026-08-30 18:20 CDT
+Rev. 1 | Created: 2026-08-30 | Updated: 2026-09-04 08:20 CDT
 
 > The design families of the MathWorks Statistics and Machine Learning Toolbox chapter on design of
 > experiments [[1](#ref-1)], with the same organisation and with every construction implemented in
@@ -723,13 +723,13 @@ ISBN 978-1-119-49249-8.
 
 ## Appendix A. Terminology
 
+- **Basic factor**: a factor whose column comes from the full factorial a fractional design starts
+  from, rather than from a generator.
+- **Centre run**: a run with every continuous factor at the middle of its range.
 - **Confounding**: two effects carried by the same design column, so that no analysis of the
   experiment can separate them.
 - **Defining relation**: the set of products of factor columns that equal the column of ones in a
   fractional factorial design; its shortest word gives the resolution.
-- **Basic factor**: a factor whose column comes from the full factorial a fractional design starts
-  from, rather than from a generator.
-- **Centre run**: a run with every continuous factor at the middle of its range.
 - **Factor**: an input whose value the experimenter sets or records.
 - **Generator**: the product of basic factors that defines an added factor in a fractional
   factorial design.
@@ -737,7 +737,7 @@ ISBN 978-1-119-49249-8.
 - **Response**: the measured output of a run.
 - **Rotatable**: a design whose prediction variance depends only on the distance from the centre of
   the factor space.
+- **Run**: one execution of the experiment at one combination of factor levels; one row of a design.
 - **Star point**: a run of a central composite design that moves one factor off the centre and
   holds the rest at it.
-- **Run**: one execution of the experiment at one combination of factor levels; one row of a design.
 - **Treatment**: a combination of factor levels.
