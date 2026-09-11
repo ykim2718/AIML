@@ -1,5 +1,5 @@
-# Weighted Soft Voting
-Rev. 0 | Created: 2026-09-11 | Updated: 2026-09-11 08:10 CDT
+# Weighted Soft Voting (Korean)
+Rev. 1 | Created: 2026-09-11 | Updated: 2026-09-11 08:20 CDT
 
 ## 1. Purpose
 
