@@ -1,5 +1,5 @@
 # Multivariate Feature Selection
-Rev. 56 | Created: 2026-09-12 | Updated: 2026-09-14 18:23 CDT
+Rev. 57 | Created: 2026-09-12 | Updated: 2026-09-14 18:27 CDT
 
 ## 1. Purpose
 
@@ -176,11 +176,11 @@ Selection instability 는 자료나 method 를 조금만 바꿔도 고른 열이
 
 - **Cross Validation**: 자료를 여러 조각으로 나누어 번갈아 검증에 써서 model 의 일반화 성능을 재는 절차.
 - **MDI (Mean Decrease in Impurity)**: Tree 의 node 분할에서 한 feature 가 줄인 불순도의 합.
+- **Multicollinearity**: 입력 변수들이 서로 강한 선형 관계를 가져, 계수가 개별 변수에 고유하게 배정되지 않는 상태.
 - **Mutual Information**: 한 변수를 알 때 다른 변수의 entropy 가 줄어드는 양.
+- **Overfitting**: Model 이 학습 자료의 잡음까지 학습하여 새 자료에서 성능이 떨어지는 상태.
 - **Permutation Importance**: 한 feature 의 값을 무작위로 섞었을 때의 성능 저하 폭으로 잰 중요도.
-- **XOR 문제**: 두 이진 입력이 서로 다를 때만 1 이 되는 관계. 각 입력은 출력과 상관이 0 이지만 두 입력의 조합은 출력을 완전히 결정한다.
-- **과적합 (Overfitting)**: Model 이 학습 자료의 잡음까지 학습하여 새 자료에서 성능이 떨어지는 상태.
-- **다중공선성 (Multicollinearity)**: 입력 변수들이 서로 강한 선형 관계를 가져, 계수가 개별 변수에 고유하게 배정되지 않는 상태.
+- **XOR Problem**: 두 이진 입력이 서로 다를 때만 1 이 되는 관계. 각 입력은 출력과 상관이 0 이지만 두 입력의 조합은 출력을 완전히 결정한다.
 
 ## Appendix B. Implementation
 
