@@ -1,5 +1,5 @@
 # AI/ML Model Development Engineering Workflow
-Version 9 | Created: 2026-11-19 | Updated: 2026-11-23 17:04 CST
+Version 10 | Created: 2026-11-19 | Updated: 2026-11-23 17:04 CST
 
 ## 1. Purpose
 
@@ -33,7 +33,7 @@ PSM 의 공식 명칭은 Prosom Framework 이고, full name 은 Problem–Soluti
 - So — Solution
 - M — Model
 
-첫 단계 PSM (Problem Statement, Solutions, Model Candidates) 은 방향을 합의하고 (Direction Alignment), 둘째 단계 EVD (Evidence-Based Decision) 는 근거로 결정하며, 셋째 단계 Deployment 는 운영 환경에 넘긴다 (Production Delivery). 단계별 작업은 아래 Table 1 이다.
+첫 단계 PSM (Prosom Framework) 은 방향을 합의하고 (Direction Alignment), 둘째 단계 EVD (Evidence-Based Decision) 는 근거로 결정하며, 셋째 단계 Deployment 는 운영 환경에 넘긴다 (Production Delivery). 단계별 작업은 아래 Table 1 이다.
 
 Table 1. Activities by stage
 
