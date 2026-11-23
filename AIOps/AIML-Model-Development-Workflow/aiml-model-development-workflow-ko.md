@@ -1,5 +1,5 @@
 # AI/ML Model Development Engineering Workflow
-Version 8 | Created: 2026-11-19 | Updated: 2026-11-19 18:11 CST
+Version 9 | Created: 2026-11-19 | Updated: 2026-11-23 17:04 CST
 
 ## 1. Purpose
 
@@ -26,6 +26,12 @@ Workflow 는 아래 Fig 1 이다.
 <img src="aiml-model-development-workflow-ko_fig/workflow.png" width="800" style="max-width: 100%;" alt="Fig 1">
 
 Fig 1. AI/ML Model Development | Engineering Workflow
+
+PSM 의 공식 명칭은 Prosom Framework 이고, full name 은 Problem–Solution–Model Framework 이다. Prosom 의 각 부분은 아래이다.
+
+- Pro — Problem
+- So — Solution
+- M — Model
 
 첫 단계 PSM (Problem Statement, Solutions, Model Candidates) 은 방향을 합의하고 (Direction Alignment), 둘째 단계 EVD (Evidence-Based Decision) 는 근거로 결정하며, 셋째 단계 Deployment 는 운영 환경에 넘긴다 (Production Delivery). 단계별 작업은 아래 Table 1 이다.
 
