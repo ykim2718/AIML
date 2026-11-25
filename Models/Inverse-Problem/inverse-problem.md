@@ -1,5 +1,5 @@
 # Inverse Problem and Model Inversion
-Version 83 | Created: 2026-10-25 | Updated: 2026-11-07 13:46 UTC
+Version 84 | Created: 2026-10-25 | Updated: 2026-11-25 23:03 UTC
 
 - [1. Definition](#1-definition)
   - [1.1 Forward problem and inverse problem](#11-forward-problem-and-inverse-problem)
@@ -250,7 +250,7 @@ The size of each matrix is as follows.
 
 $\mathbf{P}$ and $\mathbf{Q}$ are the matrices whose columns are the loadings obtained by regressing the input and the output on the score, and $\mathbf{E}$ and $\mathbf{F}$ are the residuals of the input and the output left unexplained by the $A$ scores.
 
-Given a target output $\mathbf{y}^{\ast}$, the minimum-norm solution method of PLS inversion solves the equation $\mathbf{Q}\mathbf{t} = \mathbf{y}^{\ast}$ for the score vector $\mathbf{t} \in \mathbb{R}^{A}$ with the pseudo-inverse and maps the score back through the loading to recover the input. The definition and computation of the pseudo-inverse are in the [Pseudo-Inverse Primer](../../Math/Linear-Algebra/Pseudo-Inverse/pseudo-inverse-primer-ko.md) (Korean only).
+Given a target output $\mathbf{y}^{\ast}$, the minimum-norm solution method of PLS inversion solves the equation $\mathbf{Q}\mathbf{t} = \mathbf{y}^{\ast}$ for the score vector $\mathbf{t} \in \mathbb{R}^{A}$ with the pseudo-inverse and maps the score back through the loading to recover the input. The definition and computation of the pseudo-inverse are in the [Pseudo-Inverse Primer](https://github.com/ykim2718/Math/blob/main/Linear-Algebra/Pseudo-Inverse/pseudo-inverse-primer-ko.md) (Korean only).
 
 ```math
 \mathbf{t}^{\ast} = \mathbf{Q}^{+}\mathbf{y}^{\ast} \hspace{19em} (5)
@@ -405,7 +405,7 @@ The result of inversion is a proposal made under the assumption that the model i
 <a id="ref-18"></a>
 [18] Chung, H., Kim, J., McCann, M. T., Klasky, M. L., Ye, J. C. (2023). [Diffusion posterior sampling for general noisy inverse problems](https://doi.org/10.48550/arXiv.2209.14687). International Conference on Learning Representations.<br>
 <a id="ref-19"></a>
-[19] yRocket. (2026). [Scores in Partial Least Squares](https://github.com/ykim2718/AIML/blob/main/Math/Regression/PLS/partial-least-squares-scores-ko.md). *AIML repository*, GitHub.
+[19] yRocket. (2026). [Scores in Partial Least Squares](https://github.com/ykim2718/Math/blob/main/Regression/PLS/partial-least-squares-scores-ko.md). *Math repository*, GitHub.
 
 ---
 
