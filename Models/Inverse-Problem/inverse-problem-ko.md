@@ -1,5 +1,5 @@
 # Inverse Problem and Model Inversion
-Version 170 | Created: 2026-08-28 | Updated: 2026-11-07 13:46 UTC
+Version 171 | Created: 2026-08-28 | Updated: 2026-11-25 23:03 UTC
 
 - [1. Definition](#1-definition)
   - [1.1 Forward problem and inverse problem](#11-forward-problem-and-inverse-problem)
@@ -250,7 +250,7 @@ PLS 는 학습 표본 $N$ 개의 입력 $\mathbf{x}$ 와 출력 $\mathbf{y}$ 를
 
 $\mathbf{P}$ 와 $\mathbf{Q}$ 는 입력과 출력을 각각 score 에 회귀해 얻은 loading 을 열로 모은 행렬이고, $\mathbf{E}$ 와 $\mathbf{F}$ 는 score $A$ 개로 설명되지 않고 남은 입력과 출력의 잔차이다.
 
-목표 출력 $\mathbf{y}^{\ast}$ 가 주어지면, PLS inversion 의 Minimum-norm solution 방법은 score vector $\mathbf{t} \in \mathbb{R}^{A}$ 에 대한 방정식 $\mathbf{Q}\mathbf{t} = \mathbf{y}^{\ast}$ 를 pseudo-inverse 로 풀고, 얻은 score 를 loading 으로 되돌려 입력을 복원한다. Pseudo-inverse 의 정의와 계산은 [Pseudo-Inverse Primer](../../Math/Linear-Algebra/Pseudo-Inverse/pseudo-inverse-primer-ko.md) 에 있다.
+목표 출력 $\mathbf{y}^{\ast}$ 가 주어지면, PLS inversion 의 Minimum-norm solution 방법은 score vector $\mathbf{t} \in \mathbb{R}^{A}$ 에 대한 방정식 $\mathbf{Q}\mathbf{t} = \mathbf{y}^{\ast}$ 를 pseudo-inverse 로 풀고, 얻은 score 를 loading 으로 되돌려 입력을 복원한다. Pseudo-inverse 의 정의와 계산은 [Pseudo-Inverse Primer](https://github.com/ykim2718/Math/blob/main/Linear-Algebra/Pseudo-Inverse/pseudo-inverse-primer-ko.md) 에 있다.
 
 ```math
 \mathbf{t}^{\ast} = \mathbf{Q}^{+}\mathbf{y}^{\ast} \hspace{19em} (5)
@@ -405,7 +405,7 @@ Inversion 의 결과는 model 이 참이라는 가정 아래 나온 제안이므
 <a id="ref-18"></a>
 [18] Chung, H., Kim, J., McCann, M. T., Klasky, M. L., Ye, J. C. (2023). [Diffusion posterior sampling for general noisy inverse problems](https://doi.org/10.48550/arXiv.2209.14687). International Conference on Learning Representations.<br>
 <a id="ref-19"></a>
-[19] yRocket. (2026). [Scores in Partial Least Squares](https://github.com/ykim2718/AIML/blob/main/Math/Regression/PLS/partial-least-squares-scores-ko.md). *AIML repository*, GitHub.
+[19] yRocket. (2026). [Scores in Partial Least Squares](https://github.com/ykim2718/Math/blob/main/Regression/PLS/partial-least-squares-scores-ko.md). *Math repository*, GitHub.
 
 ---
 
