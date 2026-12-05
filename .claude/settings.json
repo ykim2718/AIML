@@ -9,7 +9,8 @@
   },
   "enabledPlugins": {
     "yrocket-md-doc@claude-configuration": true,
-    "yrocket-coding@claude-configuration": true
+    "yrocket-coding@claude-configuration": true,
+    "yrocket-slides@claude-configuration": true
   },
   "env": {
     "TZ": "America/Chicago"
