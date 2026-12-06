@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 6 | Created: 2026-12-06 | Updated: 2026-12-06 04:36 CST
+Version 7 | Created: 2026-12-06 | Updated: 2026-12-06 04:44 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -30,7 +30,7 @@ Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시�
 - 이 문서는 wafer profile model 의 R² score 가 목표에 못 미치는 원인을 Problem Statement 네 개로 나누고, Problem 마다 해결책 후보를 출처와 함께 정리한 PSM 표를 제공한다.
 - P1 과 P2 는 데이터 측면의 원인이고, P3 와 P4 는 model 측면의 원인이다.
 - P1 에는 입력 feature 에 남은 신호를 살리는 후보 4 개, P2 에는 학습 기간 밖으로 이동한 입력에 대응하는 후보 5 개를 둔다.
-- P3 에는 13 개 위치를 적은 수의 표현으로 묶는 후보 4 개, P4 에는 y 사이 관계 (profile 모양, 합 = 0) 를 학습하는 후보 5 개를 둔다.
+- P3 에는 M 개 위치를 적은 수의 표현으로 묶는 후보 4 개, P4 에는 y 사이 관계 (profile 모양, 합 = 0) 를 학습하는 후보 5 개를 둔다.
 
 ## 3. Notation
 
@@ -38,17 +38,18 @@ Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시�
 
 Table 1. Notation
 
-| Symbol              | Meaning                                                              |
-| :-----------------: | :------------------------------------------------------------------: |
-| x ∈ R^p             | wafer 하나의 입력 feature vector                                     |
-| p                   | 입력 feature 의 수                                                   |
-| y ∈ R^13            | wafer 하나의 위치별 편차 (위치 두께 − wafer 평균) 13 개              |
-| 13p                 | 13 개 위치를 독립 회귀로 풀 때 따로 추정하는 계수의 수               |
-| K                   | profile 을 압축한 score 의 수 (K &lt; 13)                            |
-| Kp                  | score K 개를 예측할 때 추정하는 계수의 수                            |
-| L<sub>diff</sub>    | 이웃 위치의 예측 차이와 실측 차이가 같도록 더하는 손실 항            |
-| L<sub>shape</sub>   | 예측 profile 과 실측 profile 의 상관을 넣은 손실 항                  |
-| L<sub>sum</sub>     | 예측 13 개의 합을 0 으로 당기는 벌점 항                              |
+| Symbol            | Meaning                                                   |
+| :---------------: | :-------------------------------------------------------: |
+| x ∈ R^p           | wafer 하나의 입력 feature vector                          |
+| p                 | 입력 feature 의 수                                        |
+| y ∈ R^M           | wafer 하나의 위치별 편차 (위치 두께 − wafer 평균) M 개    |
+| M                 | wafer 한 장에서 측정하는 위치의 수                        |
+| Mp                | M 개 위치를 독립 회귀로 풀 때 따로 추정하는 계수의 수     |
+| K                 | profile 을 압축한 score 의 수 (K &lt; M)                  |
+| Kp                | score K 개를 예측할 때 추정하는 계수의 수                 |
+| L<sub>diff</sub>  | 이웃 위치의 예측 차이와 실측 차이가 같도록 더하는 손실 항 |
+| L<sub>shape</sub> | 예측 profile 과 실측 profile 의 상관을 넣은 손실 항       |
+| L<sub>sum</sub>   | 예측 M 개의 합을 0 으로 당기는 벌점 항                    |
 
 ## 4. Problem Statement
 
@@ -60,7 +61,7 @@ Table 2. Problem statement
 | :-: | :---------------: |
 | P1  | 위치별 편차 (위치 두께 − wafer 평균) 는 공통 성분이 빠져, 가장자리 위치 는 x 로 설명되는 신호가 작아 SNR 이 낮고, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
 | P2  | 함께 움직이는 입력 feature 가 학습 기간에 없던 범위로 이동해 (non-stationarity), 학습 기간 이후 wafer 의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
-| P3  | 13 개 위치를 정보를 나누지 않는 독립 회귀로 풀어 계수 13p 개를 따로 추정해, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
+| P3  | M 개 위치를 정보를 나누지 않는 독립 회귀로 풀어 계수 Mp 개를 따로 추정해, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
 | P4  | 학습 손실 을 y 마다 독립으로 계산해 y 사이 관계 (profile 모양, 합 = 0) 를 보지 않아, profile 모양의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
 
 &lt;현재값&gt; 과 &lt;목표값&gt; 은 과제에서 측정한 값으로 바꾸어 채운다.
@@ -170,12 +171,12 @@ Table 3. Wafer profile model PSM table
 [[9](#ref-9)]
 
 </td></tr>
-<tr><td align="center" rowspan="4">P3</td><td align="center">1</td><td align="center">PCA 기반 profile 압축 예측 (보강)</td><td align="center">PLS (Partial Least Squares)</td><td align="center">13 개 위치를 score K 개 (K &lt; 13) 로 <b>압축</b>해 예측하면, 계수가 13p 개에서 <b>Kp</b> 개로 줄고 위치 사이 상관이 score 에 담긴다. x 와 profile score 의 <b>공분산</b>이 최대인 방향으로 압축과 회귀를 한 번에 푼다. 단, K 를 출력 <b>분산</b> 기준만으로 고르면 국소 거동이 빠질 수 있다.</td><td align="center">2001 / 미확인 (보강분)</td><td align="center">
+<tr><td align="center" rowspan="4">P3</td><td align="center">1</td><td align="center">PCA 기반 profile 압축 예측 (보강)</td><td align="center">PLS (Partial Least Squares)</td><td align="center">M 개 위치를 score K 개 (K &lt; M) 로 <b>압축</b>해 예측하면, 계수가 Mp 개에서 <b>Kp</b> 개로 줄고 위치 사이 상관이 score 에 담긴다. x 와 profile score 의 <b>공분산</b>이 최대인 방향으로 압축과 회귀를 한 번에 푼다. 단, K 를 출력 <b>분산</b> 기준만으로 고르면 국소 거동이 빠질 수 있다.</td><td align="center">2001 / 미확인 (보강분)</td><td align="center">
 
 [[10](#ref-10)] [[11](#ref-11)]
 
 </td></tr>
-<tr><td align="center">2</td><td align="center">Zernike 기저 profile 표현</td><td align="center">Zernike 계수 Ridge</td><td align="center">profile 을 Zernike <b>계수</b> 몇 개로 표현해 예측하면, 계수가 줄고 13 개 위치가 하나의 <b>매끄러운 면</b>으로 묶인다. 원판 위의 <b>직교 기저</b>이고 <b>데이터와 무관</b>하게 정해져, 데이터가 적어도 흔들리지 않는다.</td><td align="center">1976</td><td align="center">
+<tr><td align="center">2</td><td align="center">Zernike 기저 profile 표현</td><td align="center">Zernike 계수 Ridge</td><td align="center">profile 을 Zernike <b>계수</b> 몇 개로 표현해 예측하면, 계수가 줄고 M 개 위치가 하나의 <b>매끄러운 면</b>으로 묶인다. 원판 위의 <b>직교 기저</b>이고 <b>데이터와 무관</b>하게 정해져, 데이터가 적어도 흔들리지 않는다.</td><td align="center">1976</td><td align="center">
 
 [[12](#ref-12)]
 
@@ -185,12 +186,12 @@ Table 3. Wafer profile model PSM table
 [[13](#ref-13)]
 
 </td></tr>
-<tr><td align="center">4</td><td align="center">공간 GP profile 표현 (신규)</td><td align="center">Additive GP (ST)</td><td align="center">13 개 위치를 위치 사이 <b>공간 상관</b> (kernel) 로 묶은 하나의 함수로 표현하면, 이웃 위치가 정보를 나눠 위치별 추정이 안정된다. Zernike 와 달리 기저를 <b>데이터</b>로 정한다. wafer profile 모니터링 사례이며, x 로 예측한 VM 사례는 아니다.</td><td align="center">2016</td><td align="center">
+<tr><td align="center">4</td><td align="center">공간 GP profile 표현 (신규)</td><td align="center">Additive GP (ST)</td><td align="center">M 개 위치를 위치 사이 <b>공간 상관</b> (kernel) 로 묶은 하나의 함수로 표현하면, 이웃 위치가 정보를 나눠 위치별 추정이 안정된다. Zernike 와 달리 기저를 <b>데이터</b>로 정한다. wafer profile 모니터링 사례이며, x 로 예측한 VM 사례는 아니다.</td><td align="center">2016</td><td align="center">
 
 [[14](#ref-14)]
 
 </td></tr>
-<tr><td align="center" rowspan="5">P4</td><td align="center">1</td><td align="center">이웃 차분 손실</td><td align="center">Multi-output MLP (차분 손실)</td><td align="center">이웃 위치의 <b>예측 차이</b>가 <b>실측 차이</b>와 같도록 손실 항 L<sub>diff</sub> 을 더해, 국소 <b>기울기</b>를 학습한다. 13 개 출력을 <b>한 model</b> 이 내므로 출력 사이 손실을 <b>gradient</b> 로 직접 최적화한다.</td><td align="center">2016</td><td align="center">
+<tr><td align="center" rowspan="5">P4</td><td align="center">1</td><td align="center">이웃 차분 손실</td><td align="center">Multi-output MLP (차분 손실)</td><td align="center">이웃 위치의 <b>예측 차이</b>가 <b>실측 차이</b>와 같도록 손실 항 L<sub>diff</sub> 을 더해, 국소 <b>기울기</b>를 학습한다. M 개 출력을 <b>한 model</b> 이 내므로 출력 사이 손실을 <b>gradient</b> 로 직접 최적화한다.</td><td align="center">2016</td><td align="center">
 
 [[15](#ref-15)]
 
@@ -200,12 +201,12 @@ Table 3. Wafer profile model PSM table
 [[16](#ref-16)]
 
 </td></tr>
-<tr><td align="center">3</td><td align="center">합 = 0 제약 손실</td><td align="center">합 = 0 penalty 를 더한 multi-output Ridge (Huber)</td><td align="center">편차는 정의상 13 개의 <b>합이 0</b> 이므로, 예측의 합을 0 으로 당기는 <b>벌점</b> L<sub>sum</sub> 을 더해 이 관계를 지킨다. 기존 model 은 y 마다 <b>Huber 가중</b>이 달라 합 = 0 이 깨질 수 있어, 벌점 항 하나만 더한다.</td><td align="center">2019</td><td align="center">
+<tr><td align="center">3</td><td align="center">합 = 0 제약 손실</td><td align="center">합 = 0 penalty 를 더한 multi-output Ridge (Huber)</td><td align="center">편차는 정의상 M 개의 <b>합이 0</b> 이므로, 예측의 합을 0 으로 당기는 <b>벌점</b> L<sub>sum</sub> 을 더해 이 관계를 지킨다. 기존 model 은 y 마다 <b>Huber 가중</b>이 달라 합 = 0 이 깨질 수 있어, 벌점 항 하나만 더한다.</td><td align="center">2019</td><td align="center">
 
 [[17](#ref-17)]
 
 </td></tr>
-<tr><td align="center">4</td><td align="center">측정 위치 graph 기반 예측 (보강)</td><td align="center">GCN (Graph Convolutional Network) (AI)</td><td align="center">13 개 위치를 이웃 <b>graph</b> 로 이어 예측하면, 이웃 정보가 <b>전달</b>되어 예측이 이웃과 어긋나지 않는다. 측정 위치의 <b>배치</b>를 graph 연결로 직접 넣는다. 49 점 두께 VM 에서 graph model 의 오차가 가장 작았고, 이웃 정의는 측정 <b>배치</b>와 맞춰야 한다.</td><td align="center">2017 / 미확인 (보강분)</td><td align="center">
+<tr><td align="center">4</td><td align="center">측정 위치 graph 기반 예측 (보강)</td><td align="center">GCN (Graph Convolutional Network) (AI)</td><td align="center">M 개 위치를 이웃 <b>graph</b> 로 이어 예측하면, 이웃 정보가 <b>전달</b>되어 예측이 이웃과 어긋나지 않는다. 측정 위치의 <b>배치</b>를 graph 연결로 직접 넣는다. 49 점 두께 VM 에서 graph model 의 오차가 가장 작았고, 이웃 정의는 측정 <b>배치</b>와 맞춰야 한다.</td><td align="center">2017 / 미확인 (보강분)</td><td align="center">
 
 [[18](#ref-18)] [[11](#ref-11)]
 
