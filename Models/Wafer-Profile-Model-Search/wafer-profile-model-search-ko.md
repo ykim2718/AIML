@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 7 | Created: 2026-12-06 | Updated: 2026-12-06 04:44 CST
+Version 8 | Created: 2026-12-06 | Updated: 2026-12-06 04:52 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -18,7 +18,7 @@ Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시�
 **Goal**:
 
 - 원인을 Problem Statement 네 개 (P1, P2, P3, P4) 로 나눈다.
-- Problem 마다 해결 방법 (Method), model 후보 (Models), 작동 원리와 후보로 둔 근거 (Mechanism), 연도, 출처를 한 표에서 고를 수 있게 한다.
+- Problem 마다 해결 방법 (Solution), model 후보 (Models) 를 고를 수 있게 한다.
 
 **Non-Goal**:
 
@@ -68,7 +68,7 @@ Table 2. Problem statement
 
 ## 5. Taxonomy and its Hierarchy
 
-해결책 후보 18 개는 원인의 측면과 목표에 못 미치는 R² score 의 두 축으로 나뉘고, Problem, Method, Model 의 세 층으로 내려간다. 두 축은 아래 [Fig 1](#fig-1) 이다.
+해결책 후보 18 개는 원인의 측면과 목표에 못 미치는 R² score 의 두 축으로 나뉘고, Problem, Solution, Model 의 세 층으로 내려간다. 두 축은 아래 [Fig 1](#fig-1) 이다.
 
 ```text
 AXIS                     VALUES
@@ -83,10 +83,10 @@ Fig 1. Two axes of the problem statements
 - Cause side 는 Table 2 의 각 Problem Statement 끝 괄호에 적은 측면이다.
 - R2 score below goal 은 각 Problem Statement 에서 목표에 못 미치는 R² score 이다.
 
-Problem 하나에 Method 를 여럿 두고 (one-to-many relationship), Method 하나에 model 후보를 하나 둔다. 세 층은 아래 [Fig 2](#fig-2) 이다.
+Problem 하나에 Solution 를 여럿 두고 (one-to-many relationship), Solution 하나에 model 후보를 하나 둔다. 세 층은 아래 [Fig 2](#fig-2) 이다.
 
 ```text
-PROBLEM   METHOD                                   MODELS
+PROBLEM   SOLUTION                                 MODELS
 
 P1    >   1 Representation learning            >   Autoencoder latent vector + Ridge
           2 Input history feature              >   Distributed-lag Ridge
@@ -112,10 +112,10 @@ P4    >   1 Neighbor difference loss           >   Multi-output MLP (difference 
 ```
 
 <a id="fig-2"></a>
-Fig 2. Problem, method and model candidate hierarchy
+Fig 2. Problem, solution and model candidate hierarchy
 
-- Problem 에서 Method 로 내려가면 원인 하나에 해결 방법이 여럿으로 늘어난다.
-- Method 에서 Models 로 내려가면 해결 방법 하나가 시험할 model 하나로 정해진다.
+- Problem 에서 Solution 로 내려가면 원인 하나에 해결 방법이 여럿으로 늘어난다.
+- Solution 에서 Models 로 내려가면 해결 방법 하나가 시험할 model 하나로 정해진다.
 
 ### 5.1 Comparison
 
@@ -125,7 +125,7 @@ Problem 마다 해결책 후보를 견주면 아래 Table 3 이다.
 Table 3. Wafer profile model PSM table
 
 <table>
-<tr><th align="center">Problem</th><th align="center">No.</th><th align="center">Method</th><th align="center">Models</th><th align="center">Mechanism</th><th align="center">Year</th><th align="center">Source</th></tr>
+<tr><th align="center">Problem</th><th align="center">No.</th><th align="center">Solution</th><th align="center">Models</th><th align="center">Mechanism</th><th align="center">Year</th><th align="center">Source</th></tr>
 <tr><td align="center" rowspan="4">P1</td><td align="center">1</td><td align="center">표현 학습</td><td align="center">Autoencoder 잠재 벡터 + Ridge</td><td align="center">상관 기준으로 고른 feature 만 쓰면, 하나씩은 상관이 약하지만 <b>함께</b> 편차를 설명하는 정보가 버려진다. 입력 feature <b>전체</b>를 압축한 <b>잠재 벡터</b>를 입력으로 쓰면 버려지던 정보가 신호로 설명된다. 잠재 벡터 크기만큼만 입력이 늘어 계수 수가 적고, <b>y 없이</b> 학습 데이터의 x 만으로 만든다 (test 입력은 쓰지 않는다).</td><td align="center">2006</td><td align="center">
 
 [[1](#ref-1)]
@@ -219,7 +219,7 @@ Table 3. Wafer profile model PSM table
 </table>
 
 - Models 끝의 (AI), (ML), (ST) 는 후보의 계열 표시이다.
-- Method 의 (신규) 는 새로 추가한 후보, (보강) 은 출처를 더한 후보이다.
+- Solution 의 (신규) 는 새로 추가한 후보, (보강) 은 출처를 더한 후보이다.
 - P4-3 의 출처 [[17](#ref-17)] 은 같은 방법이 아니라 합 제약을 지키는 예측 (forecast reconciliation) 이라는 같은 개념의 문헌이다.
 - Year 의 "미확인" 은 SSRN preprint [[11](#ref-11)] 의 게시 연도를 확인하지 못한 것이다.
 
