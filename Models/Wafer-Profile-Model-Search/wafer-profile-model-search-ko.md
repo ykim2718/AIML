@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 23 | Created: 2026-12-06 | Updated: 2026-12-06 13:25 CST
+Version 24 | Created: 2026-12-06 | Updated: 2026-12-06 13:39 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -7,7 +7,7 @@ Version 23 | Created: 2026-12-06 | Updated: 2026-12-06 13:25 CST
 - [4. Problem Statement](#4-problem-statement)
 - [5. Taxonomy and its Hierarchy](#5-taxonomy-and-its-hierarchy)
     - [5.1 Comparison](#51-comparison)
-    - [5.2 Distribution Shift Types](#52-distribution-shift-types)
+    - [5.2 Distribution Shift & Extrapolation](#52-distribution-shift--extrapolation)
     - [5.3 P3 and P4 Boundary](#53-p3-and-p4-boundary)
     - [5.4 Output Constraint](#54-output-constraint)
 - [References](#references)
@@ -33,8 +33,8 @@ Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시�
 
 - 이 문서는 wafer profile model 의 R² score 가 목표에 못 미치는 원인 가설을 Data와 Model 측면의 Problem Statement 로 나누고, Problem 마다 해결 방법과 model 후보를 근거 수준 (evidence level) 과 출처와 함께 정리한 PSM 표를 제공한다.
 - P1 과 P2 는 데이터 측면의 가설이고, P3 와 P4 는 model 측면의 가설이다.
-- P1 (Input Information Utilization) 에는 입력에 남은 정보를 쓰는 Solution 5 개, P2 (Distribution Shift) 에는 학습 기간 이후의 분포 변화에 대응하는 Solution 6 개를 둔다.
-- P3 (Shared Output Representation) 에는 M 개 위치를 적은 수의 공통 표현으로 묶는 Solution 6 개, P4 (Output Relationship Modeling) 에는 y 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 학습하는 Solution 5 개를 둔다.
+- P1 (Insufficient Input Information Utilization) 에는 입력에 남은 정보를 쓰는 Solution 5 개, P2 (Distribution Shift & Extrapolation) 에는 covariate shift, concept drift, extrapolation 에 나누어 대응하는 Solution 7 개를 둔다.
+- P3 (Inefficient Output Representation) 에는 M 개 위치를 적은 수의 공통 표현으로 묶는 Solution 6 개, P4 (Insufficient Output Dependency Modeling) 에는 y 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 학습하는 Solution 5 개를 둔다.
 - 예측 M 개의 합을 0 으로 맞추는 zero-sum projection 은 모든 model 에 공통으로 적용하는 output constraint 로 따로 둔다.
 - Solution 하나에는 model 후보를 하나 이상 둔다.
 
@@ -66,16 +66,19 @@ Table 2. Problem statement
 
 | #   | Name                         | Problem Statement |
 | :-: | :--------------------------: | :---------------: |
-| P1  | Input Information Utilization | 상관 기준 feature 선택, 선형 model, 요약 통계 feature 로는 쓰지 못하는 정보가 입력 x 에 남아, x 로 설명되는 신호가 작은 위치 (가장자리 위치 등) 의 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
-| P2  | Distribution Shift           | 학습 기간 이후 입력 분포나 x-y 관계가 학습 기간과 달라져, 학습 기간 이후 wafer 의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
-| P3  | Shared Output Representation | M 개 위치를 정보를 나누지 않는 독립 회귀로 풀어 계수 Mp 개를 따로 추정해, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
-| P4  | Output Relationship Modeling | 학습 손실을 y 마다 독립으로 계산해 y 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 보지 않아, profile 단위 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
+| P1  | Insufficient Input Information Utilization | 입력 x 에 정보가 있지만 상관 기준 feature 선택, 선형 model, 요약 통계 feature 로는 그 정보를 다 쓰지 못해, x 로 설명되는 신호가 작은 위치 (가장자리 위치 등) 의 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
+| P2  | Distribution Shift & Extrapolation | 학습 기간 이후 입력 분포 P(x) 가 바뀌거나 (covariate shift), x-y 관계 P(y \| x) 가 바뀌거나 (concept drift), 입력이 학습 데이터가 덮지 않은 범위로 나가 (extrapolation), 학습 기간 이후 wafer 의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
+| P3  | Inefficient Output Representation | M 개 위치를 정보를 나누지 않는 독립 회귀로 풀어 계수 Mp 개를 따로 추정해, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
+| P4  | Insufficient Output Dependency Modeling | 학습 손실을 y 마다 독립으로 계산해 y 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 보지 않아, profile 단위 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
 
 &lt;현재값&gt; 과 &lt;목표값&gt; 은 과제에서 측정한 값으로 바꾸어 채운다.
 
+- P1 은 기존 입력 데이터만 쓰는 조건에서, 입력에 있는 정보를 feature engineering 이나 model 이 다 쓰지 못하는 문제 (information underutilization) 이다.
+- 입력 데이터 자체에 필요한 정보가 없는 문제 (information insufficiency) 는 새 센서나 공정 데이터를 더해야 풀리며, Table 3 의 Solution 으로는 풀리지 않는다.
+
 ## 5. Taxonomy and its Hierarchy
 
-해결책 후보 22 개는 원인의 측면, 공간 집계 수준, 평가 기간의 세 축으로 나뉘고, Problem, Solution, Model 의 세 층으로 내려간다. 세 축은 아래 [Fig 1](#fig-1) 이다.
+해결책 후보 23 개는 원인의 측면, 공간 집계 수준, 평가 기간의 세 축으로 나뉘고, Problem, Solution, Model 의 세 층으로 내려간다. 세 축은 아래 [Fig 1](#fig-1) 이다.
 
 ```text
 AXIS                     VALUES
@@ -104,12 +107,16 @@ P1    >   1 Unsupervised representation    >   PCA + Ridge | Autoencoder + Ridge
           4 Temporal feature extraction    >   Distributed-lag Ridge | TCN | LSTM
           5 Sensor graph learning          >   GCN | GAT
 
-P2    >   1 Stationarity transformation    >   Detrended Ridge | Differenced Ridge
-          2 Invariant learning             >   IRM-regularized regression
-          3 Sample weighting               >   Time-decay weighted Ridge | Density-ratio weighted Ridge
-          4 State-dependent learning       >   Multi-state VM | Mixture of experts
-          5 Dynamic modeling               >   State-space model | Dynamic regression
-          6 Structural extrapolation       >   Physics-informed regression
+P2    >   (Covariate shift)
+          1 Importance weighting           >   Density-ratio weighted Ridge
+          (Concept drift)
+          2 Recency weighting              >   Time-decay weighted Ridge
+          3 State-dependent learning       >   Multi-state VM | Mixture of experts
+          4 Dynamic modeling               >   State-space model | Dynamic regression
+          5 Invariant learning             >   IRM-regularized regression
+          (Extrapolation)
+          6 Stationarity transformation    >   Detrended Ridge | Differenced Ridge
+          7 Structural extrapolation       >   Physics-informed regression
 
 P3    >   1 Statistical basis              >   PCA + Ridge
           2 Spatial basis                  >   Zernike + Ridge | RBF + Ridge
@@ -166,32 +173,37 @@ Table 3. Wafer profile model PSM table
 [[9](#ref-9)] [[10](#ref-10)] [[11](#ref-11)]
 
 </td></tr>
-<tr><td align="center" rowspan="6">P2</td><td align="center">1</td><td align="center">Stationarity Transformation</td><td align="center">Detrended Ridge,<br>Differenced Ridge</td><td align="center">입력의 시간 <b>추세</b>를 빼거나 <b>차분</b>하면 입력이 stationary 에 가까워져, 학습 때와 같은 범위의 입력으로 예측한다. 추세는 <b>학습 데이터</b>로만 추정한다. 여러 feature 의 공통 추세를 빼므로 <b>공선성</b>도 줄어든다.</td><td align="center">E4</td><td align="center">
+<tr><td align="center" rowspan="7">P2</td><td align="center">1</td><td align="center">Importance Weighting</td><td align="center">Density-ratio Weighted Ridge</td><td align="center">Covariate shift 에 대응한다. 학습 기간 <b>마지막 구간</b>의 입력 분포와 닮은 학습 샘플에 큰 가중을 주어, 입력 분포 P(x) 차이로 생기는 오차를 줄인다. 가중치를 <b>밀도비</b>로 두면 가중 손실의 최소화가 기준 분포 기준 오차의 최소화와 같다. 기준 입력이 학습 입력 범위 안에 있어야 밀도비가 정해지며, test 입력은 쓰지 않는다.</td><td align="center">E4</td><td align="center">
 
 [[12](#ref-12)]
 
 </td></tr>
-<tr><td align="center">2</td><td align="center">Invariant Learning</td><td align="center">IRM-regularized Regression</td><td align="center">학습 데이터를 여러 <b>기간</b>으로 나누고 기간마다의 최적 계수가 같아지도록 <b>벌점</b>을 손실에 더해, 특정 기간에만 맞는 <b>우연 관계</b>를 덜 쓴다. 기간이 바뀌어도 유지되는 x-y 관계만 남아, 입력이 이동해도 관계가 덜 깨진다.</td><td align="center">E4</td><td align="center">
+<tr><td align="center">2</td><td align="center">Recency Weighting</td><td align="center">Time-decay Weighted Ridge</td><td align="center">Concept drift 에 대응한다. <b>최근 wafer</b> 에 큰 가중을 주어 학습이 끝나는 시점의 x-y 관계 P(y | x) 에 맞춘다. 가중치를 시간에 따라 지수적으로 줄여, <b>감쇠율</b> 하나로 과거 반영 정도를 정한다.</td><td align="center">E4</td><td align="center">
 
 [[13](#ref-13)]
 
 </td></tr>
-<tr><td align="center">3</td><td align="center">Sample Weighting</td><td align="center">Time-decay Weighted Ridge,<br>Density-ratio Weighted Ridge</td><td align="center">학습 샘플마다 가중을 달리 준다. 시간 감쇠 가중은 <b>최근 wafer</b> 에 큰 가중을 주어 학습이 끝나는 시점의 x-y 관계에 맞춘다. 밀도비 가중은 학습 기간 <b>마지막 구간</b>의 입력 분포와 닮은 샘플에 큰 가중을 주어 입력 분포 차이로 생기는 오차를 줄인다. test 입력은 쓰지 않는다.</td><td align="center">E4</td><td align="center">
+<tr><td align="center">3</td><td align="center">State-dependent Learning</td><td align="center">Multi-state VM,<br>Mixture of Experts</td><td align="center">Concept drift 에 대응한다. PM 이나 열화로 장비 상태가 바뀌면 하나의 분포로 학습한 x-y 관계가 맞지 않는다. Multi-state VM 은 학습 데이터를 여러 <b>operating state</b> 로 나누어 상태마다 관계를 학습하고, mixture of experts 는 gate 가 입력에 따라 상태별 <b>expert</b> model 을 섞는다. 장비 상태 변화를 <b>분포 이동</b>이 아닌 <b>상태 전환</b>으로 다룬다.</td><td align="center">E3</td><td align="center">
 
 [[14](#ref-14)] [[15](#ref-15)]
 
 </td></tr>
-<tr><td align="center">4</td><td align="center">State-dependent Learning</td><td align="center">Multi-state VM,<br>Mixture of Experts</td><td align="center">PM 이나 열화로 장비 상태가 바뀌면 하나의 분포로 학습한 x-y 관계가 맞지 않는다. Multi-state VM 은 학습 데이터를 여러 <b>operating state</b> 로 나누어 상태마다 관계를 학습하고, mixture of experts 는 gate 가 입력에 따라 상태별 <b>expert</b> model 을 섞는다. 장비 상태 변화를 <b>분포 이동</b>이 아닌 <b>상태 전환</b>으로 다룬다.</td><td align="center">E3</td><td align="center">
+<tr><td align="center">4</td><td align="center">Dynamic Modeling</td><td align="center">State-space Model,<br>Dynamic Regression</td><td align="center">Concept drift 에 대응한다. x-y 관계의 계수를 시간에 따라 변하는 <b>상태</b>로 두고, 실측 y 가 들어올 때마다 Kalman filter 로 계수를 갱신한다. 계수가 천천히 이동하는 변화를 따라가며, 갱신에 실측 y 가 필요하다.</td><td align="center">E4</td><td align="center">
 
-[[16](#ref-16)] [[17](#ref-17)]
+[[16](#ref-16)]
 
 </td></tr>
-<tr><td align="center">5</td><td align="center">Dynamic Modeling</td><td align="center">State-space Model,<br>Dynamic Regression</td><td align="center">x-y 관계의 계수를 시간에 따라 변하는 <b>상태</b>로 두고, 실측 y 가 들어올 때마다 Kalman filter 로 계수를 갱신한다. 계수가 천천히 이동하는 변화를 따라가며, 갱신에 실측 y 가 필요하다.</td><td align="center">E4</td><td align="center">
+<tr><td align="center">5</td><td align="center">Invariant Learning</td><td align="center">IRM-regularized Regression</td><td align="center">Concept drift 에 대응한다. 학습 데이터를 여러 <b>기간</b>으로 나누고 기간마다의 최적 계수가 같아지도록 <b>벌점</b>을 손실에 더해, 특정 기간에만 맞는 <b>우연 관계</b>를 덜 쓴다. 기간마다 바뀌는 관계는 덜 쓰고 유지되는 x-y 관계만 남겨, 관계가 바뀌어도 예측이 덜 흔들린다.</td><td align="center">E4</td><td align="center">
+
+[[17](#ref-17)]
+
+</td></tr>
+<tr><td align="center">6</td><td align="center">Stationarity Transformation</td><td align="center">Detrended Ridge,<br>Differenced Ridge</td><td align="center">Extrapolation 에 대응한다. 입력의 시간 <b>추세</b>를 빼거나 <b>차분</b>하면, 추세를 따라 학습 범위 밖으로 나가던 입력이 학습 때와 같은 범위로 돌아온다. 추세는 <b>학습 데이터</b>로만 추정한다. 여러 feature 의 공통 추세를 빼므로 <b>공선성</b>도 줄어든다.</td><td align="center">E4</td><td align="center">
 
 [[18](#ref-18)]
 
 </td></tr>
-<tr><td align="center">6</td><td align="center">Structural Extrapolation</td><td align="center">Physics-informed Regression</td><td align="center">입력이 학습 범위 밖으로 나가면 데이터만으로 학습한 관계의 <b>외삽</b>은 보장되지 않는다. 공정의 <b>물리 관계</b> (보존 법칙, 단조성) 를 model 구조나 손실에 넣으면 학습 범위 밖에서도 그 관계를 따른다. 물리 관계를 식으로 적을 수 있어야 쓸 수 있다.</td><td align="center">E4</td><td align="center">
+<tr><td align="center">7</td><td align="center">Structural Extrapolation</td><td align="center">Physics-informed Regression</td><td align="center">Extrapolation 에 대응한다. 입력이 학습 범위 밖으로 나가면 데이터만으로 학습한 관계의 <b>외삽</b>은 보장되지 않는다. 공정의 <b>물리 관계</b> (보존 법칙, 단조성) 를 model 구조나 손실에 넣으면 학습 범위 밖에서도 그 관계를 따른다. 물리 관계를 식으로 적을 수 있어야 쓸 수 있다.</td><td align="center">E4</td><td align="center">
 
 [[19](#ref-19)]
 
@@ -261,21 +273,22 @@ Table 3. Wafer profile model PSM table
 - Table 3 에 E1 인 행은 없다.
 - P1-2 의 출처 [[3](#ref-3)] 는 supervised PCA 의 문헌이다.
 
-### 5.2 Distribution Shift Types
+### 5.2 Distribution Shift & Extrapolation
 
-P2 의 분포 변화는 바뀌는 분포에 따라 네 유형으로 나뉜다. P(x) 는 입력 분포, P(y | x) 는 x 가 주어졌을 때 y 의 조건부 분포이며, 유형마다 먼저 시험할 Solution 은 아래 Table 4 이다.
+P2 는 학습 기간 이후 wafer 에서 성능이 떨어지는 문제를 바뀌는 대상에 따라 세 유형으로 나눈다. P(x) 는 입력 분포, P(y | x) 는 x 가 주어졌을 때 y 의 조건부 분포이며, 세 유형은 아래 Table 4 이다.
 
-Table 4. Distribution shift types
+Table 4. Distribution shift and extrapolation
 
-| Shift Type     | Changing Distribution    | Symptom                                    | Primary Solution              |
-| :------------: | :----------------------: | :----------------------------------------: | :---------------------------: |
-| Covariate shift | P(x)                    | 입력 범위가 이동하고 x-y 관계는 유지된다   | P2-3 Sample Weighting         |
-| Concept drift  | P(y \| x)                | 같은 x 에서 y 가 달라진다                  | P2-4 State-dependent Learning |
-| Support shift  | P(x) 의 support          | 입력이 학습 범위 밖으로 나간다             | P2-6 Structural Extrapolation |
-| Temporal drift | 시간에 따른 P(x, y)      | 오차가 시간에 따라 커진다                  | P2-5 Dynamic Modeling         |
+| Problem Type    | P(x) | P(y \| x) | Input Range  |
+| :-------------: | :--: | :--------: | :----------: |
+| Covariate Shift | 변함 | 유지       | 학습 범위 안 |
+| Concept Drift   | 무관 | 변함       | 학습 범위 안 |
+| Extrapolation   | 무관 | 무관       | 학습 범위 밖 |
 
-- 유형은 학습 기간과 학습 기간 이후의 x 분포와 잔차를 견주어 가린다. x 분포만 다르고 같은 x 범위의 잔차가 같으면 covariate shift, 같은 x 범위에서 잔차가 달라지면 concept drift 이다.
-- P2-1 (Stationarity Transformation) 은 입력의 추세를 없애 covariate shift 와 temporal drift 를 줄이고, P2-2 (Invariant Learning) 는 기간마다 바뀌는 관계를 덜 써 concept drift 에 덜 흔들린다.
+- Covariate shift 는 x-y 관계가 그대로이고 입력 분포만 바뀐 것이어서, 학습 데이터 안에서 새 입력 분포와 닮은 샘플에 가중을 주어 보정한다 (P2-1).
+- Concept drift 는 같은 x 에서 y 의 분포가 바뀐 것이어서, 최근 관계, 장비 상태별 관계, 시간에 따라 변하는 계수, 기간 사이에 유지되는 관계로 대응한다 (P2-2, P2-3, P2-4, P2-5).
+- Extrapolation 은 분포 변화와 무관하게 학습 데이터가 덮지 않은 입력 범위에서 예측하는 문제이다. 그 범위에는 가중을 줄 학습 샘플이 없어 covariate shift 의 보정이 통하지 않으므로, 입력을 학습 범위로 되돌리거나 물리 관계로 외삽한다 (P2-6, P2-7).
+- 유형은 학습 기간 이후 wafer 의 x 와 잔차로 가린다. x 가 학습 범위 밖이면 extrapolation 이다. x 가 학습 범위 안이면, 같은 x 범위에서 학습 기간과 잔차가 같을 때 covariate shift, 달라질 때 concept drift 이다.
 
 ### 5.3 P3 and P4 Boundary
 
@@ -283,7 +296,7 @@ P3 와 P4 는 모두 y 사이 관계를 쓰지만, P3 는 출력의 공통 표�
 
 Table 5. P3 and P4 boundary
 
-| Aspect           | P3 Shared Output Representation             | P4 Output Relationship Modeling                      |
+| Aspect           | P3 Inefficient Output Representation             | P4 Insufficient Output Dependency Modeling                      |
 | :--------------: | :-----------------------------------------: | :--------------------------------------------------: |
 | Learned object   | 출력 M 개를 묶는 공통 표현 K 개             | 출력 사이 관계 (이웃 차이, profile 모양, 합 = 0)     |
 | Mechanism        | 추정할 계수를 Mp 개에서 줄인다              | 손실, 제약, 출력 사이 연결로 관계를 지킨다           |
@@ -328,19 +341,19 @@ Table 5. P3 and P4 boundary
 <a id="ref-11"></a>
 [11] Veličković, P., Cucurull, G., Casanova, A., Romero, A., Liò, P., & Bengio, Y. (2018). [Graph Attention Networks](https://arxiv.org/abs/1710.10903). ICLR 2018.<br>
 <a id="ref-12"></a>
-[12] Box, G. E. P., & Jenkins, G. M. (1970). *Time Series Analysis: Forecasting and Control*. Holden-Day.<br>
+[12] Shimodaira, H. (2000). [Improving Predictive Inference under Covariate Shift by Weighting the Log-Likelihood Function](https://doi.org/10.1016/S0378-3758(00)00115-4). *Journal of Statistical Planning and Inference*, 90(2), 227–244.<br>
 <a id="ref-13"></a>
-[13] Arjovsky, M., Bottou, L., Gulrajani, I., & Lopez-Paz, D. (2019). [Invariant Risk Minimization](https://arxiv.org/abs/1907.02893). arXiv:1907.02893.<br>
+[13] Klinkenberg, R. (2004). [Learning Drifting Concepts: Example Selection vs. Example Weighting](https://doi.org/10.3233/IDA-2004-8305). *Intelligent Data Analysis*, 8(3), 281–300.<br>
 <a id="ref-14"></a>
-[14] Klinkenberg, R. (2004). [Learning Drifting Concepts: Example Selection vs. Example Weighting](https://doi.org/10.3233/IDA-2004-8305). *Intelligent Data Analysis*, 8(3), 281–300.<br>
+[14] [IEEE Xplore document 11409696](https://ieeexplore.ieee.org/abstract/document/11409696/) (2025).<br>
 <a id="ref-15"></a>
-[15] Shimodaira, H. (2000). [Improving Predictive Inference under Covariate Shift by Weighting the Log-Likelihood Function](https://doi.org/10.1016/S0378-3758(00)00115-4). *Journal of Statistical Planning and Inference*, 90(2), 227–244.<br>
+[15] Jacobs, R. A., Jordan, M. I., Nowlan, S. J., & Hinton, G. E. (1991). [Adaptive Mixtures of Local Experts](https://doi.org/10.1162/neco.1991.3.1.79). *Neural Computation*, 3(1), 79–87.<br>
 <a id="ref-16"></a>
-[16] [IEEE Xplore document 11409696](https://ieeexplore.ieee.org/abstract/document/11409696/) (2025).<br>
+[16] Kalman, R. E. (1960). [A New Approach to Linear Filtering and Prediction Problems](https://doi.org/10.1115/1.3662552). *Journal of Basic Engineering*, 82(1), 35–45.<br>
 <a id="ref-17"></a>
-[17] Jacobs, R. A., Jordan, M. I., Nowlan, S. J., & Hinton, G. E. (1991). [Adaptive Mixtures of Local Experts](https://doi.org/10.1162/neco.1991.3.1.79). *Neural Computation*, 3(1), 79–87.<br>
+[17] Arjovsky, M., Bottou, L., Gulrajani, I., & Lopez-Paz, D. (2019). [Invariant Risk Minimization](https://arxiv.org/abs/1907.02893). arXiv:1907.02893.<br>
 <a id="ref-18"></a>
-[18] Kalman, R. E. (1960). [A New Approach to Linear Filtering and Prediction Problems](https://doi.org/10.1115/1.3662552). *Journal of Basic Engineering*, 82(1), 35–45.<br>
+[18] Box, G. E. P., & Jenkins, G. M. (1970). *Time Series Analysis: Forecasting and Control*. Holden-Day.<br>
 <a id="ref-19"></a>
 [19] Karniadakis, G. E., Kevrekidis, I. G., Lu, L., Perdikaris, P., Wang, S., & Yang, L. (2021). [Physics-informed Machine Learning](https://doi.org/10.1038/s42254-021-00314-5). *Nature Reviews Physics*, 3(6), 422–440.<br>
 <a id="ref-20"></a>
@@ -382,6 +395,7 @@ Table 5. P3 and P4 boundary
 - **density ratio (밀도비)**: 기준 분포의 확률밀도를 학습 분포의 확률밀도로 나눈 값이다.
 - **distributed lag (분산 시차)**: 현재 출력을 현재와 과거 여러 시점의 입력의 가중합으로 설명하는 회귀 구조이다.
 - **dynamic regression**: 회귀 계수가 시간에 따라 변하도록 둔 회귀이다.
+- **extrapolation**: 학습 데이터가 덮지 않은 입력 범위에서 예측하는 것이다.
 - **forecast reconciliation**: 따로 낸 예측값들이 합 제약 같은 구조 관계를 지키도록 조정하는 방법이다.
 - **GAT (Graph Attention Network)**: 이웃 노드의 정보를 섞을 때 이웃마다 학습한 attention 가중을 주는 graph 신경망이다.
 - **GCN (Graph Convolutional Network)**: 노드의 feature 를 graph 의 이웃 노드와 섞어 갱신하는 신경망이다.
@@ -408,12 +422,9 @@ Table 5. P3 and P4 boundary
 - **R² score**: 1 에서 잔차 제곱합을 전체 제곱합으로 나눈 값을 뺀 회귀 성능 지표이다.
 - **SSE (Sum of Squared Errors)**: 예측과 실측의 차이를 제곱해 더한 값이다.
 - **state-space model**: 관측되지 않는 상태의 시간 변화와 그 상태에서 관측이 나오는 관계를 두 식으로 적은 model 이다.
-- **stationary**: 시계열의 평균이나 분산 같은 분포 특성이 시간에 따라 바뀌지 않는 성질이다.
 - **supervised autoencoder**: 복원 손실에 출력 예측 손실을 더해 학습하는 autoencoder 이다.
 - **supervised PCA**: 출력과 상관이 큰 입력 feature 만 골라 주성분을 뽑는 PCA 이다.
-- **support shift**: 학습 데이터가 덮지 않은 입력 범위로 입력이 나가는 현상이다.
 - **TCN (Temporal Convolutional Network)**: 과거 시점만 보는 dilated convolution 을 쌓아 시계열을 처리하는 신경망이다.
-- **temporal drift**: 입력 분포나 x-y 관계가 시간에 따라 서서히 바뀌는 현상이다.
 - **VM (Virtual Metrology)**: 계측 대신 공정·장비 데이터로 계측값을 예측하는 방법이다.
 - **XGBoost**: 정규화 항을 넣은 gradient boosting decision tree library 이다.
 - **Zernike polynomial**: 원판 위에서 서로 직교하는 다항식 기저이다.
