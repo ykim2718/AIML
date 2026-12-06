@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 13 | Created: 2026-12-06 | Updated: 2026-12-06 05:24 CST
+Version 14 | Created: 2026-12-06 | Updated: 2026-12-06 05:31 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -136,12 +136,12 @@ Table 3. Wafer profile model PSM table
 [[2](#ref-2)]
 
 </td></tr>
-<tr><td align="center">3</td><td align="center">센서 graph 기반 예측 (신규)</td><td align="center">Sensor-graph GCN (AI)</td><td align="center">센서 하나씩은 상관이 약해도 센서 사이 <b>의존관계</b>에 편차 정보가 있으면, 센서를 독립 feature 로 넣을 때 그 정보는 잡음으로 남는다. 센서를 노드, 의존관계 (GMRF) 를 edge 로 둔 <b>graph</b> 로 입력하면 이 성분이 신호로 설명된다. 실제 <b>증착 공정</b>의 막 두께 예측으로 평가된 사례가 있다. 위치별 profile 성능은 공개 초록에서 확인되지 않아 <b>입력</b> 개선 후보로 둔다.</td><td align="center">2024</td><td align="center">
+<tr><td align="center">3</td><td align="center">센서 graph 기반 예측 (신규)</td><td align="center">Sensor-graph GCN (AI)</td><td align="center">센서 하나씩은 상관이 약해도 센서 사이 <b>의존관계</b>에 편차 정보가 있으면, 센서를 독립 feature 로 넣을 때 그 정보는 잡음으로 남는다. 센서를 노드, 의존관계 (GMRF) 를 edge 로 둔 <b>graph</b> 로 입력하면 이 성분이 신호로 설명된다. 실제 <b>공정</b>의 계측값 예측으로 평가된 사례가 있다. 위치별 profile 성능은 공개 초록에서 확인되지 않아 <b>입력</b> 개선 후보로 둔다.</td><td align="center">2024</td><td align="center">
 
 [[3](#ref-3)]
 
 </td></tr>
-<tr><td align="center">4</td><td align="center">공정 trace 시간 임베딩 (신규)</td><td align="center">Graph-attention VM (AI)</td><td align="center">요약 통계 feature 는 센서 trace 의 <b>시간 모양</b> 정보를 버린다. step–parameter 쌍을 노드로 두고 convolution 인코더로 trace 의 <b>시간 임베딩</b>을 뽑으면 버려지던 정보가 신호로 설명된다. 생산 wafer 센서 데이터로 <b>막 두께</b> 예측을 평가했다 (preprint). 위치별 profile 성능은 확인되지 않았다.</td><td align="center">2026</td><td align="center">
+<tr><td align="center">4</td><td align="center">공정 trace 시간 임베딩 (신규)</td><td align="center">Graph-attention VM (AI)</td><td align="center">요약 통계 feature 는 센서 trace 의 <b>시간 모양</b> 정보를 버린다. step–parameter 쌍을 노드로 두고 convolution 인코더로 trace 의 <b>시간 임베딩</b>을 뽑으면 버려지던 정보가 신호로 설명된다. 생산 wafer 센서 데이터로 <b>계측값</b> 예측을 평가했다 (preprint). 위치별 profile 성능은 확인되지 않았다.</td><td align="center">2026</td><td align="center">
 
 [[4](#ref-4)]
 
@@ -181,7 +181,7 @@ Table 3. Wafer profile model PSM table
 [[12](#ref-12)]
 
 </td></tr>
-<tr><td align="center">3</td><td align="center">평균 · 형상 분해 예측 (신규)</td><td align="center">Time-LLM spatial profiling (AI)</td><td align="center">profile 을 wafer <b>평균</b>과 공간 <b>형상</b>으로 나누어 함께 예측하면, 형상 예측이 공통 성분에 묻히지 않고 위치들이 형상 하나로 묶인다. 89 점 식각 profile 로 평가했다 (preprint). 편차 = 두께 − 평균 구조와 같으나 <b>대상 공정</b> 적용성은 검증되지 않았다.</td><td align="center">2026</td><td align="center">
+<tr><td align="center">3</td><td align="center">평균 · 형상 분해 예측 (신규)</td><td align="center">Time-LLM spatial profiling (AI)</td><td align="center">profile 을 wafer <b>평균</b>과 공간 <b>형상</b>으로 나누어 함께 예측하면, 형상 예측이 공통 성분에 묻히지 않고 위치들이 형상 하나로 묶인다. 여러 측정 위치의 profile 로 평가했다 (preprint). 편차 = 두께 − 평균 구조와 같으나 <b>대상 공정</b> 적용성은 검증되지 않았다.</td><td align="center">2026</td><td align="center">
 
 [[13](#ref-13)]
 
@@ -206,7 +206,7 @@ Table 3. Wafer profile model PSM table
 [[17](#ref-17)]
 
 </td></tr>
-<tr><td align="center">4</td><td align="center">측정 위치 graph 기반 예측 (보강)</td><td align="center">GCN (Graph Convolutional Network) (AI)</td><td align="center">M 개 위치를 이웃 <b>graph</b> 로 이어 예측하면, 이웃 정보가 <b>전달</b>되어 예측이 이웃과 어긋나지 않는다. 측정 위치의 <b>배치</b>를 graph 연결로 직접 넣는다. 49 점 두께 VM 에서 graph model 의 오차가 가장 작았고, 이웃 정의는 측정 <b>배치</b>와 맞춰야 한다.</td><td align="center">2017 / 미확인 (보강분)</td><td align="center">
+<tr><td align="center">4</td><td align="center">측정 위치 graph 기반 예측 (보강)</td><td align="center">GCN (Graph Convolutional Network) (AI)</td><td align="center">M 개 위치를 이웃 <b>graph</b> 로 이어 예측하면, 이웃 정보가 <b>전달</b>되어 예측이 이웃과 어긋나지 않는다. 측정 위치의 <b>배치</b>를 graph 연결로 직접 넣는다. 여러 측정 위치의 VM 에서 graph model 의 오차가 가장 작았고, 이웃 정의는 측정 <b>배치</b>와 맞춰야 한다.</td><td align="center">2017 / 미확인 (보강분)</td><td align="center">
 
 [[18](#ref-18)] [[11](#ref-11)]
 
