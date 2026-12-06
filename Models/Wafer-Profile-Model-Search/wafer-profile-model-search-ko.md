@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 20 | Created: 2026-12-06 | Updated: 2026-12-06 11:54 CST
+Version 21 | Created: 2026-12-06 | Updated: 2026-12-06 11:56 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -310,7 +310,7 @@ Table 5. P3 and P4 boundary
 ## References
 
 <a id="ref-1"></a>
-[1] [AI/ML Model Development Engineering Workflow](https://github.com/ykim2718/AIML/blob/main/AIOps/AIML-Model-Development-Workflow/aiml-model-development-workflow-ko.md). GitHub.<br>
+[1] yRocket. [AI/ML Model Development Engineering Workflow](https://github.com/ykim2718/AIML/blob/main/AIOps/AIML-Model-Development-Workflow/aiml-model-development-workflow-ko.md). GitHub.<br>
 <a id="ref-2"></a>
 [2] Hinton, G. E., & Salakhutdinov, R. R. (2006). [Reducing the Dimensionality of Data with Neural Networks](https://doi.org/10.1126/science.1127647). *Science*, 313(5786), 504–507.<br>
 <a id="ref-3"></a>
