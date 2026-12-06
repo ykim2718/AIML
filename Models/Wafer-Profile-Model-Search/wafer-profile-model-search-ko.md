@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 27 | Created: 2026-12-06 | Updated: 2026-12-06 17:51 CST
+Version 28 | Created: 2026-12-06 | Updated: 2026-12-06 17:58 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -295,13 +295,15 @@ Table 4. Distribution shift and extrapolation
 
 분포 변화의 유형과 시간에 따른 변화 양상은 아래 [Fig 3](#fig-3) 이다.
 
-<img src="wafer-profile-model-search-ko_fig/fig3_distribution_shift.svg" width="700" style="max-width: 100%;" alt="Fig 3">
+<img src="wafer-profile-model-search-ko_fig/fig3_distribution_shift.svg" width="800" style="max-width: 100%;" alt="Fig 3">
 
 <a id="fig-3"></a>
-Fig 3. Distribution shift taxonomy
+Fig 3. Distribution shift type and temporal pattern
 
-- Covariate shift 는 입력이 학습 데이터가 덮는 범위 (support) 안에 있는 within support 와, 그 범위 밖으로 나간 outside support 로 나뉜다. Outside support 는 Table 4 의 extrapolation 이다.
-- Temporal behavior 는 분포 변화 유형과 별도의 분류 축이며, 서서히 바뀌는 gradual, 한 시점에 바뀌는 abrupt, 앞선 분포가 다시 나타나는 recurring 으로 나뉜다.
+- 행은 Table 4 의 세 유형이다. Interpolation 은 입력이 학습 데이터가 덮는 범위 (support) 안에서 P(x) 가 바뀌는 covariate shift, Extrapolation 은 입력이 그 범위 밖으로 나가는 covariate shift 이다.
+- 열은 시간에 따른 변화 양상이며, 서서히 바뀌는 gradual, 한 시점에 바뀌는 abrupt, 앞선 상태가 다시 나타나는 recurring 이다.
+- 회색 띠는 학습 때 입력 x 의 범위, 점선은 학습 기간의 끝이다. 파랑 선은 입력 x, 주황 선은 x-y 관계의 계수이다.
+- 칸 오른쪽 위의 번호는 그 칸에 대응하는 Table 3 의 P3 Solution 이다.
 - P(x) 와 P(y | x) 가 함께 바뀌는 경우도 있다.
 
 ### 5.3 P4 and P5 Boundary
