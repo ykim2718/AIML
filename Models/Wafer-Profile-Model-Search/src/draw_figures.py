@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the distribution shift taxonomy and the output representation figures.
+"""Draw the distribution shift matrix and the output representation figures.
 
 Usage:
     python3 src/draw_figures.py --output-folder wafer-profile-model-search-ko_fig
@@ -7,7 +7,7 @@ Usage:
 Each figure is rendered as SVG and PNG, and only the smaller file is kept.
 """
 __author__ = 'yRocket'
-__version__ = "0.0.1+20261206"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.1.0+20261206"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 __all__ = ['draw_distribution_shift', 'draw_output_structure', 'save_smaller']
 
 import argparse
@@ -16,6 +16,7 @@ import pathlib
 import sys
 
 import matplotlib
+import numpy as np
 
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
@@ -23,12 +24,25 @@ from matplotlib.colors import TABLEAU_COLORS  # noqa: E402
 from matplotlib.patches import Circle, FancyBboxPatch  # noqa: E402
 
 REFERENCE_WIDTH: float = 9.0
-FONT_SIZES: dict = {'text': 12.0, 'box_title': 16.0, 'pane_caption': 14.0}  # points at REFERENCE_WIDTH
+FONT_SIZES: dict = {'text': 12.0, 'axis_label': 14.0, 'box_title': 16.0, 'pane_caption': 14.0}  # points at REFERENCE_WIDTH
 EDGE_COLOR: str = TABLEAU_COLORS['tab:gray']
 LINE_COLOR: str = TABLEAU_COLORS['tab:gray']
 NODE_COLOR: str = TABLEAU_COLORS['tab:cyan']
 OUTPUT_COLOR: str = TABLEAU_COLORS['tab:blue']
 ACCENT_COLOR: str = TABLEAU_COLORS['tab:green']
+DRIFT_COLOR: str = TABLEAU_COLORS['tab:orange']
+TRAIN_END: float = 5.0  # end of the training period on the time axis of the shift matrix
+SHIFT_PATTERNS: tuple = ('Gradual', 'Abrupt', 'Recurring')
+SHIFT_TYPES: tuple = (  # (row label, shift size after training, True if the plotted series is the input x)
+    ('Interpolation\n(Covariate shift,\nwithin support)', 0.6, True),
+    ('Extrapolation\n(Covariate shift,\noutside support)', 2.4, True),
+    ('Concept Drift\nP(y | x)', 1.8, False),
+)
+SHIFT_SOLUTIONS: dict = {  # (row, column) -> P3 solutions of Table 3
+    (0, 0): 'P3-1', (0, 1): 'P3-1', (0, 2): 'P3-1',
+    (1, 0): 'P3-6, P3-7', (1, 1): 'P3-7', (1, 2): 'P3-7',
+    (2, 0): 'P3-2, P3-4', (2, 1): 'P3-2, P3-3, P3-5', (2, 2): 'P3-3, P3-5',
+}
 PNG_DPI: int = 300
 
 plt.rcParams.update({'svg.fonttype': 'path', 'font.family': 'DejaVu Sans'})
@@ -43,39 +57,58 @@ def _box(ax: plt.Axes, cx: float, cy: float, w: float, h: float, text: str, font
     ax.text(cx, cy, text, ha='center', va='center', fontsize=fontsize, linespacing=1.4)
 
 
-def _elbow(ax: plt.Axes, parent: tuple, children: list, mid_y: float) -> None:
-    """Connect a parent bottom point to child top points with orthogonal lines."""
-    px, py = parent
-    ax.plot([px, px], [py, mid_y], color=LINE_COLOR, lw=1.6)
-    xs = [c[0] for c in children]
-    ax.plot([min(xs), max(xs)], [mid_y, mid_y], color=LINE_COLOR, lw=1.6)
-    for cx, cy in children:
-        ax.plot([cx, cx], [mid_y, cy], color=LINE_COLOR, lw=1.6)
-
-
 def _arrow(ax: plt.Axes, x0: float, x1: float, y: float) -> None:
     """Draw a horizontal arrow from x0 to x1 at height y."""
     ax.annotate('', xy=(x1, y), xytext=(x0, y),
                 arrowprops={'arrowstyle': '->', 'color': 'black', 'lw': 1.6, 'mutation_scale': 22})
 
 
-def draw_distribution_shift(figsize: tuple = (9.0, 6.4)) -> plt.Figure:
-    """Draw the distribution shift taxonomy tree with the temporal behavior axis."""
+def _shift_series(t: np.ndarray, pattern: str, peak: float, wiggle: float) -> np.ndarray:
+    """Return a series that changes after the training period by the given temporal pattern."""
+    after = t > TRAIN_END
+    if pattern == 'Gradual':
+        shift = np.where(after, (t - TRAIN_END) / (t[-1] - TRAIN_END) * peak, 0.0)
+    elif pattern == 'Abrupt':
+        shift = np.where(t > TRAIN_END + 1.5, peak, 0.0)
+    elif pattern == 'Recurring':
+        shift = np.where(after & (np.floor((t - TRAIN_END) / 1.25) % 2 == 0), peak, 0.0)
+    else:
+        raise ValueError(f"unknown temporal pattern: {pattern!r}; expected one of {SHIFT_PATTERNS}")
+    return wiggle * np.sin(2.2 * t) + shift
+
+
+def draw_distribution_shift(figsize: tuple = (10.0, 7.5)) -> plt.Figure:
+    """Draw the 3x3 matrix of distribution shift type (rows) by temporal pattern (columns).
+
+    Each cell plots the input x (covariate shift rows) or the x-y coefficient (concept drift row) over time,
+    with the training range of x as a gray band, the end of the training period as a dotted line,
+    and the matching P3 solutions in the upper right corner.
+    """
     scale = figsize[0] / REFERENCE_WIDTH
-    fig, ax = plt.subplots(figsize=figsize)
-    ax.set_xlim(0, 12)
-    ax.set_ylim(0, 8.5)
-    ax.axis('off')
-    big, small = FONT_SIZES['box_title'] * scale, FONT_SIZES['text'] * scale
-    _box(ax, cx=6.0, cy=7.6, w=5.0, h=1.1, text='Distribution Shift', fontsize=big)
-    _box(ax, cx=3.0, cy=5.3, w=5.2, h=1.3, text='Covariate Shift\nP(x)', fontsize=big)
-    _box(ax, cx=9.0, cy=5.3, w=5.2, h=1.3, text='Concept Drift\nP(y | x)', fontsize=big)
-    _box(ax, cx=1.5, cy=2.9, w=2.8, h=1.1, text='Within Support\n(Interpolation)', fontsize=small)
-    _box(ax, cx=4.5, cy=2.9, w=2.8, h=1.1, text='Outside Support\n(Extrapolation)', fontsize=small)
-    _box(ax, cx=6.0, cy=0.8, w=11.6, h=0.9, text='Temporal behavior: Gradual / Abrupt / Recurring',
-         fontsize=small * 1.1, dashed=True, edge=ACCENT_COLOR)
-    _elbow(ax, parent=(6.0, 7.05), children=[(3.0, 5.95), (9.0, 5.95)], mid_y=6.5)
-    _elbow(ax, parent=(3.0, 4.65), children=[(1.5, 3.45), (4.5, 3.45)], mid_y=4.05)
+    t = np.linspace(0.0, 10.0, 400)
+    fig, axes = plt.subplots(nrows=len(SHIFT_TYPES), ncols=len(SHIFT_PATTERNS), figsize=figsize,
+                             sharex=True, sharey=True)
+    for i, (row_name, peak, is_input) in enumerate(SHIFT_TYPES):
+        for j, pattern in enumerate(SHIFT_PATTERNS):
+            ax = axes[i, j]
+            if is_input:
+                ax.axhspan(-1.0, 1.0, color=EDGE_COLOR, alpha=0.15, lw=0)
+            ax.axvline(TRAIN_END, color='black', ls=':', lw=1.0)
+            ax.plot(t, _shift_series(t=t, pattern=pattern, peak=peak, wiggle=0.3 if is_input else 0.0),
+                    color=OUTPUT_COLOR if is_input else DRIFT_COLOR, lw=1.6)
+            ax.text(0.97, 0.95, SHIFT_SOLUTIONS[(i, j)], transform=ax.transAxes, ha='right', va='top',
+                    fontsize=FONT_SIZES['text'] * scale,
+                    bbox={'facecolor': 'white', 'edgecolor': ACCENT_COLOR, 'boxstyle': 'round'})
+            ax.set_xticks([])
+            ax.set_yticks([])
+            ax.set_ylim(-1.5, 3.2)
+            if i == 0:
+                ax.set_title(pattern, fontsize=FONT_SIZES['axis_label'] * scale)
+            if j == 0:
+                ax.set_ylabel(row_name, fontsize=FONT_SIZES['text'] * scale, rotation=0, ha='right',
+                              va='center', labelpad=10)
+            if i == len(SHIFT_TYPES) - 1:
+                ax.set_xlabel('Time', fontsize=FONT_SIZES['axis_label'] * scale)
     fig.tight_layout()
     return fig
 
