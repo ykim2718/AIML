@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 16 | Created: 2026-12-06 | Updated: 2026-12-06 11:29 CST
+Version 17 | Created: 2026-12-06 | Updated: 2026-12-06 11:34 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -20,7 +20,7 @@ Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시�
 
 **Goal**:
 
-- 원인 가설을 Problem Statement 네 개 (P1, P2, P3, P4) 로 나눈다.
+- 원인 가설을 Data와 Model 측면의 Problem Statement 로 나눈다.
 - Problem 마다 해결 방법 (Solution), model 후보 (Model / Implementation Candidates) 를 고를 수 있게 한다.
 
 **Non-Goal**:
