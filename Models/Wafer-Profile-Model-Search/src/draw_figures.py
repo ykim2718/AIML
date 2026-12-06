@@ -7,7 +7,7 @@ Usage:
 Each figure is rendered as SVG and PNG, and only the smaller file is kept.
 """
 __author__ = 'yRocket'
-__version__ = "0.0.0+20261206"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.0.1+20261206"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 __all__ = ['draw_distribution_shift', 'draw_output_structure', 'save_smaller']
 
 import argparse
@@ -70,8 +70,8 @@ def draw_distribution_shift(figsize: tuple = (9.0, 6.4)) -> plt.Figure:
     _box(ax, cx=6.0, cy=7.6, w=5.0, h=1.1, text='Distribution Shift', fontsize=big)
     _box(ax, cx=3.0, cy=5.3, w=5.2, h=1.3, text='Covariate Shift\nP(x)', fontsize=big)
     _box(ax, cx=9.0, cy=5.3, w=5.2, h=1.3, text='Concept Drift\nP(y | x)', fontsize=big)
-    _box(ax, cx=1.5, cy=2.9, w=2.6, h=1.1, text='Within\nSupport', fontsize=small)
-    _box(ax, cx=4.5, cy=2.9, w=2.6, h=1.1, text='Outside\nSupport', fontsize=small)
+    _box(ax, cx=1.5, cy=2.9, w=2.8, h=1.1, text='Within Support\n(Interpolation)', fontsize=small)
+    _box(ax, cx=4.5, cy=2.9, w=2.8, h=1.1, text='Outside Support\n(Extrapolation)', fontsize=small)
     _box(ax, cx=6.0, cy=0.8, w=11.6, h=0.9, text='Temporal behavior: Gradual / Abrupt / Recurring',
          fontsize=small * 1.1, dashed=True, edge=ACCENT_COLOR)
     _elbow(ax, parent=(6.0, 7.05), children=[(3.0, 5.95), (9.0, 5.95)], mid_y=6.5)

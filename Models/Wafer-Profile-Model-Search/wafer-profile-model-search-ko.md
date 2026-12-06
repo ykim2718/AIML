@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 26 | Created: 2026-12-06 | Updated: 2026-12-06 13:50 CST
+Version 27 | Created: 2026-12-06 | Updated: 2026-12-06 17:51 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -17,7 +17,7 @@ Version 26 | Created: 2026-12-06 | Updated: 2026-12-06 13:50 CST
 ## 1. Purpose
 
 **Problem Statement**:<br>
-Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시험할 model 후보가 근거와 출처와 함께 정리되어 있지 않다.
+시계열 데이터로 wafer profile 을 예측하는 model 의 R² score 가 목표에 못 미치는 원인마다 시험할 model 후보가 근거와 출처와 함께 정리되어 있지 않다.
 
 **Goal**:
 
