@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 19 | Created: 2026-12-06 | Updated: 2026-12-06 11:53 CST
+Version 20 | Created: 2026-12-06 | Updated: 2026-12-06 11:54 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -25,7 +25,7 @@ Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시�
 
 **Non-Goal**:
 
-- 후보의 실험, 검증, 선정 (EVD) 은 다루지 않는다.
+- 후보의 실험, 검증, 선정 (EVD) 은 다루지 않는다. [[1](#ref-1)]
 - R² score 의 현재값과 목표값은 다루지 않는다.
 
 ## 2. Summary
