@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 24 | Created: 2026-12-06 | Updated: 2026-12-06 13:39 CST
+Version 25 | Created: 2026-12-06 | Updated: 2026-12-06 13:44 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -8,7 +8,7 @@ Version 24 | Created: 2026-12-06 | Updated: 2026-12-06 13:39 CST
 - [5. Taxonomy and its Hierarchy](#5-taxonomy-and-its-hierarchy)
     - [5.1 Comparison](#51-comparison)
     - [5.2 Distribution Shift & Extrapolation](#52-distribution-shift--extrapolation)
-    - [5.3 P3 and P4 Boundary](#53-p3-and-p4-boundary)
+    - [5.3 P4 and P5 Boundary](#53-p4-and-p5-boundary)
     - [5.4 Output Constraint](#54-output-constraint)
 - [References](#references)
 - [Appendix A. Terminology](#appendix-a-terminology)
@@ -28,13 +28,15 @@ Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시�
 
 - 후보의 실험, 검증, 선정 (EVD) 은 다루지 않는다. [[1](#ref-1)]
 - R² score 의 현재값과 목표값은 다루지 않는다.
+- 새 센서나 공정 데이터를 더해야 풀리는 P1 (Input Information Insufficiency) 의 Solution 은 다루지 않는다.
 
 ## 2. Summary
 
 - 이 문서는 wafer profile model 의 R² score 가 목표에 못 미치는 원인 가설을 Data와 Model 측면의 Problem Statement 로 나누고, Problem 마다 해결 방법과 model 후보를 근거 수준 (evidence level) 과 출처와 함께 정리한 PSM 표를 제공한다.
-- P1 과 P2 는 데이터 측면의 가설이고, P3 와 P4 는 model 측면의 가설이다.
-- P1 (Insufficient Input Information Utilization) 에는 입력에 남은 정보를 쓰는 Solution 5 개, P2 (Distribution Shift & Extrapolation) 에는 covariate shift, concept drift, extrapolation 에 나누어 대응하는 Solution 7 개를 둔다.
-- P3 (Inefficient Output Representation) 에는 M 개 위치를 적은 수의 공통 표현으로 묶는 Solution 6 개, P4 (Insufficient Output Dependency Modeling) 에는 y 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 학습하는 Solution 5 개를 둔다.
+- P1, P2, P3 는 데이터 측면의 가설이고, P4 와 P5 는 model 측면의 가설이다.
+- P1 (Input Information Insufficiency) 은 새 센서나 공정 데이터를 더해야 풀리므로 Solution 을 두지 않는다.
+- P2 (Insufficient Input Information Utilization) 에는 입력에 남은 정보를 쓰는 Solution 5 개, P3 (Distribution Shift & Extrapolation) 에는 covariate shift, concept drift, extrapolation 에 나누어 대응하는 Solution 7 개를 둔다.
+- P4 (Inefficient Output Representation) 에는 M 개 위치를 적은 수의 공통 표현으로 묶는 Solution 6 개, P5 (Insufficient Output Dependency Modeling) 에는 y 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 학습하는 Solution 5 개를 둔다.
 - 예측 M 개의 합을 0 으로 맞추는 zero-sum projection 은 모든 model 에 공통으로 적용하는 output constraint 로 따로 둔다.
 - Solution 하나에는 model 후보를 하나 이상 둔다.
 
@@ -60,21 +62,22 @@ Table 1. Notation
 
 ## 4. Problem Statement
 
-R² score 가 목표에 못 미치는 원인의 가설 (root cause hypothesis) 은 데이터 측면 둘 (P1, P2) 과 model 측면 둘 (P3, P4) 이다. 네 가설은 EVD 에서 검증할 후보 원인이다. 네 Problem Statement 는 아래 Table 2 이다.
+R² score 가 목표에 못 미치는 원인의 가설 (root cause hypothesis) 은 데이터 측면 셋 (P1, P2, P3) 과 model 측면 둘 (P4, P5) 이다. 다섯 가설은 EVD 에서 검증할 후보 원인이다. 다섯 Problem Statement 는 아래 Table 2 이다.
 
 Table 2. Problem statement
 
 | #   | Name                         | Problem Statement |
 | :-: | :--------------------------: | :---------------: |
-| P1  | Insufficient Input Information Utilization | 입력 x 에 정보가 있지만 상관 기준 feature 선택, 선형 model, 요약 통계 feature 로는 그 정보를 다 쓰지 못해, x 로 설명되는 신호가 작은 위치 (가장자리 위치 등) 의 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
-| P2  | Distribution Shift & Extrapolation | 학습 기간 이후 입력 분포 P(x) 가 바뀌거나 (covariate shift), x-y 관계 P(y \| x) 가 바뀌거나 (concept drift), 입력이 학습 데이터가 덮지 않은 범위로 나가 (extrapolation), 학습 기간 이후 wafer 의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
-| P3  | Inefficient Output Representation | M 개 위치를 정보를 나누지 않는 독립 회귀로 풀어 계수 Mp 개를 따로 추정해, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
-| P4  | Insufficient Output Dependency Modeling | 학습 손실을 y 마다 독립으로 계산해 y 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 보지 않아, profile 단위 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
+| P1  | Input Information Insufficiency | 입력 x 자체에 y 를 설명할 정보가 없어, 어떤 feature 와 model 로도 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
+| P2  | Insufficient Input Information Utilization | 입력 x 에 정보가 있지만 상관 기준 feature 선택, 선형 model, 요약 통계 feature 로는 그 정보를 다 쓰지 못해, x 로 설명되는 신호가 작은 위치 (가장자리 위치 등) 의 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
+| P3  | Distribution Shift & Extrapolation | 학습 기간 이후 입력 분포 P(x) 가 바뀌거나 (covariate shift), x-y 관계 P(y \| x) 가 바뀌거나 (concept drift), 입력이 학습 데이터가 덮지 않은 범위로 나가 (extrapolation), 학습 기간 이후 wafer 의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
+| P4  | Inefficient Output Representation | M 개 위치를 정보를 나누지 않는 독립 회귀로 풀어 계수 Mp 개를 따로 추정해, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
+| P5  | Insufficient Output Dependency Modeling | 학습 손실을 y 마다 독립으로 계산해 y 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 보지 않아, profile 단위 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
 
 &lt;현재값&gt; 과 &lt;목표값&gt; 은 과제에서 측정한 값으로 바꾸어 채운다.
 
-- P1 은 기존 입력 데이터만 쓰는 조건에서, 입력에 있는 정보를 feature engineering 이나 model 이 다 쓰지 못하는 문제 (information underutilization) 이다.
-- 입력 데이터 자체에 필요한 정보가 없는 문제 (information insufficiency) 는 새 센서나 공정 데이터를 더해야 풀리며, Table 3 의 Solution 으로는 풀리지 않는다.
+- P1 은 입력 데이터 자체에 필요한 정보가 없는 문제 (information insufficiency) 이다. 새 센서나 공정 데이터를 더해야 풀리며, Table 3 의 Solution 으로는 풀리지 않아 이 문서에서 다루지 않는다.
+- P2 는 기존 입력 데이터만 쓰는 조건에서, 입력에 있는 정보를 feature engineering 이나 model 이 다 쓰지 못하는 문제 (information underutilization) 이다.
 
 ## 5. Taxonomy and its Hierarchy
 
@@ -83,9 +86,9 @@ Table 2. Problem statement
 ```text
 AXIS                     VALUES
 
-Cause side           >   Data (P1, P2)          | Model (P3, P4)
-Spatial aggregation  >   Per-location (P1, P3)  | Profile-level (P4)
-Evaluation period    >   In-period (P1, P3, P4) | Post-training period (P2)
+Cause side           >   Data (P1, P2, P3)          | Model (P4, P5)
+Spatial aggregation  >   Per-location (P1, P2, P4)  | Profile-level (P5)
+Evaluation period    >   In-period (P1, P2, P4, P5) | Post-training period (P3)
 ```
 
 <a id="fig-1"></a>
@@ -94,20 +97,20 @@ Fig 1. Three axes of the problem statements
 - Cause side 는 Table 2 의 각 Problem Statement 끝 괄호에 적은 측면이다.
 - Spatial aggregation 은 R² score 를 계산하는 단위이다. Per-location 은 위치마다 구한 R² score, Profile-level 은 wafer 한 장의 profile 전체로 구한 R² score 이다.
 - Evaluation period 는 R² score 를 계산하는 wafer 의 기간이다. In-period 는 학습 기간과 같은 기간의 test wafer, Post-training period 는 학습 기간 이후의 wafer 이다.
-- 세 축은 서로 배타적이지 않아, 한 Problem 이 축마다 값 하나를 갖는다. P2 는 공간 집계 수준과 무관해 Spatial aggregation 축에 두지 않는다.
+- 세 축은 서로 배타적이지 않아, 한 Problem 이 축마다 값 하나를 갖는다. P3 는 공간 집계 수준과 무관해 Spatial aggregation 축에 두지 않는다.
 
 Problem 하나에 Solution 을 여럿 두고, Solution 하나에도 model 후보를 여럿 둔다 (one-to-many relationship). 세 층은 아래 [Fig 2](#fig-2) 이다.
 
 ```text
 PROBLEM   SOLUTION                             MODEL / IMPLEMENTATION CANDIDATES
 
-P1    >   1 Unsupervised representation    >   PCA + Ridge | Autoencoder + Ridge
+P2    >   1 Unsupervised representation    >   PCA + Ridge | Autoencoder + Ridge
           2 Supervised representation      >   Supervised PCA + Ridge | Supervised autoencoder
           3 Feature interaction            >   XGBoost | CatBoost | MLP
           4 Temporal feature extraction    >   Distributed-lag Ridge | TCN | LSTM
           5 Sensor graph learning          >   GCN | GAT
 
-P2    >   (Covariate shift)
+P3    >   (Covariate shift)
           1 Importance weighting           >   Density-ratio weighted Ridge
           (Concept drift)
           2 Recency weighting              >   Time-decay weighted Ridge
@@ -118,14 +121,14 @@ P2    >   (Covariate shift)
           6 Stationarity transformation    >   Detrended Ridge | Differenced Ridge
           7 Structural extrapolation       >   Physics-informed regression
 
-P3    >   1 Statistical basis              >   PCA + Ridge
+P4    >   1 Statistical basis              >   PCA + Ridge
           2 Spatial basis                  >   Zernike + Ridge | RBF + Ridge
           3 Low-rank regression            >   RRR
           4 Latent variable regression     >   PLS2
           5 Nonlinear output compression   >   Output autoencoder + regressor
           6 Parameter sharing              >   Multi-task NN
 
-P4    >   1 Spatial kernel                 >   Multi-output GP | Spatial GP
+P5    >   1 Spatial kernel                 >   Multi-output GP | Spatial GP
           2 Spatial graph learning         >   GCN | GAT
           3 Output dependency              >   Regressor chain
           4 Local shape learning           >   Difference loss
@@ -137,7 +140,7 @@ Fig 2. Problem, solution and model candidate hierarchy
 
 - Problem 에서 Solution 으로 내려가면 원인 가설 하나에 해결 방법이 여럿으로 늘어난다.
 - Solution 에서 Model / Implementation Candidates 로 내려가면 해결 방법 하나를 구현하는 model 이 하나 이상으로 늘어난다.
-- P4-4 와 P4-5 의 후보는 손실 항이며, gradient 로 학습하는 multi-output model 에 더해 쓴다.
+- P5-4 와 P5-5 의 후보는 손실 항이며, gradient 로 학습하는 multi-output model 에 더해 쓴다.
 
 ### 5.1 Comparison
 
@@ -148,7 +151,7 @@ Table 3. Wafer profile model PSM table
 
 <table>
 <tr><th align="center">Problem</th><th align="center">#</th><th align="center">Solution</th><th align="center">Model / Implementation Candidates</th><th align="center">Mechanism</th><th align="center">Evidence</th><th align="center">Source</th></tr>
-<tr><td align="center" rowspan="5">P1</td><td align="center">1</td><td align="center">Unsupervised Representation</td><td align="center">PCA + Ridge,<br>Autoencoder + Ridge</td><td align="center">상관 기준으로 고른 feature 만 쓰면, 하나씩은 상관이 약하지만 <b>함께</b> 편차를 설명하는 정보가 버려진다. 입력 feature <b>전체</b>를 압축한 score 나 <b>잠재 벡터</b>를 입력으로 쓰면 버려지던 정보가 신호로 설명된다. <b>y 없이</b> 학습 데이터의 x 만으로 압축하므로, 분산은 크지만 y 와 무관한 방향이 남을 수 있다.</td><td align="center">E4</td><td align="center">
+<tr><td align="center" rowspan="5">P2</td><td align="center">1</td><td align="center">Unsupervised Representation</td><td align="center">PCA + Ridge,<br>Autoencoder + Ridge</td><td align="center">상관 기준으로 고른 feature 만 쓰면, 하나씩은 상관이 약하지만 <b>함께</b> 편차를 설명하는 정보가 버려진다. 입력 feature <b>전체</b>를 압축한 score 나 <b>잠재 벡터</b>를 입력으로 쓰면 버려지던 정보가 신호로 설명된다. <b>y 없이</b> 학습 데이터의 x 만으로 압축하므로, 분산은 크지만 y 와 무관한 방향이 남을 수 있다.</td><td align="center">E4</td><td align="center">
 
 [[2](#ref-2)]
 
@@ -158,7 +161,7 @@ Table 3. Wafer profile model PSM table
 [[3](#ref-3)]
 
 </td></tr>
-<tr><td align="center">3</td><td align="center">Feature Interaction</td><td align="center">XGBoost,<br>CatBoost,<br>MLP</td><td align="center">편차가 feature 의 <b>곱</b>이나 <b>문턱</b>에 따라 비선형으로 달라지면, 선형 Ridge 에서는 그 성분이 잡음으로 남는다. Tree boosting 과 MLP 는 feature 사이 <b>상호작용</b>을 데이터에서 학습한다. Tree 는 학습 범위 밖으로 <b>외삽</b>하지 못해, P2 의 입력 이동이 있으면 함께 검토한다.</td><td align="center">E4</td><td align="center">
+<tr><td align="center">3</td><td align="center">Feature Interaction</td><td align="center">XGBoost,<br>CatBoost,<br>MLP</td><td align="center">편차가 feature 의 <b>곱</b>이나 <b>문턱</b>에 따라 비선형으로 달라지면, 선형 Ridge 에서는 그 성분이 잡음으로 남는다. Tree boosting 과 MLP 는 feature 사이 <b>상호작용</b>을 데이터에서 학습한다. Tree 는 학습 범위 밖으로 <b>외삽</b>하지 못해, P3 의 입력 이동이 있으면 함께 검토한다.</td><td align="center">E4</td><td align="center">
 
 [[4](#ref-4)] [[5](#ref-5)]
 
@@ -173,7 +176,7 @@ Table 3. Wafer profile model PSM table
 [[9](#ref-9)] [[10](#ref-10)] [[11](#ref-11)]
 
 </td></tr>
-<tr><td align="center" rowspan="7">P2</td><td align="center">1</td><td align="center">Importance Weighting</td><td align="center">Density-ratio Weighted Ridge</td><td align="center">Covariate shift 에 대응한다. 학습 기간 <b>마지막 구간</b>의 입력 분포와 닮은 학습 샘플에 큰 가중을 주어, 입력 분포 P(x) 차이로 생기는 오차를 줄인다. 가중치를 <b>밀도비</b>로 두면 가중 손실의 최소화가 기준 분포 기준 오차의 최소화와 같다. 기준 입력이 학습 입력 범위 안에 있어야 밀도비가 정해지며, test 입력은 쓰지 않는다.</td><td align="center">E4</td><td align="center">
+<tr><td align="center" rowspan="7">P3</td><td align="center">1</td><td align="center">Importance Weighting</td><td align="center">Density-ratio Weighted Ridge</td><td align="center">Covariate shift 에 대응한다. 학습 기간 <b>마지막 구간</b>의 입력 분포와 닮은 학습 샘플에 큰 가중을 주어, 입력 분포 P(x) 차이로 생기는 오차를 줄인다. 가중치를 <b>밀도비</b>로 두면 가중 손실의 최소화가 기준 분포 기준 오차의 최소화와 같다. 기준 입력이 학습 입력 범위 안에 있어야 밀도비가 정해지며, test 입력은 쓰지 않는다.</td><td align="center">E4</td><td align="center">
 
 [[12](#ref-12)]
 
@@ -208,7 +211,7 @@ Table 3. Wafer profile model PSM table
 [[19](#ref-19)]
 
 </td></tr>
-<tr><td align="center" rowspan="6">P3</td><td align="center">1</td><td align="center">Statistical Basis</td><td align="center">PCA + Ridge</td><td align="center">profile M 개를 학습 데이터의 <b>주성분</b> score K 개로 압축하고, x 로 score 를 예측한 뒤 위치로 되돌린다. 기저를 고정하면 회귀 계수가 Mp 개에서 <b>Kp</b> 개로 줄고 위치 사이 상관이 score 에 담긴다. K 를 출력 <b>분산</b> 기준만으로 고르면 x 로 설명되는 작은 국소 성분이 빠질 수 있다.</td><td align="center">E2</td><td align="center">
+<tr><td align="center" rowspan="6">P4</td><td align="center">1</td><td align="center">Statistical Basis</td><td align="center">PCA + Ridge</td><td align="center">profile M 개를 학습 데이터의 <b>주성분</b> score K 개로 압축하고, x 로 score 를 예측한 뒤 위치로 되돌린다. 기저를 고정하면 회귀 계수가 Mp 개에서 <b>Kp</b> 개로 줄고 위치 사이 상관이 score 에 담긴다. K 를 출력 <b>분산</b> 기준만으로 고르면 x 로 설명되는 작은 국소 성분이 빠질 수 있다.</td><td align="center">E2</td><td align="center">
 
 [[20](#ref-20)]
 
@@ -238,7 +241,7 @@ Table 3. Wafer profile model PSM table
 [[25](#ref-25)]
 
 </td></tr>
-<tr><td align="center" rowspan="5">P4</td><td align="center">1</td><td align="center">Spatial Kernel</td><td align="center">Multi-output GP,<br>Spatial GP</td><td align="center">위치 사이 <b>공간 상관</b>을 kernel 로 두어, 이웃 위치의 예측이 서로 정보를 나눈다. Multi-output GP 는 출력 사이 공분산을 학습하고, spatial GP 는 위치 좌표의 거리로 공분산을 정한다. 반도체 사례는 wafer profile 모니터링이며, x 로 예측한 VM 사례는 아니다.</td><td align="center">E3</td><td align="center">
+<tr><td align="center" rowspan="5">P5</td><td align="center">1</td><td align="center">Spatial Kernel</td><td align="center">Multi-output GP,<br>Spatial GP</td><td align="center">위치 사이 <b>공간 상관</b>을 kernel 로 두어, 이웃 위치의 예측이 서로 정보를 나눈다. Multi-output GP 는 출력 사이 공분산을 학습하고, spatial GP 는 위치 좌표의 거리로 공분산을 정한다. 반도체 사례는 wafer profile 모니터링이며, x 로 예측한 VM 사례는 아니다.</td><td align="center">E3</td><td align="center">
 
 [[26](#ref-26)] [[27](#ref-27)]
 
@@ -271,11 +274,11 @@ Table 3. Wafer profile model PSM table
     - E3: 반도체 VM 이나 wafer 품질 분석에 적용한 사례
     - E4: 일반 ML 또는 통계 방법론과 이론
 - Table 3 에 E1 인 행은 없다.
-- P1-2 의 출처 [[3](#ref-3)] 는 supervised PCA 의 문헌이다.
+- P2-2 의 출처 [[3](#ref-3)] 는 supervised PCA 의 문헌이다.
 
 ### 5.2 Distribution Shift & Extrapolation
 
-P2 는 학습 기간 이후 wafer 에서 성능이 떨어지는 문제를 바뀌는 대상에 따라 세 유형으로 나눈다. P(x) 는 입력 분포, P(y | x) 는 x 가 주어졌을 때 y 의 조건부 분포이며, 세 유형은 아래 Table 4 이다.
+P3 는 학습 기간 이후 wafer 에서 성능이 떨어지는 문제를 바뀌는 대상에 따라 세 유형으로 나눈다. P(x) 는 입력 분포, P(y | x) 는 x 가 주어졌을 때 y 의 조건부 분포이며, 세 유형은 아래 Table 4 이다.
 
 Table 4. Distribution shift and extrapolation
 
@@ -285,26 +288,26 @@ Table 4. Distribution shift and extrapolation
 | Concept Drift   | 무관 | 변함       | 학습 범위 안 |
 | Extrapolation   | 무관 | 무관       | 학습 범위 밖 |
 
-- Covariate shift 는 x-y 관계가 그대로이고 입력 분포만 바뀐 것이어서, 학습 데이터 안에서 새 입력 분포와 닮은 샘플에 가중을 주어 보정한다 (P2-1).
-- Concept drift 는 같은 x 에서 y 의 분포가 바뀐 것이어서, 최근 관계, 장비 상태별 관계, 시간에 따라 변하는 계수, 기간 사이에 유지되는 관계로 대응한다 (P2-2, P2-3, P2-4, P2-5).
-- Extrapolation 은 분포 변화와 무관하게 학습 데이터가 덮지 않은 입력 범위에서 예측하는 문제이다. 그 범위에는 가중을 줄 학습 샘플이 없어 covariate shift 의 보정이 통하지 않으므로, 입력을 학습 범위로 되돌리거나 물리 관계로 외삽한다 (P2-6, P2-7).
+- Covariate shift 는 x-y 관계가 그대로이고 입력 분포만 바뀐 것이어서, 학습 데이터 안에서 새 입력 분포와 닮은 샘플에 가중을 주어 보정한다 (P3-1).
+- Concept drift 는 같은 x 에서 y 의 분포가 바뀐 것이어서, 최근 관계, 장비 상태별 관계, 시간에 따라 변하는 계수, 기간 사이에 유지되는 관계로 대응한다 (P3-2, P3-3, P3-4, P3-5).
+- Extrapolation 은 분포 변화와 무관하게 학습 데이터가 덮지 않은 입력 범위에서 예측하는 문제이다. 그 범위에는 가중을 줄 학습 샘플이 없어 covariate shift 의 보정이 통하지 않으므로, 입력을 학습 범위로 되돌리거나 물리 관계로 외삽한다 (P3-6, P3-7).
 - 유형은 학습 기간 이후 wafer 의 x 와 잔차로 가린다. x 가 학습 범위 밖이면 extrapolation 이다. x 가 학습 범위 안이면, 같은 x 범위에서 학습 기간과 잔차가 같을 때 covariate shift, 달라질 때 concept drift 이다.
 
-### 5.3 P3 and P4 Boundary
+### 5.3 P4 and P5 Boundary
 
-P3 와 P4 는 모두 y 사이 관계를 쓰지만, P3 는 출력의 공통 표현 (representation) 을, P4 는 출력 사이 관계 (relationship) 를 학습한다. 두 Problem 을 견주면 아래 Table 5 이다.
+P4 와 P5 는 모두 y 사이 관계를 쓰지만, P4 는 출력의 공통 표현 (representation) 을, P5 는 출력 사이 관계 (relationship) 를 학습한다. 두 Problem 을 견주면 아래 Table 5 이다.
 
-Table 5. P3 and P4 boundary
+Table 5. P4 and P5 boundary
 
-| Aspect           | P3 Inefficient Output Representation             | P4 Insufficient Output Dependency Modeling                      |
+| Aspect           | P4 Inefficient Output Representation             | P5 Insufficient Output Dependency Modeling                      |
 | :--------------: | :-----------------------------------------: | :--------------------------------------------------: |
 | Learned object   | 출력 M 개를 묶는 공통 표현 K 개             | 출력 사이 관계 (이웃 차이, profile 모양, 합 = 0)     |
 | Mechanism        | 추정할 계수를 Mp 개에서 줄인다              | 손실, 제약, 출력 사이 연결로 관계를 지킨다           |
 | Performance gap  | Per-location R² score                       | Profile-level R² score                               |
-| Example          | P3-3 RRR                                    | P4-4 Difference Loss                                 |
+| Example          | P4-3 RRR                                    | P5-4 Difference Loss                                 |
 
-- P1-5 와 P4-2 는 같은 GCN, GAT 를 쓰되 노드가 다르다. P1-5 는 센서를 노드로 두어 입력 정보를 쓰고, P4-2 는 측정 위치를 노드로 두어 출력 사이 관계를 쓴다.
-- Spatial GP 는 위치 사이 공분산을 kernel 로 직접 정하므로 P4 (P4-1) 에 둔다.
+- P2-5 와 P5-2 는 같은 GCN, GAT 를 쓰되 노드가 다르다. P2-5 는 센서를 노드로 두어 입력 정보를 쓰고, P5-2 는 측정 위치를 노드로 두어 출력 사이 관계를 쓴다.
+- Spatial GP 는 위치 사이 공분산을 kernel 로 직접 정하므로 P5 (P5-1) 에 둔다.
 
 ### 5.4 Output Constraint
 
