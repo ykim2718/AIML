@@ -1,5 +1,5 @@
 # Inverse Model Quick Start
-Version 27 | Created: 2026-10-22 | Updated: 2026-11-07 13:46 UTC
+Version 28 | Created: 2026-10-22 | Updated: 2026-12-06 12:56 CST
 
 ## 1. Purpose
 
@@ -86,9 +86,9 @@ Neural network 를 inverse model 로 쓰면 입력이 y 이고, model inversion 
 ## References
 
 <a id="ref-1"></a>
-[1] yRocket. (2026). [Inverse Problem and Model Inversion](https://github.com/ykim2718/AIML/blob/main/Models/Inverse-Problem/inverse-problem-ko.md). *AIML repository*, GitHub.<br>
+[1] yRocket. [Inverse Problem and Model Inversion](https://github.com/ykim2718/AIML/blob/main/Models/Inverse-Problem/inverse-problem-ko.md). GitHub.<br>
 <a id="ref-2"></a>
-[2] yRocket. (2026). [PLS Bootstrap Ensemble](https://github.com/ykim2718/AIML/blob/main/Models/PLS-Bootstrap-Ensemble/pls-bootstrap-ensemble-ko.md). *AIML repository*, GitHub.
+[2] yRocket. [PLS Bootstrap Ensemble](https://github.com/ykim2718/AIML/blob/main/Models/PLS-Bootstrap-Ensemble/pls-bootstrap-ensemble-ko.md). GitHub.
 
 ---
 
