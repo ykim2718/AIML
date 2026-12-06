@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 9 | Created: 2026-12-06 | Updated: 2026-12-06 04:58 CST
+Version 10 | Created: 2026-12-06 | Updated: 2026-12-06 05:03 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -57,7 +57,7 @@ R² score 가 목표에 못 미치는 원인은 데이터 측면 둘 (P1, P2) �
 
 Table 2. Problem statement
 
-| No. | Problem Statement |
+| #   | Problem Statement |
 | :-: | :---------------: |
 | P1  | 위치별 편차 (위치 두께 − wafer 평균) 는 공통 성분이 빠져, 가장자리 위치 는 x 로 설명되는 신호가 작아 SNR 이 낮고, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
 | P2  | 함께 움직이는 입력 feature 가 학습 기간에 없던 범위로 이동해 (non-stationarity), 학습 기간 이후 wafer 의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
