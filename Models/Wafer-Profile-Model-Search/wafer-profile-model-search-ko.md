@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 1 | Created: 2026-12-06 | Updated: 2026-12-06 03:58 CST
+Version 2 | Created: 2026-12-06 | Updated: 2026-12-06 04:05 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -125,12 +125,12 @@ Table 3. Wafer profile model PSM table
 
 <table>
 <tr><th align="center">Problem</th><th align="center">Method</th><th align="center">Technique</th><th align="center">Mechanism</th><th align="center">Year</th><th align="center">Source</th></tr>
-<tr><td align="center" rowspan="4">P1</td><td align="center"><b>S1-1</b>. 표현 학습 (Autoencoder): Autoencoder 잠재 벡터 + Ridge</td><td align="center">Autoencoder, Ridge</td><td align="center">상관 기준으로 고른 feature 만 쓰면, 하나씩은 상관이 약하지만 <b>함께</b> 편차를 설명하는 정보가 버려진다. 입력 feature <b>전체</b>를 압축한 <b>잠재 벡터</b>를 입력으로 쓰면 버려지던 정보가 신호로 설명된다. 잠재 벡터 크기만큼만 입력이 늘어 계수 수가 적고, <b>y 없이</b> 학습 데이터의 x 만으로 만든다 (test 입력은 쓰지 않는다).</td><td align="center">2006</td><td align="center">
+<tr><td align="center" rowspan="4">P1</td><td align="center"><b>S1-1</b>. 표현 학습: Autoencoder 잠재 벡터 + Ridge</td><td align="center">Autoencoder, Ridge</td><td align="center">상관 기준으로 고른 feature 만 쓰면, 하나씩은 상관이 약하지만 <b>함께</b> 편차를 설명하는 정보가 버려진다. 입력 feature <b>전체</b>를 압축한 <b>잠재 벡터</b>를 입력으로 쓰면 버려지던 정보가 신호로 설명된다. 잠재 벡터 크기만큼만 입력이 늘어 계수 수가 적고, <b>y 없이</b> 학습 데이터의 x 만으로 만든다 (test 입력은 쓰지 않는다).</td><td align="center">2006</td><td align="center">
 
 [[1](#ref-1)]
 
 </td></tr>
-<tr><td align="center"><b>S1-2</b>. 입력 이력 feature (분산 시차): 분산 시차 Ridge (distributed-lag)</td><td align="center">distributed-lag, lag, 이동평균, Ridge</td><td align="center">편차가 현재 wafer 의 x 뿐 아니라 직전 여러 wafer 의 x <b>누적 이력</b>에도 달라지면, 그 성분은 지금 잡음으로 남는다. x 의 <b>lag · 이동평균</b>을 입력에 넣으면 이 성분이 신호로 설명된다. <b>선형</b>이라 학습 범위 밖에서도 외삽되고, 과거 <b>x</b> 만 쓰며 과거 실측 y 는 쓰지 않는다. lag 계수는 Ridge 로 매끄럽게 줄인다.</td><td align="center">1965</td><td align="center">
+<tr><td align="center"><b>S1-2</b>. 입력 이력 feature: 분산 시차 Ridge (distributed-lag)</td><td align="center">distributed-lag, lag, 이동평균, Ridge</td><td align="center">편차가 현재 wafer 의 x 뿐 아니라 직전 여러 wafer 의 x <b>누적 이력</b>에도 달라지면, 그 성분은 지금 잡음으로 남는다. x 의 <b>lag · 이동평균</b>을 입력에 넣으면 이 성분이 신호로 설명된다. <b>선형</b>이라 학습 범위 밖에서도 외삽되고, 과거 <b>x</b> 만 쓰며 과거 실측 y 는 쓰지 않는다. lag 계수는 Ridge 로 매끄럽게 줄인다.</td><td align="center">1965</td><td align="center">
 
 [[2](#ref-2)]
 
@@ -145,22 +145,22 @@ Table 3. Wafer profile model PSM table
 [[4](#ref-4)]
 
 </td></tr>
-<tr><td align="center" rowspan="5">P2</td><td align="center"><b>S2-1</b>. 정상화 변환 (Detrending · 차분): Detrended · 차분 feature + Ridge</td><td align="center">detrending, 차분, Ridge</td><td align="center">입력의 시간 <b>추세</b>를 빼거나 <b>차분</b>하면 입력 분포가 정상에 가까워져, 학습 때와 같은 범위의 입력으로 예측한다. 추세는 <b>학습 데이터</b>로만 추정한다. 세 feature 의 공통 추세를 빼므로 <b>공선성</b>도 줄어든다.</td><td align="center">1970</td><td align="center">
+<tr><td align="center" rowspan="5">P2</td><td align="center"><b>S2-1</b>. 정상화 변환: Detrended · 차분 feature + Ridge</td><td align="center">detrending, 차분, Ridge</td><td align="center">입력의 시간 <b>추세</b>를 빼거나 <b>차분</b>하면 입력 분포가 정상에 가까워져, 학습 때와 같은 범위의 입력으로 예측한다. 추세는 <b>학습 데이터</b>로만 추정한다. 세 feature 의 공통 추세를 빼므로 <b>공선성</b>도 줄어든다.</td><td align="center">1970</td><td align="center">
 
 [[5](#ref-5)]
 
 </td></tr>
-<tr><td align="center"><b>S2-2</b>. 기간 간 불변 관계 학습 (IRM): IRM 정규화 회귀</td><td align="center">IRM</td><td align="center">학습 데이터를 여러 <b>기간</b>으로 나누고, 기간이 바뀌어도 유지되는 <b>x-y 관계</b>만 학습하면, 입력이 학습 범위 밖으로 이동해도 관계가 덜 깨진다. 기간마다의 최적 계수가 같아지도록 하는 <b>벌점</b>을 손실에 더해, 특정 기간에만 맞는 <b>우연 관계</b>를 덜 쓴다.</td><td align="center">2019</td><td align="center">
+<tr><td align="center"><b>S2-2</b>. 기간 간 불변 관계 학습: IRM 정규화 회귀</td><td align="center">IRM</td><td align="center">학습 데이터를 여러 <b>기간</b>으로 나누고, 기간이 바뀌어도 유지되는 <b>x-y 관계</b>만 학습하면, 입력이 학습 범위 밖으로 이동해도 관계가 덜 깨진다. 기간마다의 최적 계수가 같아지도록 하는 <b>벌점</b>을 손실에 더해, 특정 기간에만 맞는 <b>우연 관계</b>를 덜 쓴다.</td><td align="center">2019</td><td align="center">
 
 [[6](#ref-6)]
 
 </td></tr>
-<tr><td align="center"><b>S2-3</b>. 최근 가중 학습 (time-decay weighting): 시간 감쇠 가중 Ridge</td><td align="center">time-decay weighting, Ridge</td><td align="center">학습 데이터 안에서 <b>최근 wafer</b> 에 큰 가중을 주어, 학습이 끝나는 시점의 <b>x-y 관계</b>에 맞춘다. 학습 뒤에는 갱신하지 않는다. 가중치를 시간에 따라 지수적으로 줄여, <b>감쇠율</b> 하나로 과거 반영 정도를 정한다.</td><td align="center">2004</td><td align="center">
+<tr><td align="center"><b>S2-3</b>. 최근 가중 학습: 시간 감쇠 가중 Ridge</td><td align="center">time-decay weighting, Ridge</td><td align="center">학습 데이터 안에서 <b>최근 wafer</b> 에 큰 가중을 주어, 학습이 끝나는 시점의 <b>x-y 관계</b>에 맞춘다. 학습 뒤에는 갱신하지 않는다. 가중치를 시간에 따라 지수적으로 줄여, <b>감쇠율</b> 하나로 과거 반영 정도를 정한다.</td><td align="center">2004</td><td align="center">
 
 [[7](#ref-7)]
 
 </td></tr>
-<tr><td align="center"><b>S2-4</b>. 공변량 이동 보정 (Importance Weighting): 밀도비 가중 Ridge</td><td align="center">importance weighting, 밀도비 가중, Ridge</td><td align="center">학습 기간의 <b>마지막 구간</b> 입력 분포와 닮은 학습 샘플에 큰 <b>가중</b>을 주어, 분포 차이로 생기는 오차를 줄인다. test 입력은 쓰지 않는다. 가중치를 <b>밀도비</b>로 두면 가중 손실의 최소화가 기준 분포 기준 오차의 최소화와 같다.</td><td align="center">2000</td><td align="center">
+<tr><td align="center"><b>S2-4</b>. 공변량 이동 보정: 밀도비 가중 Ridge</td><td align="center">importance weighting, 밀도비 가중, Ridge</td><td align="center">학습 기간의 <b>마지막 구간</b> 입력 분포와 닮은 학습 샘플에 큰 <b>가중</b>을 주어, 분포 차이로 생기는 오차를 줄인다. test 입력은 쓰지 않는다. 가중치를 <b>밀도비</b>로 두면 가중 손실의 최소화가 기준 분포 기준 오차의 최소화와 같다.</td><td align="center">2000</td><td align="center">
 
 [[8](#ref-8)]
 
