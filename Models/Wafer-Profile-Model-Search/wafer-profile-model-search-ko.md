@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 10 | Created: 2026-12-06 | Updated: 2026-12-06 05:03 CST
+Version 11 | Created: 2026-12-06 | Updated: 2026-12-06 05:10 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -68,20 +68,20 @@ Table 2. Problem statement
 
 ## 5. Taxonomy and its Hierarchy
 
-해결책 후보 18 개는 원인의 측면과 목표에 못 미치는 R² score 의 두 축으로 나뉘고, Problem, Solution, Model 의 세 층으로 내려간다. 두 축은 아래 [Fig 1](#fig-1) 이다.
+해결책 후보 18 개는 원인의 측면과 성능 차이 (performance gap) 의 두 축으로 나뉘고, Problem, Solution, Model 의 세 층으로 내려간다. 두 축은 아래 [Fig 1](#fig-1) 이다.
 
 ```text
 AXIS                     VALUES
 
 Cause side           >   Data (P1, P2)          | Model (P3, P4)
-R2 score below goal  >   Per-location (P1, P3)  | After training period (P2) | Profile shape (P4)
+Performance gap      >   Per-location (P1, P3)  | After training period (P2) | Profile shape (P4)
 ```
 
 <a id="fig-1"></a>
 Fig 1. Two axes of the problem statements
 
 - Cause side 는 Table 2 의 각 Problem Statement 끝 괄호에 적은 측면이다.
-- R2 score below goal 은 각 Problem Statement 에서 목표에 못 미치는 R² score 이다.
+- Performance gap 은 각 Problem Statement 에서 목표에 못 미치는 성능 지표이다.
 
 Problem 하나에 Solution 을 여럿 두고 (one-to-many relationship), Solution 하나에 model 후보를 하나 둔다. 세 층은 아래 [Fig 2](#fig-2) 이다.
 
