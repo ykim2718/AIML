@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 4 | Created: 2026-12-06 | Updated: 2026-12-06 04:22 CST
+Version 5 | Created: 2026-12-06 | Updated: 2026-12-06 04:28 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -87,27 +87,27 @@ Problem 하나에 Method 를 여럿 두고 (one-to-many relationship), Method �
 ```text
 PROBLEM   METHOD                                   MODEL CANDIDATE
 
-P1    >   S1-1 Representation learning         >   Autoencoder latent vector + Ridge
-          S1-2 Input history feature           >   Distributed-lag Ridge
-          S1-3 Sensor graph                    >   Sensor-graph GCN
-          S1-4 Process trace time embedding    >   Graph-attention VM
+P1    >   P1-1 Representation learning         >   Autoencoder latent vector + Ridge
+          P1-2 Input history feature           >   Distributed-lag Ridge
+          P1-3 Sensor graph                    >   Sensor-graph GCN
+          P1-4 Process trace time embedding    >   Graph-attention VM
 
-P2    >   S2-1 Detrending, differencing        >   Detrended, differenced feature + Ridge
-          S2-2 Invariant relation over periods >   IRM-regularized regression
-          S2-3 Time-decay weighting            >   Time-decay weighted Ridge
-          S2-4 Importance weighting            >   Density-ratio weighted Ridge
-          S2-5 Training by equipment state     >   Multi-state VM
+P2    >   P2-1 Detrending, differencing        >   Detrended, differenced feature + Ridge
+          P2-2 Invariant relation over periods >   IRM-regularized regression
+          P2-3 Time-decay weighting            >   Time-decay weighted Ridge
+          P2-4 Importance weighting            >   Density-ratio weighted Ridge
+          P2-5 Training by equipment state     >   Multi-state VM
 
-P3    >   S3-1 PCA-based profile compression   >   PLS
-          S3-2 Zernike basis profile           >   Zernike coefficient Ridge
-          S3-3 Mean and shape decomposition    >   Time-LLM spatial profiling
-          S3-4 Spatial GP profile              >   Additive GP
+P3    >   P3-1 PCA-based profile compression   >   PLS
+          P3-2 Zernike basis profile           >   Zernike coefficient Ridge
+          P3-3 Mean and shape decomposition    >   Time-LLM spatial profiling
+          P3-4 Spatial GP profile              >   Additive GP
 
-P4    >   S4-1 Neighbor difference loss        >   Multi-output MLP (difference loss)
-          S4-2 Profile shape loss              >   Multi-output MLP (shape loss)
-          S4-3 Sum-zero constraint loss        >   Multi-output Ridge (Huber) + sum-zero penalty
-          S4-4 Measurement-location graph      >   GCN
-          S4-5 Output chain                    >   Regressor chain (Ridge)
+P4    >   P4-1 Neighbor difference loss        >   Multi-output MLP (difference loss)
+          P4-2 Profile shape loss              >   Multi-output MLP (shape loss)
+          P4-3 Sum-zero constraint loss        >   Multi-output Ridge (Huber) + sum-zero penalty
+          P4-4 Measurement-location graph      >   GCN
+          P4-5 Output chain                    >   Regressor chain (Ridge)
 ```
 
 <a id="fig-2"></a>
@@ -219,7 +219,7 @@ Table 3. Wafer profile model PSM table
 
 - Models 끝의 (AI), (ML), (ST) 는 후보의 계열 표시이다.
 - Method 의 (신규) 는 새로 추가한 후보, (보강) 은 출처를 더한 후보이다.
-- S4-3 의 출처 [[17](#ref-17)] 은 같은 방법이 아니라 합 제약을 지키는 예측 (forecast reconciliation) 이라는 같은 개념의 문헌이다.
+- P4-3 의 출처 [[17](#ref-17)] 은 같은 방법이 아니라 합 제약을 지키는 예측 (forecast reconciliation) 이라는 같은 개념의 문헌이다.
 - Year 의 "미확인" 은 SSRN preprint [[11](#ref-11)] 의 게시 연도를 확인하지 못한 것이다.
 
 ## References
