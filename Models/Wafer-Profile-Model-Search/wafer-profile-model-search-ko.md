@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 14 | Created: 2026-12-06 | Updated: 2026-12-06 05:31 CST
+Version 15 | Created: 2026-12-06 | Updated: 2026-12-06 05:37 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -42,7 +42,7 @@ Table 1. Notation
 | :---------------: | :-------------------------------------------------------: |
 | x ∈ R^p           | wafer 하나의 입력 feature vector                          |
 | p                 | 입력 feature 의 수                                        |
-| y ∈ R^M           | wafer 하나의 위치별 편차 (위치 두께 − wafer 평균) M 개    |
+| y ∈ R^M           | wafer 하나의 위치별 편차 (위치 계측값 − wafer 평균) M 개    |
 | M                 | wafer 한 장에서 측정하는 위치의 수                        |
 | Mp                | M 개 위치를 독립 회귀로 풀 때 따로 추정하는 계수의 수     |
 | K                 | profile 을 압축한 score 의 수 (K &lt; M)                  |
@@ -59,7 +59,7 @@ Table 2. Problem statement
 
 | #   | Problem Statement |
 | :-: | :---------------: |
-| P1  | 위치별 편차 (위치 두께 − wafer 평균) 는 공통 성분이 빠져, 가장자리 위치 는 x 로 설명되는 신호가 작아 SNR 이 낮고, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
+| P1  | 위치별 편차 (위치 계측값 − wafer 평균) 는 공통 성분이 빠져, 가장자리 위치 는 x 로 설명되는 신호가 작아 SNR 이 낮고, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
 | P2  | 함께 움직이는 입력 feature 가 학습 기간에 없던 범위로 이동해 (non-stationarity), 학습 기간 이후 wafer 의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
 | P3  | M 개 위치를 정보를 나누지 않는 독립 회귀로 풀어 계수 Mp 개를 따로 추정해, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
 | P4  | 학습 손실 을 y 마다 독립으로 계산해 y 사이 관계 (profile 모양, 합 = 0) 를 보지 않아, profile 모양의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
@@ -181,7 +181,7 @@ Table 3. Wafer profile model PSM table
 [[12](#ref-12)]
 
 </td></tr>
-<tr><td align="center">3</td><td align="center">평균 · 형상 분해 예측 (신규)</td><td align="center">Time-LLM spatial profiling (AI)</td><td align="center">profile 을 wafer <b>평균</b>과 공간 <b>형상</b>으로 나누어 함께 예측하면, 형상 예측이 공통 성분에 묻히지 않고 위치들이 형상 하나로 묶인다. 여러 측정 위치의 profile 로 평가했다 (preprint). 편차 = 두께 − 평균 구조와 같으나 <b>대상 공정</b> 적용성은 검증되지 않았다.</td><td align="center">2026</td><td align="center">
+<tr><td align="center">3</td><td align="center">평균 · 형상 분해 예측 (신규)</td><td align="center">Time-LLM spatial profiling (AI)</td><td align="center">profile 을 wafer <b>평균</b>과 공간 <b>형상</b>으로 나누어 함께 예측하면, 형상 예측이 공통 성분에 묻히지 않고 위치들이 형상 하나로 묶인다. 여러 측정 위치의 profile 로 평가했다 (preprint). 편차 = 계측값 − 평균 구조와 같으나 <b>대상 공정</b> 적용성은 검증되지 않았다.</td><td align="center">2026</td><td align="center">
 
 [[13](#ref-13)]
 
