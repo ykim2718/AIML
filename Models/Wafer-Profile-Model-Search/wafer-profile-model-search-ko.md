@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 5 | Created: 2026-12-06 | Updated: 2026-12-06 04:28 CST
+Version 6 | Created: 2026-12-06 | Updated: 2026-12-06 04:36 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -58,10 +58,10 @@ Table 2. Problem statement
 
 | No. | Problem Statement |
 | :-: | :---------------: |
-| P1  | 위치별 편차 (위치 두께 − wafer 평균) 는 공통 성분이 빠져, 가장자리 위치 (P9 등) 는 x 로 설명되는 신호가 작아 SNR 이 낮고, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
-| P2  | 함께 움직이는 입력 feature (Target Life · DC1 전류 · 전압) 가 학습 기간에 없던 범위로 이동해 (non-stationarity), 학습 기간 이후 wafer 의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
+| P1  | 위치별 편차 (위치 두께 − wafer 평균) 는 공통 성분이 빠져, 가장자리 위치 는 x 로 설명되는 신호가 작아 SNR 이 낮고, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
+| P2  | 함께 움직이는 입력 feature 가 학습 기간에 없던 범위로 이동해 (non-stationarity), 학습 기간 이후 wafer 의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
 | P3  | 13 개 위치를 정보를 나누지 않는 독립 회귀로 풀어 계수 13p 개를 따로 추정해, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
-| P4  | 학습 손실 (Ridge + Huber) 을 y 마다 독립으로 계산해 y 사이 관계 (profile 모양, 합 = 0) 를 보지 않아, profile 모양의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
+| P4  | 학습 손실 을 y 마다 독립으로 계산해 y 사이 관계 (profile 모양, 합 = 0) 를 보지 않아, profile 모양의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
 
 &lt;현재값&gt; 과 &lt;목표값&gt; 은 과제에서 측정한 값으로 바꾸어 채운다.
 
@@ -85,36 +85,36 @@ Fig 1. Two axes of the problem statements
 Problem 하나에 Method 를 여럿 두고 (one-to-many relationship), Method 하나에 model 후보를 하나 둔다. 세 층은 아래 [Fig 2](#fig-2) 이다.
 
 ```text
-PROBLEM   METHOD                                   MODEL CANDIDATE
+PROBLEM   METHOD                                   MODELS
 
-P1    >   P1-1 Representation learning         >   Autoencoder latent vector + Ridge
-          P1-2 Input history feature           >   Distributed-lag Ridge
-          P1-3 Sensor graph                    >   Sensor-graph GCN
-          P1-4 Process trace time embedding    >   Graph-attention VM
+P1    >   1 Representation learning            >   Autoencoder latent vector + Ridge
+          2 Input history feature              >   Distributed-lag Ridge
+          3 Sensor graph                       >   Sensor-graph GCN
+          4 Process trace time embedding       >   Graph-attention VM
 
-P2    >   P2-1 Detrending, differencing        >   Detrended, differenced feature + Ridge
-          P2-2 Invariant relation over periods >   IRM-regularized regression
-          P2-3 Time-decay weighting            >   Time-decay weighted Ridge
-          P2-4 Importance weighting            >   Density-ratio weighted Ridge
-          P2-5 Training by equipment state     >   Multi-state VM
+P2    >   1 Detrending, differencing           >   Detrended, differenced feature + Ridge
+          2 Invariant relation over periods    >   IRM-regularized regression
+          3 Time-decay weighting               >   Time-decay weighted Ridge
+          4 Importance weighting               >   Density-ratio weighted Ridge
+          5 Training by equipment state        >   Multi-state VM
 
-P3    >   P3-1 PCA-based profile compression   >   PLS
-          P3-2 Zernike basis profile           >   Zernike coefficient Ridge
-          P3-3 Mean and shape decomposition    >   Time-LLM spatial profiling
-          P3-4 Spatial GP profile              >   Additive GP
+P3    >   1 PCA-based profile compression      >   PLS
+          2 Zernike basis profile              >   Zernike coefficient Ridge
+          3 Mean and shape decomposition       >   Time-LLM spatial profiling
+          4 Spatial GP profile                 >   Additive GP
 
-P4    >   P4-1 Neighbor difference loss        >   Multi-output MLP (difference loss)
-          P4-2 Profile shape loss              >   Multi-output MLP (shape loss)
-          P4-3 Sum-zero constraint loss        >   Multi-output Ridge (Huber) + sum-zero penalty
-          P4-4 Measurement-location graph      >   GCN
-          P4-5 Output chain                    >   Regressor chain (Ridge)
+P4    >   1 Neighbor difference loss           >   Multi-output MLP (difference loss)
+          2 Profile shape loss                 >   Multi-output MLP (shape loss)
+          3 Sum-zero constraint loss           >   Multi-output Ridge (Huber) + sum-zero penalty
+          4 Measurement-location graph         >   GCN
+          5 Output chain                       >   Regressor chain (Ridge)
 ```
 
 <a id="fig-2"></a>
 Fig 2. Problem, method and model candidate hierarchy
 
 - Problem 에서 Method 로 내려가면 원인 하나에 해결 방법이 여럿으로 늘어난다.
-- Method 에서 Model candidate 로 내려가면 해결 방법 하나가 시험할 model 하나로 정해진다.
+- Method 에서 Models 로 내려가면 해결 방법 하나가 시험할 model 하나로 정해진다.
 
 ### 5.1 Comparison
 
