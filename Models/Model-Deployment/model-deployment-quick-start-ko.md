@@ -1,5 +1,5 @@
 # Model Deployment Quick Start
-Version 7 | Created: 2026-10-14 | Updated: 2026-11-07 13:46 UTC
+Version 8 | Created: 2026-10-14 | Updated: 2026-12-06 12:56 CST
 
 ## 1. Purpose
 
@@ -126,7 +126,7 @@ Embedded 만 model 을 ONNX 형식으로 바꾼다. 장비 software 안에서는
 ## References
 
 <a id="ref-1"></a>
-[1] yRocket. (2026). [AI Deployment Locations For Semiconductor Equipment](https://github.com/ykim2718/AIML/blob/main/AIOps/AI-Deployment-Locations/ai-deployment-locations-ko.md). *AIML repository*, GitHub.
+[1] yRocket. [AI Deployment Locations For Semiconductor Equipment](https://github.com/ykim2718/AIML/blob/main/AIOps/AI-Deployment-Locations/ai-deployment-locations-ko.md). GitHub.
 
 ---
 

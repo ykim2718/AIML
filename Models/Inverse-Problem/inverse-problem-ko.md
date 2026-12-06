@@ -1,5 +1,5 @@
 # Inverse Problem and Model Inversion
-Version 171 | Created: 2026-08-28 | Updated: 2026-11-25 23:03 UTC
+Version 172 | Created: 2026-08-28 | Updated: 2026-12-06 12:56 CST
 
 - [1. Definition](#1-definition)
   - [1.1 Forward problem and inverse problem](#11-forward-problem-and-inverse-problem)
@@ -379,7 +379,7 @@ Inversion 의 결과는 model 이 참이라는 가정 아래 나온 제안이므
 <a id="ref-5"></a>
 [5] Ardizzone, L., Kruse, J., Wirkert, S., et al. (2019). [Analyzing inverse problems with invertible neural networks](https://doi.org/10.48550/arXiv.1808.04730). International Conference on Learning Representations.<br>
 <a id="ref-6"></a>
-[6] yRocket. (2026). [PLS Bootstrap Ensemble](https://github.com/ykim2718/AIML/blob/main/Models/PLS-Bootstrap-Ensemble/pls-bootstrap-ensemble-ko.md). *AIML repository*, GitHub.<br>
+[6] yRocket. [PLS Bootstrap Ensemble](https://github.com/ykim2718/AIML/blob/main/Models/PLS-Bootstrap-Ensemble/pls-bootstrap-ensemble-ko.md). GitHub.<br>
 <a id="ref-7"></a>
 [7] Jaeckle, C. M., MacGregor, J. F. (2000). [Industrial applications of product design through the inversion of latent variable models](https://doi.org/10.1016/S0169-7439(99)00058-1). Chemometrics and Intelligent Laboratory Systems, 50(2), 199–210.<br>
 <a id="ref-8"></a>
@@ -405,7 +405,7 @@ Inversion 의 결과는 model 이 참이라는 가정 아래 나온 제안이므
 <a id="ref-18"></a>
 [18] Chung, H., Kim, J., McCann, M. T., Klasky, M. L., Ye, J. C. (2023). [Diffusion posterior sampling for general noisy inverse problems](https://doi.org/10.48550/arXiv.2209.14687). International Conference on Learning Representations.<br>
 <a id="ref-19"></a>
-[19] yRocket. (2026). [Scores in Partial Least Squares](https://github.com/ykim2718/Math/blob/main/Regression/PLS/partial-least-squares-scores-ko.md). *Math repository*, GitHub.
+[19] yRocket. [Scores in Partial Least Squares](https://github.com/ykim2718/Math/blob/main/Regression/PLS/partial-least-squares-scores-ko.md). GitHub.
 
 ---
 
