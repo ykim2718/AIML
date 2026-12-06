@@ -83,7 +83,7 @@ Fig 1. Two axes of the problem statements
 - Cause side 는 Table 2 의 각 Problem Statement 끝 괄호에 적은 측면이다.
 - R2 score below goal 은 각 Problem Statement 에서 목표에 못 미치는 R² score 이다.
 
-Problem 하나에 Solution 를 여럿 두고 (one-to-many relationship), Solution 하나에 model 후보를 하나 둔다. 세 층은 아래 [Fig 2](#fig-2) 이다.
+Problem 하나에 Solution 을 여럿 두고 (one-to-many relationship), Solution 하나에 model 후보를 하나 둔다. 세 층은 아래 [Fig 2](#fig-2) 이다.
 
 ```text
 PROBLEM   SOLUTION                                 MODELS
@@ -114,7 +114,7 @@ P4    >   1 Neighbor difference loss           >   Multi-output MLP (difference 
 <a id="fig-2"></a>
 Fig 2. Problem, solution and model candidate hierarchy
 
-- Problem 에서 Solution 로 내려가면 원인 하나에 해결 방법이 여럿으로 늘어난다.
+- Problem 에서 Solution 으로 내려가면 원인 하나에 해결 방법이 여럿으로 늘어난다.
 - Solution 에서 Models 로 내려가면 해결 방법 하나가 시험할 model 하나로 정해진다.
 
 ### 5.1 Comparison
