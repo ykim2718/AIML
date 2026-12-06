@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 15 | Created: 2026-12-06 | Updated: 2026-12-06 05:37 CST
+Version 16 | Created: 2026-12-06 | Updated: 2026-12-06 11:29 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -7,8 +7,11 @@ Version 15 | Created: 2026-12-06 | Updated: 2026-12-06 05:37 CST
 - [4. Problem Statement](#4-problem-statement)
 - [5. Taxonomy and its Hierarchy](#5-taxonomy-and-its-hierarchy)
     - [5.1 Comparison](#51-comparison)
+    - [5.2 Distribution Shift Types](#52-distribution-shift-types)
+    - [5.3 P3 and P4 Boundary](#53-p3-and-p4-boundary)
 - [References](#references)
 - [Appendix A. Terminology](#appendix-a-terminology)
+- [Appendix B. Zero-sum Projection](#appendix-b-zero-sum-projection)
 
 ## 1. Purpose
 
@@ -17,8 +20,8 @@ Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시�
 
 **Goal**:
 
-- 원인을 Problem Statement 네 개 (P1, P2, P3, P4) 로 나눈다.
-- Problem 마다 해결 방법 (Solution), model 후보 (Models) 를 고를 수 있게 한다.
+- 원인 가설을 Problem Statement 네 개 (P1, P2, P3, P4) 로 나눈다.
+- Problem 마다 해결 방법 (Solution), model 후보 (Model / Implementation Candidates) 를 고를 수 있게 한다.
 
 **Non-Goal**:
 
@@ -27,10 +30,11 @@ Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시�
 
 ## 2. Summary
 
-- 이 문서는 wafer profile model 의 R² score 가 목표에 못 미치는 원인을 Problem Statement 네 개로 나누고, Problem 마다 해결책 후보를 출처와 함께 정리한 PSM 표를 제공한다.
-- P1 과 P2 는 데이터 측면의 원인이고, P3 와 P4 는 model 측면의 원인이다.
-- P1 에는 입력 feature 에 남은 신호를 살리는 후보 4 개, P2 에는 학습 기간 밖으로 이동한 입력에 대응하는 후보 5 개를 둔다.
-- P3 에는 M 개 위치를 적은 수의 표현으로 묶는 후보 4 개, P4 에는 y 사이 관계 (profile 모양, 합 = 0) 를 학습하는 후보 5 개를 둔다.
+- 이 문서는 wafer profile model 의 R² score 가 목표에 못 미치는 원인 가설을 Problem Statement 네 개로 나누고, Problem 마다 해결 방법과 model 후보를 근거 수준 (evidence level) 과 출처와 함께 정리한 PSM 표를 제공한다.
+- P1 과 P2 는 데이터 측면의 가설이고, P3 와 P4 는 model 측면의 가설이다.
+- P1 (Input Information Utilization) 에는 입력에 남은 정보를 쓰는 Solution 5 개, P2 (Distribution Shift) 에는 학습 기간 이후의 분포 변화에 대응하는 Solution 6 개를 둔다.
+- P3 (Shared Output Representation) 에는 M 개 위치를 적은 수의 공통 표현으로 묶는 Solution 6 개, P4 (Output Relationship Modeling) 에는 y 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 학습하는 Solution 6 개를 둔다.
+- Solution 하나에는 model 후보를 하나 이상 둔다.
 
 ## 3. Notation
 
@@ -38,84 +42,103 @@ Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시�
 
 Table 1. Notation
 
-| Symbol            | Meaning                                                   |
-| :---------------: | :-------------------------------------------------------: |
-| x ∈ R^p           | wafer 하나의 입력 feature vector                          |
-| p                 | 입력 feature 의 수                                        |
-| y ∈ R^M           | wafer 하나의 위치별 편차 (위치 계측값 − wafer 평균) M 개    |
-| M                 | wafer 한 장에서 측정하는 위치의 수                        |
-| Mp                | M 개 위치를 독립 회귀로 풀 때 따로 추정하는 계수의 수     |
-| K                 | profile 을 압축한 score 의 수 (K &lt; M)                  |
-| Kp                | score K 개를 예측할 때 추정하는 계수의 수                 |
-| L<sub>diff</sub>  | 이웃 위치의 예측 차이와 실측 차이가 같도록 더하는 손실 항 |
-| L<sub>shape</sub> | 예측 profile 과 실측 profile 의 상관을 넣은 손실 항       |
-| L<sub>sum</sub>   | 예측 M 개의 합을 0 으로 당기는 벌점 항                    |
+| Symbol            | Meaning                                                                  |
+| :---------------: | :----------------------------------------------------------------------: |
+| x ∈ R^p           | wafer 하나의 입력 feature vector                                         |
+| p                 | 입력 feature 의 수                                                       |
+| y ∈ R^M           | wafer 하나의 위치별 편차 (위치 계측값 − wafer 평균) M 개                   |
+| y<sub>j</sub>     | j 번째 위치의 편차                                                       |
+| M                 | wafer 한 장에서 측정하는 위치의 수                                       |
+| Mp                | M 개 위치를 독립 회귀로 풀 때 따로 추정하는 계수의 수                    |
+| K                 | profile 을 압축한 score 의 수 (K &lt; M)                                 |
+| Kp                | 기저를 고정했을 때 score K 개를 예측하는 회귀 계수의 수 (기저는 세지 않음) |
+| B ∈ R^{p×M}       | x 로 y 를 예측하는 선형 회귀의 계수 행렬                                 |
+| L<sub>diff</sub>  | 이웃 위치의 예측 차이와 실측 차이가 같도록 더하는 손실 항                |
+| L<sub>shape</sub> | 예측 profile 과 실측 profile 의 상관을 넣은 손실 항                      |
 
 ## 4. Problem Statement
 
-R² score 가 목표에 못 미치는 원인은 데이터 측면 둘 (P1, P2) 과 model 측면 둘 (P3, P4) 이다. 네 Problem Statement 는 아래 Table 2 이다.
+R² score 가 목표에 못 미치는 원인의 가설 (root cause hypothesis) 은 데이터 측면 둘 (P1, P2) 과 model 측면 둘 (P3, P4) 이다. 네 가설은 EVD 에서 검증할 후보 원인이다. 네 Problem Statement 는 아래 Table 2 이다.
 
 Table 2. Problem statement
 
-| #   | Problem Statement |
-| :-: | :---------------: |
-| P1  | 위치별 편차 (위치 계측값 − wafer 평균) 는 공통 성분이 빠져, 가장자리 위치 는 x 로 설명되는 신호가 작아 SNR 이 낮고, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
-| P2  | 함께 움직이는 입력 feature 가 학습 기간에 없던 범위로 이동해 (non-stationarity), 학습 기간 이후 wafer 의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
-| P3  | M 개 위치를 정보를 나누지 않는 독립 회귀로 풀어 계수 Mp 개를 따로 추정해, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
-| P4  | 학습 손실 을 y 마다 독립으로 계산해 y 사이 관계 (profile 모양, 합 = 0) 를 보지 않아, profile 모양의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
+| #   | Name                         | Problem Statement |
+| :-: | :--------------------------: | :---------------: |
+| P1  | Input Information Utilization | 상관 기준 feature 선택, 선형 model, 요약 통계 feature 로는 쓰지 못하는 정보가 입력 x 에 남아, x 로 설명되는 신호가 작은 위치 (가장자리 위치 등) 의 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
+| P2  | Distribution Shift           | 학습 기간 이후 입력 분포나 x-y 관계가 학습 기간과 달라져, 학습 기간 이후 wafer 의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
+| P3  | Shared Output Representation | M 개 위치를 정보를 나누지 않는 독립 회귀로 풀어 계수 Mp 개를 따로 추정해, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
+| P4  | Output Relationship Modeling | 학습 손실을 y 마다 독립으로 계산해 y 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 보지 않아, profile 단위 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
 
 &lt;현재값&gt; 과 &lt;목표값&gt; 은 과제에서 측정한 값으로 바꾸어 채운다.
 
+P1 의 개선 여지는 위치 j 의 편차 y<sub>j</sub> 를 x 로 설명할 수 있는 상한 R²<sub>max,j</sub> 로 가늠한다. 상한은 아래 식 (1) 이며, E[y<sub>j</sub> | x] 는 x 가 주어졌을 때 y<sub>j</sub> 의 조건부 기댓값, Var 는 분산이다.
+
+```math
+R^{2}_{\mathrm{max},j} = \frac{\mathrm{Var}\left(\mathrm{E}[y_{j} \mid \mathbf{x}]\right)}{\mathrm{Var}(y_{j})} \hspace{19em} (1)
+```
+
+- R²<sub>max,j</sub> 가 목표보다 낮으면 어떤 model 로도 목표에 닿지 않으므로, x 에 없는 정보를 담은 입력 feature 를 더해야 한다.
+- 상한은 직접 구하지 못하므로, 비선형 model (tree boosting, MLP) 로 얻은 test R² score 를 상한의 하한 추정값으로 쓴다.
+
 ## 5. Taxonomy and its Hierarchy
 
-해결책 후보 18 개는 원인의 측면과 성능 차이 (performance gap) 의 두 축으로 나뉘고, Problem, Solution, Model 의 세 층으로 내려간다. 두 축은 아래 [Fig 1](#fig-1) 이다.
+해결책 후보 23 개는 원인의 측면, 공간 집계 수준, 평가 기간의 세 축으로 나뉘고, Problem, Solution, Model 의 세 층으로 내려간다. 세 축은 아래 [Fig 1](#fig-1) 이다.
 
 ```text
 AXIS                     VALUES
 
 Cause side           >   Data (P1, P2)          | Model (P3, P4)
-Performance gap      >   Per-location (P1, P3)  | After training period (P2) | Profile shape (P4)
+Spatial aggregation  >   Per-location (P1, P3)  | Profile-level (P4)
+Evaluation period    >   In-period (P1, P3, P4) | Post-training period (P2)
 ```
 
 <a id="fig-1"></a>
-Fig 1. Two axes of the problem statements
+Fig 1. Three axes of the problem statements
 
 - Cause side 는 Table 2 의 각 Problem Statement 끝 괄호에 적은 측면이다.
-- Performance gap 은 각 Problem Statement 에서 목표에 못 미치는 성능 지표이다.
+- Spatial aggregation 은 R² score 를 계산하는 단위이다. Per-location 은 위치마다 구한 R² score, Profile-level 은 wafer 한 장의 profile 전체로 구한 R² score 이다.
+- Evaluation period 는 R² score 를 계산하는 wafer 의 기간이다. In-period 는 학습 기간과 같은 기간의 test wafer, Post-training period 는 학습 기간 이후의 wafer 이다.
+- 세 축은 서로 배타적이지 않아, 한 Problem 이 축마다 값 하나를 갖는다. P2 는 공간 집계 수준과 무관해 Spatial aggregation 축에 두지 않는다.
 
-Problem 하나에 Solution 을 여럿 두고 (one-to-many relationship), Solution 하나에 model 후보를 하나 둔다. 세 층은 아래 [Fig 2](#fig-2) 이다.
+Problem 하나에 Solution 을 여럿 두고, Solution 하나에도 model 후보를 여럿 둔다 (one-to-many relationship). 세 층은 아래 [Fig 2](#fig-2) 이다.
 
 ```text
-PROBLEM   SOLUTION                                 MODELS
+PROBLEM   SOLUTION                             MODEL / IMPLEMENTATION CANDIDATES
 
-P1    >   1 Representation learning            >   Autoencoder latent vector + Ridge
-          2 Input history feature              >   Distributed-lag Ridge
-          3 Sensor graph                       >   Sensor-graph GCN
-          4 Process trace time embedding       >   Graph-attention VM
+P1    >   1 Unsupervised representation    >   PCA + Ridge | Autoencoder + Ridge
+          2 Supervised representation      >   Supervised PCA + Ridge | Supervised autoencoder
+          3 Feature interaction            >   XGBoost | CatBoost | MLP
+          4 Temporal feature extraction    >   Distributed-lag Ridge | TCN | LSTM
+          5 Sensor graph learning          >   GCN | GAT
 
-P2    >   1 Detrending, differencing           >   Detrended, differenced feature + Ridge
-          2 Invariant relation over periods    >   IRM-regularized regression
-          3 Time-decay weighting               >   Time-decay weighted Ridge
-          4 Importance weighting               >   Density-ratio weighted Ridge
-          5 Training by equipment state        >   Multi-state VM
+P2    >   1 Stationarity transformation    >   Detrended Ridge | Differenced Ridge
+          2 Invariant learning             >   IRM-regularized regression
+          3 Sample weighting               >   Time-decay weighted Ridge | Density-ratio weighted Ridge
+          4 State-dependent learning       >   Multi-state VM | Mixture of experts
+          5 Dynamic modeling               >   State-space model | Dynamic regression
+          6 Structural extrapolation       >   Physics-informed regression
 
-P3    >   1 PCA-based profile compression      >   PLS
-          2 Zernike basis profile              >   Zernike coefficient Ridge
-          3 Mean and shape decomposition       >   Time-LLM spatial profiling
-          4 Spatial GP profile                 >   Additive GP
+P3    >   1 Statistical basis              >   PCA + Ridge
+          2 Spatial basis                  >   Zernike + Ridge | RBF + Ridge
+          3 Low-rank regression            >   RRR
+          4 Latent variable regression     >   PLS2
+          5 Nonlinear output compression   >   Output autoencoder + regressor
+          6 Parameter sharing              >   Multi-task NN
 
-P4    >   1 Neighbor difference loss           >   Multi-output MLP (difference loss)
-          2 Profile shape loss                 >   Multi-output MLP (shape loss)
-          3 Sum-zero constraint loss           >   Multi-output Ridge (Huber) + sum-zero penalty
-          4 Measurement-location graph         >   GCN
-          5 Output chain                       >   Regressor chain (Ridge)
+P4    >   1 Spatial kernel                 >   Multi-output GP | Spatial GP
+          2 Spatial graph learning         >   GCN | GAT
+          3 Output dependency              >   Regressor chain
+          4 Local shape learning           >   Difference loss
+          5 Global shape learning          >   Correlation loss + MSE
+          6 Constraint enforcement         >   Zero-sum projection | Constrained regression
 ```
 
 <a id="fig-2"></a>
 Fig 2. Problem, solution and model candidate hierarchy
 
-- Problem 에서 Solution 으로 내려가면 원인 하나에 해결 방법이 여럿으로 늘어난다.
-- Solution 에서 Models 로 내려가면 해결 방법 하나가 시험할 model 하나로 정해진다.
+- Problem 에서 Solution 으로 내려가면 원인 가설 하나에 해결 방법이 여럿으로 늘어난다.
+- Solution 에서 Model / Implementation Candidates 로 내려가면 해결 방법 하나를 구현하는 model 이 하나 이상으로 늘어난다.
+- P4-4 와 P4-5 의 후보는 손실 항이며, gradient 로 학습하는 multi-output model 에 더해 쓴다.
 
 ### 5.1 Comparison
 
@@ -125,172 +148,304 @@ Problem 마다 해결책 후보를 견주면 아래 Table 3 이다.
 Table 3. Wafer profile model PSM table
 
 <table>
-<tr><th align="center">Problem</th><th align="center">#</th><th align="center">Solution</th><th align="center">Models</th><th align="center">Mechanism</th><th align="center">Year</th><th align="center">Source</th></tr>
-<tr><td align="center" rowspan="4">P1</td><td align="center">1</td><td align="center">표현 학습</td><td align="center">Autoencoder 잠재 벡터 + Ridge</td><td align="center">상관 기준으로 고른 feature 만 쓰면, 하나씩은 상관이 약하지만 <b>함께</b> 편차를 설명하는 정보가 버려진다. 입력 feature <b>전체</b>를 압축한 <b>잠재 벡터</b>를 입력으로 쓰면 버려지던 정보가 신호로 설명된다. 잠재 벡터 크기만큼만 입력이 늘어 계수 수가 적고, <b>y 없이</b> 학습 데이터의 x 만으로 만든다 (test 입력은 쓰지 않는다).</td><td align="center">2006</td><td align="center">
+<tr><th align="center">Problem</th><th align="center">#</th><th align="center">Solution</th><th align="center">Model / Implementation Candidates</th><th align="center">Mechanism</th><th align="center">Evidence</th><th align="center">Source</th></tr>
+<tr><td align="center" rowspan="5">P1</td><td align="center">1</td><td align="center">Unsupervised Representation</td><td align="center">PCA + Ridge,<br>Autoencoder + Ridge</td><td align="center">상관 기준으로 고른 feature 만 쓰면, 하나씩은 상관이 약하지만 <b>함께</b> 편차를 설명하는 정보가 버려진다. 입력 feature <b>전체</b>를 압축한 score 나 <b>잠재 벡터</b>를 입력으로 쓰면 버려지던 정보가 신호로 설명된다. <b>y 없이</b> 학습 데이터의 x 만으로 압축하므로, 분산은 크지만 y 와 무관한 방향이 남을 수 있다.</td><td align="center">E4</td><td align="center">
 
 [[1](#ref-1)]
 
 </td></tr>
-<tr><td align="center">2</td><td align="center">입력 이력 feature</td><td align="center">분산 시차 Ridge (distributed-lag)</td><td align="center">편차가 현재 wafer 의 x 뿐 아니라 직전 여러 wafer 의 x <b>누적 이력</b>에도 달라지면, 그 성분은 지금 잡음으로 남는다. x 의 <b>lag · 이동평균</b>을 입력에 넣으면 이 성분이 신호로 설명된다. <b>선형</b>이라 학습 범위 밖에서도 외삽되고, 과거 <b>x</b> 만 쓰며 과거 실측 y 는 쓰지 않는다. lag 계수는 Ridge 로 매끄럽게 줄인다.</td><td align="center">1965</td><td align="center">
+<tr><td align="center">2</td><td align="center">Supervised Representation</td><td align="center">Supervised PCA + Ridge,<br>Supervised Autoencoder</td><td align="center">압축할 때 <b>y 와의 관계</b>를 함께 써서, 분산은 크지만 y 와 무관한 방향 대신 y 를 설명하는 방향을 남긴다. Supervised PCA 는 y 와 상관이 큰 feature 로만 주성분을 뽑고, supervised autoencoder 는 복원 손실과 예측 손실을 함께 줄인다.</td><td align="center">E4</td><td align="center">
 
 [[2](#ref-2)]
 
 </td></tr>
-<tr><td align="center">3</td><td align="center">센서 graph 기반 예측 (신규)</td><td align="center">Sensor-graph GCN (AI)</td><td align="center">센서 하나씩은 상관이 약해도 센서 사이 <b>의존관계</b>에 편차 정보가 있으면, 센서를 독립 feature 로 넣을 때 그 정보는 잡음으로 남는다. 센서를 노드, 의존관계 (GMRF) 를 edge 로 둔 <b>graph</b> 로 입력하면 이 성분이 신호로 설명된다. 실제 <b>공정</b>의 계측값 예측으로 평가된 사례가 있다. 위치별 profile 성능은 공개 초록에서 확인되지 않아 <b>입력</b> 개선 후보로 둔다.</td><td align="center">2024</td><td align="center">
+<tr><td align="center">3</td><td align="center">Feature Interaction</td><td align="center">XGBoost,<br>CatBoost,<br>MLP</td><td align="center">편차가 feature 의 <b>곱</b>이나 <b>문턱</b>에 따라 비선형으로 달라지면, 선형 Ridge 에서는 그 성분이 잡음으로 남는다. Tree boosting 과 MLP 는 feature 사이 <b>상호작용</b>을 데이터에서 학습한다. Tree 는 학습 범위 밖으로 <b>외삽</b>하지 못해, P2 의 입력 이동이 있으면 함께 검토한다.</td><td align="center">E4</td><td align="center">
 
-[[3](#ref-3)]
-
-</td></tr>
-<tr><td align="center">4</td><td align="center">공정 trace 시간 임베딩 (신규)</td><td align="center">Graph-attention VM (AI)</td><td align="center">요약 통계 feature 는 센서 trace 의 <b>시간 모양</b> 정보를 버린다. step–parameter 쌍을 노드로 두고 convolution 인코더로 trace 의 <b>시간 임베딩</b>을 뽑으면 버려지던 정보가 신호로 설명된다. 생산 wafer 센서 데이터로 <b>계측값</b> 예측을 평가했다 (preprint). 위치별 profile 성능은 확인되지 않았다.</td><td align="center">2026</td><td align="center">
-
-[[4](#ref-4)]
+[[3](#ref-3)] [[4](#ref-4)]
 
 </td></tr>
-<tr><td align="center" rowspan="5">P2</td><td align="center">1</td><td align="center">정상화 변환</td><td align="center">Detrended · 차분 feature + Ridge</td><td align="center">입력의 시간 <b>추세</b>를 빼거나 <b>차분</b>하면 입력 분포가 정상에 가까워져, 학습 때와 같은 범위의 입력으로 예측한다. 추세는 <b>학습 데이터</b>로만 추정한다. 세 feature 의 공통 추세를 빼므로 <b>공선성</b>도 줄어든다.</td><td align="center">1970</td><td align="center">
+<tr><td align="center">4</td><td align="center">Temporal Feature Extraction</td><td align="center">Distributed-lag Ridge,<br>TCN,<br>LSTM</td><td align="center">편차가 현재 wafer 의 x 뿐 아니라 직전 여러 wafer 의 x <b>누적 이력</b>이나 센서 trace 의 <b>시간 모양</b>에도 달라지면, 요약 통계 feature 에서는 그 성분이 잡음으로 남는다. Distributed-lag Ridge 는 x 의 <b>lag</b> 를 선형으로 넣고, TCN 과 LSTM 은 시계열에서 feature 를 학습한다. 과거 <b>x</b> 만 쓰며 과거 실측 y 는 쓰지 않는다.</td><td align="center">E4</td><td align="center">
 
-[[5](#ref-5)]
-
-</td></tr>
-<tr><td align="center">2</td><td align="center">기간 간 불변 관계 학습</td><td align="center">IRM 정규화 회귀</td><td align="center">학습 데이터를 여러 <b>기간</b>으로 나누고, 기간이 바뀌어도 유지되는 <b>x-y 관계</b>만 학습하면, 입력이 학습 범위 밖으로 이동해도 관계가 덜 깨진다. 기간마다의 최적 계수가 같아지도록 하는 <b>벌점</b>을 손실에 더해, 특정 기간에만 맞는 <b>우연 관계</b>를 덜 쓴다.</td><td align="center">2019</td><td align="center">
-
-[[6](#ref-6)]
+[[5](#ref-5)] [[6](#ref-6)] [[7](#ref-7)]
 
 </td></tr>
-<tr><td align="center">3</td><td align="center">최근 가중 학습</td><td align="center">시간 감쇠 가중 Ridge</td><td align="center">학습 데이터 안에서 <b>최근 wafer</b> 에 큰 가중을 주어, 학습이 끝나는 시점의 <b>x-y 관계</b>에 맞춘다. 학습 뒤에는 갱신하지 않는다. 가중치를 시간에 따라 지수적으로 줄여, <b>감쇠율</b> 하나로 과거 반영 정도를 정한다.</td><td align="center">2004</td><td align="center">
+<tr><td align="center">5</td><td align="center">Sensor Graph Learning</td><td align="center">GCN,<br>GAT</td><td align="center">센서 하나씩은 상관이 약해도 센서 사이 <b>의존관계</b>에 편차 정보가 있으면, 센서를 독립 feature 로 넣을 때 그 정보는 잡음으로 남는다. 센서나 step–parameter 쌍을 노드로 둔 <b>graph</b> 로 입력하면 이 성분이 신호로 설명된다. 반도체 공정의 계측값 예측 (VM) 으로 평가되었고, 위치별 profile 성능은 확인되지 않았다.</td><td align="center">E3</td><td align="center">
 
-[[7](#ref-7)]
-
-</td></tr>
-<tr><td align="center">4</td><td align="center">공변량 이동 보정</td><td align="center">밀도비 가중 Ridge</td><td align="center">학습 기간의 <b>마지막 구간</b> 입력 분포와 닮은 학습 샘플에 큰 <b>가중</b>을 주어, 분포 차이로 생기는 오차를 줄인다. test 입력은 쓰지 않는다. 가중치를 <b>밀도비</b>로 두면 가중 손실의 최소화가 기준 분포 기준 오차의 최소화와 같다.</td><td align="center">2000</td><td align="center">
-
-[[8](#ref-8)]
+[[8](#ref-8)] [[9](#ref-9)] [[10](#ref-10)]
 
 </td></tr>
-<tr><td align="center">5</td><td align="center">장비 상태별 분리 학습 (신규)</td><td align="center">Multi-state VM (ML)</td><td align="center">PM · 열화로 장비 상태가 바뀌면 하나의 분포로 학습한 관계가 맞지 않는다. 학습 데이터를 여러 <b>operating state</b> 로 나누어 상태마다 <b>x-y 관계</b>를 학습하면, 상태가 바뀌어도 관계가 덜 깨진다. 장비 상태 변화를 <b>분포 이동</b>이 아닌 <b>상태 전환</b>으로 다룬다. 초록 수준만 확인되어 성능 수치는 없다.</td><td align="center">2025</td><td align="center">
+<tr><td align="center" rowspan="6">P2</td><td align="center">1</td><td align="center">Stationarity Transformation</td><td align="center">Detrended Ridge,<br>Differenced Ridge</td><td align="center">입력의 시간 <b>추세</b>를 빼거나 <b>차분</b>하면 입력이 stationary 에 가까워져, 학습 때와 같은 범위의 입력으로 예측한다. 추세는 <b>학습 데이터</b>로만 추정한다. 여러 feature 의 공통 추세를 빼므로 <b>공선성</b>도 줄어든다.</td><td align="center">E4</td><td align="center">
 
-[[9](#ref-9)]
-
-</td></tr>
-<tr><td align="center" rowspan="4">P3</td><td align="center">1</td><td align="center">PCA 기반 profile 압축 예측 (보강)</td><td align="center">PLS (Partial Least Squares)</td><td align="center">M 개 위치를 score K 개 (K &lt; M) 로 <b>압축</b>해 예측하면, 계수가 Mp 개에서 <b>Kp</b> 개로 줄고 위치 사이 상관이 score 에 담긴다. x 와 profile score 의 <b>공분산</b>이 최대인 방향으로 압축과 회귀를 한 번에 푼다. 단, K 를 출력 <b>분산</b> 기준만으로 고르면 국소 거동이 빠질 수 있다.</td><td align="center">2001 / 미확인 (보강분)</td><td align="center">
-
-[[10](#ref-10)] [[11](#ref-11)]
+[[11](#ref-11)]
 
 </td></tr>
-<tr><td align="center">2</td><td align="center">Zernike 기저 profile 표현</td><td align="center">Zernike 계수 Ridge</td><td align="center">profile 을 Zernike <b>계수</b> 몇 개로 표현해 예측하면, 계수가 줄고 M 개 위치가 하나의 <b>매끄러운 면</b>으로 묶인다. 원판 위의 <b>직교 기저</b>이고 <b>데이터와 무관</b>하게 정해져, 데이터가 적어도 흔들리지 않는다.</td><td align="center">1976</td><td align="center">
+<tr><td align="center">2</td><td align="center">Invariant Learning</td><td align="center">IRM-regularized Regression</td><td align="center">학습 데이터를 여러 <b>기간</b>으로 나누고 기간마다의 최적 계수가 같아지도록 <b>벌점</b>을 손실에 더해, 특정 기간에만 맞는 <b>우연 관계</b>를 덜 쓴다. 기간이 바뀌어도 유지되는 x-y 관계만 남아, 입력이 이동해도 관계가 덜 깨진다.</td><td align="center">E4</td><td align="center">
 
 [[12](#ref-12)]
 
 </td></tr>
-<tr><td align="center">3</td><td align="center">평균 · 형상 분해 예측 (신규)</td><td align="center">Time-LLM spatial profiling (AI)</td><td align="center">profile 을 wafer <b>평균</b>과 공간 <b>형상</b>으로 나누어 함께 예측하면, 형상 예측이 공통 성분에 묻히지 않고 위치들이 형상 하나로 묶인다. 여러 측정 위치의 profile 로 평가했다 (preprint). 편차 = 계측값 − 평균 구조와 같으나 <b>대상 공정</b> 적용성은 검증되지 않았다.</td><td align="center">2026</td><td align="center">
+<tr><td align="center">3</td><td align="center">Sample Weighting</td><td align="center">Time-decay Weighted Ridge,<br>Density-ratio Weighted Ridge</td><td align="center">학습 샘플마다 가중을 달리 준다. 시간 감쇠 가중은 <b>최근 wafer</b> 에 큰 가중을 주어 학습이 끝나는 시점의 x-y 관계에 맞춘다. 밀도비 가중은 학습 기간 <b>마지막 구간</b>의 입력 분포와 닮은 샘플에 큰 가중을 주어 입력 분포 차이로 생기는 오차를 줄인다. test 입력은 쓰지 않는다.</td><td align="center">E4</td><td align="center">
 
-[[13](#ref-13)]
-
-</td></tr>
-<tr><td align="center">4</td><td align="center">공간 GP profile 표현 (신규)</td><td align="center">Additive GP (ST)</td><td align="center">M 개 위치를 위치 사이 <b>공간 상관</b> (kernel) 로 묶은 하나의 함수로 표현하면, 이웃 위치가 정보를 나눠 위치별 추정이 안정된다. Zernike 와 달리 기저를 <b>데이터</b>로 정한다. wafer profile 모니터링 사례이며, x 로 예측한 VM 사례는 아니다.</td><td align="center">2016</td><td align="center">
-
-[[14](#ref-14)]
+[[13](#ref-13)] [[14](#ref-14)]
 
 </td></tr>
-<tr><td align="center" rowspan="5">P4</td><td align="center">1</td><td align="center">이웃 차분 손실</td><td align="center">Multi-output MLP (차분 손실)</td><td align="center">이웃 위치의 <b>예측 차이</b>가 <b>실측 차이</b>와 같도록 손실 항 L<sub>diff</sub> 을 더해, 국소 <b>기울기</b>를 학습한다. M 개 출력을 <b>한 model</b> 이 내므로 출력 사이 손실을 <b>gradient</b> 로 직접 최적화한다.</td><td align="center">2016</td><td align="center">
+<tr><td align="center">4</td><td align="center">State-dependent Learning</td><td align="center">Multi-state VM,<br>Mixture of Experts</td><td align="center">PM 이나 열화로 장비 상태가 바뀌면 하나의 분포로 학습한 x-y 관계가 맞지 않는다. Multi-state VM 은 학습 데이터를 여러 <b>operating state</b> 로 나누어 상태마다 관계를 학습하고, mixture of experts 는 gate 가 입력에 따라 상태별 <b>expert</b> model 을 섞는다. 장비 상태 변화를 <b>분포 이동</b>이 아닌 <b>상태 전환</b>으로 다룬다.</td><td align="center">E3</td><td align="center">
 
-[[15](#ref-15)]
-
-</td></tr>
-<tr><td align="center">2</td><td align="center">Profile 모양 손실</td><td align="center">Multi-output MLP (모양 손실)</td><td align="center">예측 profile 과 실측 profile 의 <b>상관</b>을 손실 L<sub>shape</sub> 에 넣어, 전체 <b>모양</b>의 일치를 학습한다. 상관 손실은 <b>닫힌 해</b>가 없어 <b>gradient</b> 로 학습하는 model 이 필요하다.</td><td align="center">2022</td><td align="center">
-
-[[16](#ref-16)]
+[[15](#ref-15)] [[16](#ref-16)]
 
 </td></tr>
-<tr><td align="center">3</td><td align="center">합 = 0 제약 손실</td><td align="center">합 = 0 penalty 를 더한 multi-output Ridge (Huber)</td><td align="center">편차는 정의상 M 개의 <b>합이 0</b> 이므로, 예측의 합을 0 으로 당기는 <b>벌점</b> L<sub>sum</sub> 을 더해 이 관계를 지킨다. 기존 model 은 y 마다 <b>Huber 가중</b>이 달라 합 = 0 이 깨질 수 있어, 벌점 항 하나만 더한다.</td><td align="center">2019</td><td align="center">
+<tr><td align="center">5</td><td align="center">Dynamic Modeling</td><td align="center">State-space Model,<br>Dynamic Regression</td><td align="center">x-y 관계의 계수를 시간에 따라 변하는 <b>상태</b>로 두고, 실측 y 가 들어올 때마다 Kalman filter 로 계수를 갱신한다. 계수가 천천히 이동하는 변화를 따라가며, 갱신에 실측 y 가 필요하다.</td><td align="center">E4</td><td align="center">
 
 [[17](#ref-17)]
 
 </td></tr>
-<tr><td align="center">4</td><td align="center">측정 위치 graph 기반 예측 (보강)</td><td align="center">GCN (Graph Convolutional Network) (AI)</td><td align="center">M 개 위치를 이웃 <b>graph</b> 로 이어 예측하면, 이웃 정보가 <b>전달</b>되어 예측이 이웃과 어긋나지 않는다. 측정 위치의 <b>배치</b>를 graph 연결로 직접 넣는다. 여러 측정 위치의 VM 에서 graph model 의 오차가 가장 작았고, 이웃 정의는 측정 <b>배치</b>와 맞춰야 한다.</td><td align="center">2017 / 미확인 (보강분)</td><td align="center">
+<tr><td align="center">6</td><td align="center">Structural Extrapolation</td><td align="center">Physics-informed Regression</td><td align="center">입력이 학습 범위 밖으로 나가면 데이터만으로 학습한 관계의 <b>외삽</b>은 보장되지 않는다. 공정의 <b>물리 관계</b> (보존 법칙, 단조성) 를 model 구조나 손실에 넣으면 학습 범위 밖에서도 그 관계를 따른다. 물리 관계를 식으로 적을 수 있어야 쓸 수 있다.</td><td align="center">E4</td><td align="center">
 
-[[18](#ref-18)] [[11](#ref-11)]
+[[18](#ref-18)]
 
 </td></tr>
-<tr><td align="center">5</td><td align="center">출력 연쇄 예측</td><td align="center">Regressor chain (Ridge)</td><td align="center">앞 위치의 <b>예측값</b>을 다음 위치의 <b>입력</b>으로 넣어, y 사이 관계를 학습한다. 기존 위치별 <b>Ridge</b> 를 그대로 쓰고 <b>입력</b>만 늘린다.</td><td align="center">2016</td><td align="center">
+<tr><td align="center" rowspan="6">P3</td><td align="center">1</td><td align="center">Statistical Basis</td><td align="center">PCA + Ridge</td><td align="center">profile M 개를 학습 데이터의 <b>주성분</b> score K 개로 압축하고, x 로 score 를 예측한 뒤 위치로 되돌린다. 기저를 고정하면 회귀 계수가 Mp 개에서 <b>Kp</b> 개로 줄고 위치 사이 상관이 score 에 담긴다. K 를 출력 <b>분산</b> 기준만으로 고르면 x 로 설명되는 작은 국소 성분이 빠질 수 있다.</td><td align="center">E2</td><td align="center">
 
 [[19](#ref-19)]
 
 </td></tr>
+<tr><td align="center">2</td><td align="center">Spatial Basis</td><td align="center">Zernike + Ridge,<br>RBF + Ridge</td><td align="center">profile 을 원판 위 <b>Zernike 다항식</b>이나 위치마다 중심을 둔 <b>RBF</b> 의 계수 몇 개로 표현해 예측한다. 기저가 <b>데이터와 무관</b>하게 정해져 데이터가 적어도 흔들리지 않고, M 개 위치가 하나의 <b>매끄러운 면</b>으로 묶인다.</td><td align="center">E4</td><td align="center">
+
+[[20](#ref-20)] [[21](#ref-21)]
+
+</td></tr>
+<tr><td align="center">3</td><td align="center">Low-rank Regression</td><td align="center">RRR</td><td align="center">계수 행렬 B 의 <b>rank</b> 를 K 로 제한해 B = UV<sup>T</sup> 로 둔다. U ∈ R<sup>p×K</sup> 는 x 에서 공통 요인 K 개를 만드는 행렬, V ∈ R<sup>M×K</sup> 는 공통 요인을 위치 M 개로 보내는 행렬이다. 출력 압축과 회귀를 <b>y 의 예측 오차</b> 기준으로 함께 정한다.</td><td align="center">E4</td><td align="center">
+
+[[22](#ref-22)]
+
+</td></tr>
+<tr><td align="center">4</td><td align="center">Latent Variable Regression</td><td align="center">PLS2</td><td align="center">x 와 y 의 <b>공분산</b>이 최대인 잠재 변수 K 개를 뽑아 그것으로 y M 개를 함께 예측한다. 잠재 변수를 x 와 y 양쪽으로 정해, 출력 분산만으로 기저를 정할 때 빠지던 x 관련 성분을 남긴다. 입력의 <b>공선성</b>에도 계수가 흔들리지 않는다.</td><td align="center">E4</td><td align="center">
+
+[[23](#ref-23)]
+
+</td></tr>
+<tr><td align="center">5</td><td align="center">Nonlinear Output Compression</td><td align="center">Output Autoencoder + Regressor</td><td align="center">profile 을 autoencoder 로 <b>비선형</b> 잠재 벡터 K 개로 압축하고, x 로 잠재 벡터를 예측한 뒤 decoder 로 profile 을 복원한다. 위치 사이 관계가 선형 기저로 표현되지 않을 때 PCA 보다 적은 K 로 profile 을 표현한다.</td><td align="center">E4</td><td align="center">
+
+[[1](#ref-1)]
+
+</td></tr>
+<tr><td align="center">6</td><td align="center">Parameter Sharing</td><td align="center">Multi-task NN</td><td align="center">M 개 위치를 <b>task</b> 로 두고 은닉층을 함께 쓰며 출력층만 위치마다 둔다 (hard parameter sharing). 공유 은닉층이 위치들의 <b>공통 표현</b>을 학습해, 위치마다 따로 학습할 때보다 추정이 안정된다.</td><td align="center">E4</td><td align="center">
+
+[[24](#ref-24)]
+
+</td></tr>
+<tr><td align="center" rowspan="6">P4</td><td align="center">1</td><td align="center">Spatial Kernel</td><td align="center">Multi-output GP,<br>Spatial GP</td><td align="center">위치 사이 <b>공간 상관</b>을 kernel 로 두어, 이웃 위치의 예측이 서로 정보를 나눈다. Multi-output GP 는 출력 사이 공분산을 학습하고, spatial GP 는 위치 좌표의 거리로 공분산을 정한다. 반도체 사례는 wafer profile 모니터링이며, x 로 예측한 VM 사례는 아니다.</td><td align="center">E3</td><td align="center">
+
+[[25](#ref-25)] [[26](#ref-26)]
+
+</td></tr>
+<tr><td align="center">2</td><td align="center">Spatial Graph Learning</td><td align="center">GCN,<br>GAT</td><td align="center">M 개 위치를 이웃 <b>graph</b> 로 이어 예측하면, 이웃 정보가 <b>전달</b>되어 예측이 이웃과 어긋나지 않는다. 측정 위치의 <b>배치</b>를 graph 연결로 직접 넣는다. 여러 측정 위치의 VM 에서 graph model 의 오차가 가장 작았고, 이웃 정의는 측정 배치와 맞춰야 한다.</td><td align="center">E2</td><td align="center">
+
+[[27](#ref-27)] [[19](#ref-19)] [[10](#ref-10)]
+
+</td></tr>
+<tr><td align="center">3</td><td align="center">Output Dependency</td><td align="center">Regressor Chain</td><td align="center">앞 위치의 <b>예측값</b>을 다음 위치의 <b>입력</b>으로 넣어 y 사이 관계를 학습한다. 위치별 Ridge 를 그대로 쓰고 입력만 늘린다. 위치의 순서에 따라 결과가 달라져, 순서를 여러 개 두고 그 예측을 평균한다.</td><td align="center">E4</td><td align="center">
+
+[[28](#ref-28)]
+
+</td></tr>
+<tr><td align="center">4</td><td align="center">Local Shape Learning</td><td align="center">Difference Loss</td><td align="center">이웃 위치의 <b>예측 차이</b>가 <b>실측 차이</b>와 같도록 손실 항 L<sub>diff</sub> 를 더해 국소 <b>기울기</b>를 학습한다. M 개 출력을 한 model 이 <b>gradient</b> 로 학습하면 MLP 가 아닌 multi-output 선형 model 에도 쓸 수 있다.</td><td align="center">E4</td><td align="center">
+
+[[29](#ref-29)]
+
+</td></tr>
+<tr><td align="center">5</td><td align="center">Global Shape Learning</td><td align="center">Correlation Loss + MSE</td><td align="center">예측 profile 과 실측 profile 의 <b>상관</b>을 손실 L<sub>shape</sub> 에 넣어 전체 <b>모양</b>의 일치를 학습한다. 상관은 예측의 <b>크기</b>와 <b>평행 이동</b>에 무관해 상관만 쓰면 크기가 틀린 예측도 손실이 작으므로, MSE 를 함께 쓴다. M 개 출력을 한 model 이 gradient 로 학습하면 쓸 수 있다.</td><td align="center">E4</td><td align="center">
+
+[[30](#ref-30)]
+
+</td></tr>
+<tr><td align="center">6</td><td align="center">Constraint Enforcement</td><td align="center">Zero-sum Projection,<br>Constrained Regression</td><td align="center">편차는 정의상 M 개의 <b>합이 0</b> 이다. 예측 M 개에서 그 평균을 빼는 <b>zero-sum projection</b> 은 합 = 0 을 정확히 지키고, wafer 마다 SSE 를 늘리지 않는다 (<a href="#appendix-b-zero-sum-projection">Appendix B</a>). 학습 중에 합 = 0 을 <b>등식 제약</b>으로 넣는 constrained regression 도 쓸 수 있다.</td><td align="center">E4</td><td align="center">
+
+[[31](#ref-31)]
+
+</td></tr>
 </table>
 
-- Models 끝의 (AI), (ML), (ST) 는 후보의 계열 표시이다.
-- Solution 의 (신규) 는 새로 추가한 후보, (보강) 은 출처를 더한 후보이다.
-- P4-3 의 출처 [[17](#ref-17)] 은 같은 방법이 아니라 합 제약을 지키는 예측 (forecast reconciliation) 이라는 같은 개념의 문헌이다.
-- Year 의 "미확인" 은 SSRN preprint [[11](#ref-11)] 의 게시 연도를 확인하지 못한 것이다.
+- Evidence 는 행의 출처 가운데 대상 문제에 가장 가까운 등급이다. 등급은 이 문서가 정한 분류이며 업계 표준이 아니다.
+    - E1: 대상 공정의 wafer profile 예측에 적용한 사례
+    - E2: 다른 반도체 공정의 wafer profile 예측에 적용한 사례
+    - E3: 반도체 VM 이나 wafer 품질 분석에 적용한 사례
+    - E4: 일반 ML 또는 통계 방법론과 이론
+- Table 3 에 E1 인 행은 없다.
+- P1-2 의 출처 [[2](#ref-2)] 는 supervised PCA 의 문헌이다.
+- P4-6 의 출처 [[31](#ref-31)] 은 같은 방법이 아니라 합 제약을 지키는 예측 (forecast reconciliation) 이라는 같은 개념의 문헌이다.
+
+### 5.2 Distribution Shift Types
+
+P2 의 분포 변화는 바뀌는 분포에 따라 네 유형으로 나뉜다. P(x) 는 입력 분포, P(y | x) 는 x 가 주어졌을 때 y 의 조건부 분포이며, 유형마다 먼저 시험할 Solution 은 아래 Table 4 이다.
+
+Table 4. Distribution shift types
+
+| Shift Type     | Changing Distribution    | Symptom                                    | Primary Solution              |
+| :------------: | :----------------------: | :----------------------------------------: | :---------------------------: |
+| Covariate shift | P(x)                    | 입력 범위가 이동하고 x-y 관계는 유지된다   | P2-3 Sample Weighting         |
+| Concept drift  | P(y \| x)                | 같은 x 에서 y 가 달라진다                  | P2-4 State-dependent Learning |
+| Support shift  | P(x) 의 support          | 입력이 학습 범위 밖으로 나간다             | P2-6 Structural Extrapolation |
+| Temporal drift | 시간에 따른 P(x, y)      | 오차가 시간에 따라 커진다                  | P2-5 Dynamic Modeling         |
+
+- 유형은 학습 기간과 학습 기간 이후의 x 분포와 잔차를 견주어 가린다. x 분포만 다르고 같은 x 범위의 잔차가 같으면 covariate shift, 같은 x 범위에서 잔차가 달라지면 concept drift 이다.
+- P2-1 (Stationarity Transformation) 은 입력의 추세를 없애 covariate shift 와 temporal drift 를 줄이고, P2-2 (Invariant Learning) 는 기간마다 바뀌는 관계를 덜 써 concept drift 에 덜 흔들린다.
+
+### 5.3 P3 and P4 Boundary
+
+P3 와 P4 는 모두 y 사이 관계를 쓰지만, P3 는 출력의 공통 표현 (representation) 을, P4 는 출력 사이 관계 (relationship) 를 학습한다. 두 Problem 을 견주면 아래 Table 5 이다.
+
+Table 5. P3 and P4 boundary
+
+| Aspect           | P3 Shared Output Representation             | P4 Output Relationship Modeling                      |
+| :--------------: | :-----------------------------------------: | :--------------------------------------------------: |
+| Learned object   | 출력 M 개를 묶는 공통 표현 K 개             | 출력 사이 관계 (이웃 차이, profile 모양, 합 = 0)     |
+| Mechanism        | 추정할 계수를 Mp 개에서 줄인다              | 손실, 제약, 출력 사이 연결로 관계를 지킨다           |
+| Performance gap  | Per-location R² score                       | Profile-level R² score                               |
+| Example          | P3-3 RRR                                    | P4-6 Zero-sum Projection                             |
+
+- P1-5 와 P4-2 는 같은 GCN, GAT 를 쓰되 노드가 다르다. P1-5 는 센서를 노드로 두어 입력 정보를 쓰고, P4-2 는 측정 위치를 노드로 두어 출력 사이 관계를 쓴다.
+- Spatial GP 는 위치 사이 공분산을 kernel 로 직접 정하므로 P4 (P4-1) 에 둔다.
 
 ## References
 
 <a id="ref-1"></a>
 [1] Hinton, G. E., & Salakhutdinov, R. R. (2006). [Reducing the Dimensionality of Data with Neural Networks](https://doi.org/10.1126/science.1127647). *Science*, 313(5786), 504–507.<br>
 <a id="ref-2"></a>
-[2] Almon, S. (1965). The Distributed Lag Between Capital Appropriations and Expenditures. *Econometrica*, 33(1), 178–196.<br>
+[2] Bair, E., Hastie, T., Paul, D., & Tibshirani, R. (2006). [Prediction by Supervised Principal Components](https://doi.org/10.1198/016214505000000628). *Journal of the American Statistical Association*, 101(473), 119–137.<br>
 <a id="ref-3"></a>
-[3] [IEEE Xplore document 10692635](https://ieeexplore.ieee.org/document/10692635/) (2024).<br>
+[3] Chen, T., & Guestrin, C. (2016). [XGBoost: A Scalable Tree Boosting System](https://doi.org/10.1145/2939672.2939785). *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 785–794.<br>
 <a id="ref-4"></a>
-[4] Han, T., Lee, S. K., Ko, H., et al. (2026). [Graph Attention-Based Virtual Metrology for Film Deposition Processes in Semiconductor Manufacturing](https://arxiv.org/abs/2606.00923). arXiv:2606.00923.<br>
+[4] Prokhorenkova, L., Gusev, G., Vorobev, A., Dorogush, A. V., & Gulin, A. (2018). [CatBoost: Unbiased Boosting with Categorical Features](https://arxiv.org/abs/1706.09516). NeurIPS 2018.<br>
 <a id="ref-5"></a>
-[5] Box, G. E. P., & Jenkins, G. M. (1970). *Time Series Analysis: Forecasting and Control*. Holden-Day.<br>
+[5] Almon, S. (1965). The Distributed Lag Between Capital Appropriations and Expenditures. *Econometrica*, 33(1), 178–196.<br>
 <a id="ref-6"></a>
-[6] Arjovsky, M., Bottou, L., Gulrajani, I., & Lopez-Paz, D. (2019). [Invariant Risk Minimization](https://arxiv.org/abs/1907.02893). arXiv:1907.02893.<br>
+[6] Bai, S., Kolter, J. Z., & Koltun, V. (2018). [An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling](https://arxiv.org/abs/1803.01271). arXiv:1803.01271.<br>
 <a id="ref-7"></a>
-[7] Klinkenberg, R. (2004). [Learning Drifting Concepts: Example Selection vs. Example Weighting](https://doi.org/10.3233/IDA-2004-8305). *Intelligent Data Analysis*, 8(3), 281–300.<br>
+[7] Hochreiter, S., & Schmidhuber, J. (1997). [Long Short-Term Memory](https://doi.org/10.1162/neco.1997.9.8.1735). *Neural Computation*, 9(8), 1735–1780.<br>
 <a id="ref-8"></a>
-[8] Shimodaira, H. (2000). [Improving Predictive Inference under Covariate Shift by Weighting the Log-Likelihood Function](https://doi.org/10.1016/S0378-3758(00)00115-4). *Journal of Statistical Planning and Inference*, 90(2), 227–244.<br>
+[8] [IEEE Xplore document 10692635](https://ieeexplore.ieee.org/document/10692635/) (2024).<br>
 <a id="ref-9"></a>
-[9] [IEEE Xplore document 11409696](https://ieeexplore.ieee.org/abstract/document/11409696/) (2025).<br>
+[9] Han, T., Lee, S. K., Ko, H., et al. (2026). [Graph Attention-Based Virtual Metrology for Film Deposition Processes in Semiconductor Manufacturing](https://arxiv.org/abs/2606.00923). arXiv:2606.00923.<br>
 <a id="ref-10"></a>
-[10] Wold, S., Sjöström, M., & Eriksson, L. (2001). [PLS-regression: a Basic Tool of Chemometrics](https://doi.org/10.1016/S0169-7439(01)00155-1). *Chemometrics and Intelligent Laboratory Systems*, 58(2), 109–130.<br>
+[10] Veličković, P., Cucurull, G., Casanova, A., Romero, A., Liò, P., & Bengio, Y. (2018). [Graph Attention Networks](https://arxiv.org/abs/1710.10903). ICLR 2018.<br>
 <a id="ref-11"></a>
-[11] [SSRN abstract 7619899](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7619899). SSRN preprint.<br>
+[11] Box, G. E. P., & Jenkins, G. M. (1970). *Time Series Analysis: Forecasting and Control*. Holden-Day.<br>
 <a id="ref-12"></a>
-[12] Noll, R. J. (1976). [Zernike Polynomials and Atmospheric Turbulence](https://doi.org/10.1364/JOSA.66.000207). *Journal of the Optical Society of America*, 66(3), 207–211.<br>
+[12] Arjovsky, M., Bottou, L., Gulrajani, I., & Lopez-Paz, D. (2019). [Invariant Risk Minimization](https://arxiv.org/abs/1907.02893). arXiv:1907.02893.<br>
 <a id="ref-13"></a>
-[13] Kim, H., Lee, M., Jeon, S. H., et al. (2026). [Wafer-Level Etch Spatial Profiling for Process Monitoring from Time-Series with Time-LLM](https://arxiv.org/abs/2603.23576). arXiv:2603.23576.<br>
+[13] Klinkenberg, R. (2004). [Learning Drifting Concepts: Example Selection vs. Example Weighting](https://doi.org/10.3233/IDA-2004-8305). *Intelligent Data Analysis*, 8(3), 281–300.<br>
 <a id="ref-14"></a>
-[14] Zhang, L., Wang, K., & Chen, N. (2016). [Monitoring Wafers' Geometric Quality Using an Additive Gaussian Process Model](https://doi.org/10.1080/0740817X.2015.1027455). *IIE Transactions*, 48(1), 1–15.<br>
+[14] Shimodaira, H. (2000). [Improving Predictive Inference under Covariate Shift by Weighting the Log-Likelihood Function](https://doi.org/10.1016/S0378-3758(00)00115-4). *Journal of Statistical Planning and Inference*, 90(2), 227–244.<br>
 <a id="ref-15"></a>
-[15] Mathieu, M., Couprie, C., & LeCun, Y. (2016). [Deep Multi-Scale Video Prediction beyond Mean Square Error](https://arxiv.org/abs/1511.05440). ICLR 2016.<br>
+[15] [IEEE Xplore document 11409696](https://ieeexplore.ieee.org/abstract/document/11409696/) (2025).<br>
 <a id="ref-16"></a>
-[16] Chen, C., Yang, X., Huang, R., et al. (2022). [Fine-grained Correlation Loss for Regression](https://arxiv.org/abs/2207.00347). arXiv:2207.00347.<br>
+[16] Jacobs, R. A., Jordan, M. I., Nowlan, S. J., & Hinton, G. E. (1991). [Adaptive Mixtures of Local Experts](https://doi.org/10.1162/neco.1991.3.1.79). *Neural Computation*, 3(1), 79–87.<br>
 <a id="ref-17"></a>
-[17] Wickramasuriya, S. L., Athanasopoulos, G., & Hyndman, R. J. (2019). [Optimal Forecast Reconciliation for Hierarchical and Grouped Time Series Through Trace Minimization](https://doi.org/10.1080/01621459.2018.1448825). *Journal of the American Statistical Association*, 114(526), 804–819.<br>
+[17] Kalman, R. E. (1960). [A New Approach to Linear Filtering and Prediction Problems](https://doi.org/10.1115/1.3662552). *Journal of Basic Engineering*, 82(1), 35–45.<br>
 <a id="ref-18"></a>
-[18] Kipf, T. N., & Welling, M. (2017). [Semi-Supervised Classification with Graph Convolutional Networks](https://arxiv.org/abs/1609.02907). ICLR 2017.<br>
+[18] Karniadakis, G. E., Kevrekidis, I. G., Lu, L., Perdikaris, P., Wang, S., & Yang, L. (2021). [Physics-informed Machine Learning](https://doi.org/10.1038/s42254-021-00314-5). *Nature Reviews Physics*, 3(6), 422–440.<br>
 <a id="ref-19"></a>
-[19] Spyromitros-Xioufis, E., Tsoumakas, G., Groves, W., & Vlahavas, I. (2016). [Multi-Target Regression via Input Space Expansion: Treating Targets as Inputs](https://doi.org/10.1007/s10994-016-5546-z). *Machine Learning*, 104(1), 55–98.
+[19] [SSRN abstract 7619899](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7619899). SSRN preprint.<br>
+<a id="ref-20"></a>
+[20] Noll, R. J. (1976). [Zernike Polynomials and Atmospheric Turbulence](https://doi.org/10.1364/JOSA.66.000207). *Journal of the Optical Society of America*, 66(3), 207–211.<br>
+<a id="ref-21"></a>
+[21] Park, J., & Sandberg, I. W. (1991). [Universal Approximation Using Radial-Basis-Function Networks](https://doi.org/10.1162/neco.1991.3.2.246). *Neural Computation*, 3(2), 246–257.<br>
+<a id="ref-22"></a>
+[22] Izenman, A. J. (1975). [Reduced-Rank Regression for the Multivariate Linear Model](https://doi.org/10.1016/0047-259X(75)90042-1). *Journal of Multivariate Analysis*, 5(2), 248–264.<br>
+<a id="ref-23"></a>
+[23] Wold, S., Sjöström, M., & Eriksson, L. (2001). [PLS-regression: a Basic Tool of Chemometrics](https://doi.org/10.1016/S0169-7439(01)00155-1). *Chemometrics and Intelligent Laboratory Systems*, 58(2), 109–130.<br>
+<a id="ref-24"></a>
+[24] Caruana, R. (1997). [Multitask Learning](https://doi.org/10.1023/A:1007379606734). *Machine Learning*, 28(1), 41–75.<br>
+<a id="ref-25"></a>
+[25] Zhang, L., Wang, K., & Chen, N. (2016). [Monitoring Wafers' Geometric Quality Using an Additive Gaussian Process Model](https://doi.org/10.1080/0740817X.2015.1027455). *IIE Transactions*, 48(1), 1–15.<br>
+<a id="ref-26"></a>
+[26] Álvarez, M. A., Rosasco, L., & Lawrence, N. D. (2012). [Kernels for Vector-Valued Functions: A Review](https://doi.org/10.1561/2200000036). *Foundations and Trends in Machine Learning*, 4(3), 195–266.<br>
+<a id="ref-27"></a>
+[27] Kipf, T. N., & Welling, M. (2017). [Semi-Supervised Classification with Graph Convolutional Networks](https://arxiv.org/abs/1609.02907). ICLR 2017.<br>
+<a id="ref-28"></a>
+[28] Spyromitros-Xioufis, E., Tsoumakas, G., Groves, W., & Vlahavas, I. (2016). [Multi-Target Regression via Input Space Expansion: Treating Targets as Inputs](https://doi.org/10.1007/s10994-016-5546-z). *Machine Learning*, 104(1), 55–98.<br>
+<a id="ref-29"></a>
+[29] Mathieu, M., Couprie, C., & LeCun, Y. (2016). [Deep Multi-Scale Video Prediction beyond Mean Square Error](https://arxiv.org/abs/1511.05440). ICLR 2016.<br>
+<a id="ref-30"></a>
+[30] Chen, C., Yang, X., Huang, R., et al. (2022). [Fine-grained Correlation Loss for Regression](https://arxiv.org/abs/2207.00347). arXiv:2207.00347.<br>
+<a id="ref-31"></a>
+[31] Wickramasuriya, S. L., Athanasopoulos, G., & Hyndman, R. J. (2019). [Optimal Forecast Reconciliation for Hierarchical and Grouped Time Series Through Trace Minimization](https://doi.org/10.1080/01621459.2018.1448825). *Journal of the American Statistical Association*, 114(526), 804–819.
 
 ---
 
 ## Appendix A. Terminology
 
-- **Additive GP (Additive Gaussian Process)**: 여러 Gaussian process 성분을 더해 하나의 함수를 표현하는 model 이다.
 - **Autoencoder**: 입력을 작은 잠재 벡터로 압축한 뒤 다시 입력으로 복원하도록 학습하는 신경망이다.
-- **covariate shift (공변량 이동)**: 입력과 출력의 관계는 그대로이고 입력 분포만 학습 때와 달라지는 현상이다.
+- **CatBoost**: 범주형 feature 를 순서 기반으로 처리하는 gradient boosting decision tree library 이다.
+- **concept drift**: 입력 분포와 무관하게 x 가 주어졌을 때 y 의 조건부 분포 P(y | x) 가 달라지는 현상이다.
+- **constrained regression**: 계수나 예측이 등식 또는 부등식 제약을 지키도록 손실을 최소화하는 회귀이다.
+- **covariate shift (공변량 이동)**: 입력과 출력의 관계는 그대로이고 입력 분포 P(x) 만 학습 때와 달라지는 현상이다.
 - **density ratio (밀도비)**: 기준 분포의 확률밀도를 학습 분포의 확률밀도로 나눈 값이다.
-- **detrending**: 시계열에서 시간 추세 성분을 빼는 변환이다.
 - **distributed lag (분산 시차)**: 현재 출력을 현재와 과거 여러 시점의 입력의 가중합으로 설명하는 회귀 구조이다.
+- **dynamic regression**: 회귀 계수가 시간에 따라 변하도록 둔 회귀이다.
 - **forecast reconciliation**: 따로 낸 예측값들이 합 제약 같은 구조 관계를 지키도록 조정하는 방법이다.
+- **GAT (Graph Attention Network)**: 이웃 노드의 정보를 섞을 때 이웃마다 학습한 attention 가중을 주는 graph 신경망이다.
 - **GCN (Graph Convolutional Network)**: 노드의 feature 를 graph 의 이웃 노드와 섞어 갱신하는 신경망이다.
-- **GMRF (Gaussian Markov Random Field)**: graph 의 이웃 관계로 조건부 독립을 정한 다변량 정규분포이다.
-- **graph attention**: 이웃 노드의 정보를 섞을 때 이웃마다 학습한 가중을 주는 graph 신경망 연산이다.
-- **Huber loss**: 오차가 문턱값보다 작으면 제곱 오차, 크면 절대 오차로 계산하는 손실이다.
-- **Importance weighting**: 학습 샘플마다 밀도비를 가중으로 주어 학습하는 공변량 이동 보정 방법이다.
+- **GP (Gaussian Process)**: 임의의 입력 점 묶음에서 함숫값이 다변량 정규분포를 따르도록, 평균 함수와 kernel 로 정한 함수 위의 확률 model 이다.
+- **hard parameter sharing**: 여러 task 가 은닉층을 함께 쓰고 출력층만 task 마다 두는 multi-task 학습 구조이다.
 - **IRM (Invariant Risk Minimization)**: 여러 환경에서 같은 계수가 최적이 되도록 벌점을 더해 학습하는 방법이다.
+- **Kalman filter**: 선형 state-space model 에서 새 관측이 들어올 때마다 상태의 추정값과 분산을 갱신하는 알고리즘이다.
+- **LSTM (Long Short-Term Memory)**: gate 로 기억할 정보와 버릴 정보를 정하는 순환 신경망이다.
+- **Mixture of Experts**: gate 신경망이 입력마다 여러 expert model 의 가중을 정해 예측을 섞는 model 이다.
 - **MLP (Multi-Layer Perceptron)**: fully connected layer 를 여러 층 쌓은 신경망이다.
-- **non-stationarity**: 시계열의 평균이나 분산 같은 분포 특성이 시간에 따라 바뀌는 성질이다.
+- **MSE (Mean Squared Error)**: 예측과 실측의 차이를 제곱해 평균한 손실이다.
+- **multi-output GP**: 여러 출력 사이의 공분산을 함께 둔 kernel 로 여러 출력을 함께 예측하는 GP 이다.
+- **Multi-task NN (Multi-task Neural Network)**: 여러 task 를 한 신경망에서 함께 학습해 task 사이에 표현을 나누는 model 이다.
+- **operating state**: 장비가 놓인 상태 (PM 직후, 열화 진행 등) 를 구간으로 나눈 것이다.
 - **PCA (Principal Component Analysis)**: 상관이 있는 여러 변수를 분산이 큰 순서의 서로 상관없는 score 몇 개로 줄이는 방법이다.
-- **PLS (Partial Least Squares)**: 입력 변수와 출력 변수의 공분산이 최대가 되는 score 를 뽑아 그 score 로 출력을 예측하는 회귀 방법이다.
-- **PM (Preventive Maintenance)**: 장비를 정해진 주기에 점검하고 부품을 교체하는 예방 정비이다.
+- **physics-informed regression**: 물리 관계를 model 구조나 손실 항에 넣어 데이터와 물리 관계를 함께 맞추는 회귀이다.
+- **PLS2 (Partial Least Squares 2)**: 입력 변수와 여러 출력 변수의 공분산이 최대가 되는 잠재 변수를 뽑아 그것으로 출력을 함께 예측하는 회귀 방법이다.
+- **PM (Preventive Maintenance)**: 장비를 정해진 간격으로 점검하고 부품을 교체하는 예방 정비이다.
 - **preprint**: 동료 심사를 거쳐 게재되기 전에 공개한 논문이다.
+- **RBF (Radial Basis Function)**: 중심에서의 거리만으로 값이 정해지는 기저 함수이다.
 - **Regressor chain**: 앞 출력의 예측값을 다음 출력 model 의 입력에 더해 차례로 예측하는 multi-output 회귀 방법이다.
 - **Ridge**: 계수의 제곱합에 벌점을 주는 선형 회귀이다.
+- **RRR (Reduced-Rank Regression)**: 다출력 선형 회귀의 계수 행렬 rank 를 출력 수보다 작게 제한하는 회귀이다.
 - **R² score**: 1 에서 잔차 제곱합을 전체 제곱합으로 나눈 값을 뺀 회귀 성능 지표이다.
-- **SNR (Signal-to-Noise Ratio)**: 신호 성분의 크기를 잡음 성분의 크기로 나눈 비이다.
-- **Time-LLM**: 시계열을 대형 언어 model 의 입력 형식으로 바꾸어 예측하는 방법이다.
+- **SSE (Sum of Squared Errors)**: 예측과 실측의 차이를 제곱해 더한 값이다.
+- **state-space model**: 관측되지 않는 상태의 시간 변화와 그 상태에서 관측이 나오는 관계를 두 식으로 적은 model 이다.
+- **stationary**: 시계열의 평균이나 분산 같은 분포 특성이 시간에 따라 바뀌지 않는 성질이다.
+- **supervised autoencoder**: 복원 손실에 출력 예측 손실을 더해 학습하는 autoencoder 이다.
+- **supervised PCA**: 출력과 상관이 큰 입력 feature 만 골라 주성분을 뽑는 PCA 이다.
+- **support shift**: 학습 데이터가 덮지 않은 입력 범위로 입력이 나가는 현상이다.
+- **TCN (Temporal Convolutional Network)**: 과거 시점만 보는 dilated convolution 을 쌓아 시계열을 처리하는 신경망이다.
+- **temporal drift**: 입력 분포나 x-y 관계가 시간에 따라 서서히 바뀌는 현상이다.
 - **VM (Virtual Metrology)**: 계측 대신 공정·장비 데이터로 계측값을 예측하는 방법이다.
+- **XGBoost**: 정규화 항을 넣은 gradient boosting decision tree library 이다.
 - **Zernike polynomial**: 원판 위에서 서로 직교하는 다항식 기저이다.
+- **zero-sum projection**: 예측 M 개에서 그 평균을 빼어 합이 0 이 되게 하는 변환이다.
+
+## Appendix B. Zero-sum Projection
+
+Wafer 한 장의 예측 ŷ<sub>j</sub> (j = 1, ..., M) 에서 예측 평균 m 을 빼는 변환이 zero-sum projection 이다. 예측 평균은 아래 식 (2) 이다.
+
+```math
+m = \frac{1}{M}\sum_{k=1}^{M}\hat{y}_{k} \hspace{19em} (2)
+```
+
+Projection 뒤의 예측 ŷ<sup>∗</sup><sub>j</sub> 는 아래 식 (3) 이며, 합이 Σŷ<sub>j</sub> − Mm = 0 이 된다.
+
+```math
+\hat{y}^{\ast}_{j} = \hat{y}_{j} - m \hspace{19em} (3)
+```
+
+j 번째 위치의 오차를 e<sub>j</sub> = y<sub>j</sub> − ŷ<sub>j</sub>, wafer 한 장의 오차 제곱합을 SSE = Σe<sub>j</sub><sup>2</sup> 로 둔다. 편차는 정의상 Σy<sub>j</sub> = 0 이므로 오차의 합은 아래 식 (4) 이다.
+
+```math
+\sum_{j=1}^{M} e_{j} = \sum_{j=1}^{M} y_{j} - \sum_{j=1}^{M} \hat{y}_{j} = -Mm \hspace{19em} (4)
+```
+
+Projection 뒤의 오차는 y<sub>j</sub> − ŷ<sup>∗</sup><sub>j</sub> = e<sub>j</sub> + m 이다. 이 오차의 제곱합을 펼치고 식 (4) 를 넣으면 아래 식 (5) 이다.
+
+```math
+\mathrm{SSE}^{\ast} = \sum_{j=1}^{M} (e_{j} + m)^{2} = \mathrm{SSE} + 2m\sum_{j=1}^{M} e_{j} + Mm^{2} = \mathrm{SSE} - Mm^{2} \hspace{19em} (5)
+```
+
+- Wafer 마다 SSE<sup>∗</sup> 는 m ≠ 0 이면 SSE 보다 작고, m = 0 이면 SSE 와 같다.
+- 위치 하나를 여러 wafer 에 걸쳐 모은 SSE 는 늘 수 있어, 위치별 R² score 는 EVD 에서 함께 확인한다.
