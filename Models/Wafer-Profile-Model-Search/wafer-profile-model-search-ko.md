@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 17 | Created: 2026-12-06 | Updated: 2026-12-06 11:34 CST
+Version 18 | Created: 2026-12-06 | Updated: 2026-12-06 11:34 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -30,7 +30,7 @@ Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시�
 
 ## 2. Summary
 
-- 이 문서는 wafer profile model 의 R² score 가 목표에 못 미치는 원인 가설을 Problem Statement 네 개로 나누고, Problem 마다 해결 방법과 model 후보를 근거 수준 (evidence level) 과 출처와 함께 정리한 PSM 표를 제공한다.
+- 이 문서는 wafer profile model 의 R² score 가 목표에 못 미치는 원인 가설을 Data와 Model 측면의 Problem Statement 로 나누고, Problem 마다 해결 방법과 model 후보를 근거 수준 (evidence level) 과 출처와 함께 정리한 PSM 표를 제공한다.
 - P1 과 P2 는 데이터 측면의 가설이고, P3 와 P4 는 model 측면의 가설이다.
 - P1 (Input Information Utilization) 에는 입력에 남은 정보를 쓰는 Solution 5 개, P2 (Distribution Shift) 에는 학습 기간 이후의 분포 변화에 대응하는 Solution 6 개를 둔다.
 - P3 (Shared Output Representation) 에는 M 개 위치를 적은 수의 공통 표현으로 묶는 Solution 6 개, P4 (Output Relationship Modeling) 에는 y 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 학습하는 Solution 6 개를 둔다.
