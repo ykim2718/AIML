@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 25 | Created: 2026-12-06 | Updated: 2026-12-06 13:44 CST
+Version 26 | Created: 2026-12-06 | Updated: 2026-12-06 13:50 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -293,6 +293,17 @@ Table 4. Distribution shift and extrapolation
 - Extrapolation 은 분포 변화와 무관하게 학습 데이터가 덮지 않은 입력 범위에서 예측하는 문제이다. 그 범위에는 가중을 줄 학습 샘플이 없어 covariate shift 의 보정이 통하지 않으므로, 입력을 학습 범위로 되돌리거나 물리 관계로 외삽한다 (P3-6, P3-7).
 - 유형은 학습 기간 이후 wafer 의 x 와 잔차로 가린다. x 가 학습 범위 밖이면 extrapolation 이다. x 가 학습 범위 안이면, 같은 x 범위에서 학습 기간과 잔차가 같을 때 covariate shift, 달라질 때 concept drift 이다.
 
+분포 변화의 유형과 시간에 따른 변화 양상은 아래 [Fig 3](#fig-3) 이다.
+
+<img src="wafer-profile-model-search-ko_fig/fig3_distribution_shift.svg" width="700" style="max-width: 100%;" alt="Fig 3">
+
+<a id="fig-3"></a>
+Fig 3. Distribution shift taxonomy
+
+- Covariate shift 는 입력이 학습 데이터가 덮는 범위 (support) 안에 있는 within support 와, 그 범위 밖으로 나간 outside support 로 나뉜다. Outside support 는 Table 4 의 extrapolation 이다.
+- Temporal behavior 는 분포 변화 유형과 별도의 분류 축이며, 서서히 바뀌는 gradual, 한 시점에 바뀌는 abrupt, 앞선 분포가 다시 나타나는 recurring 으로 나뉜다.
+- P(x) 와 P(y | x) 가 함께 바뀌는 경우도 있다.
+
 ### 5.3 P4 and P5 Boundary
 
 P4 와 P5 는 모두 y 사이 관계를 쓰지만, P4 는 출력의 공통 표현 (representation) 을, P5 는 출력 사이 관계 (relationship) 를 학습한다. 두 Problem 을 견주면 아래 Table 5 이다.
@@ -308,6 +319,16 @@ Table 5. P4 and P5 boundary
 
 - P2-5 와 P5-2 는 같은 GCN, GAT 를 쓰되 노드가 다르다. P2-5 는 센서를 노드로 두어 입력 정보를 쓰고, P5-2 는 측정 위치를 노드로 두어 출력 사이 관계를 쓴다.
 - Spatial GP 는 위치 사이 공분산을 kernel 로 직접 정하므로 P5 (P5-1) 에 둔다.
+
+P4 와 P5 가 학습하는 대상은 아래 [Fig 4](#fig-4) 이다.
+
+<img src="wafer-profile-model-search-ko_fig/fig4_output_structure.svg" width="600" style="max-width: 100%;" alt="Fig 4">
+
+<a id="fig-4"></a>
+Fig 4. Shared output representation and output relationship modeling
+
+- (a) P4 는 입력 x 에서 공통 표현 K 개 (shared latent factors) 를 구하고, 예측 ŷ ∈ R^M 의 M 개 위치를 그 K 개로 함께 예측한다.
+- (b) P5 는 측정 위치를 노드로, 위치 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 연결로 두고 학습한다. 노드의 배치는 개념도이며 실제 측정 위치가 아니다.
 
 ### 5.4 Output Constraint
 
