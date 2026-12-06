@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 22 | Created: 2026-12-06 | Updated: 2026-12-06 13:10 CST
+Version 23 | Created: 2026-12-06 | Updated: 2026-12-06 13:25 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -9,10 +9,10 @@ Version 22 | Created: 2026-12-06 | Updated: 2026-12-06 13:10 CST
     - [5.1 Comparison](#51-comparison)
     - [5.2 Distribution Shift Types](#52-distribution-shift-types)
     - [5.3 P3 and P4 Boundary](#53-p3-and-p4-boundary)
+    - [5.4 Output Constraint](#54-output-constraint)
 - [References](#references)
 - [Appendix A. Terminology](#appendix-a-terminology)
 - [Appendix B. Zero-sum Projection](#appendix-b-zero-sum-projection)
-- [Appendix C. Bounds of the Explainable Variance Ratio](#appendix-c-bounds-of-the-explainable-variance-ratio)
 
 ## 1. Purpose
 
@@ -34,7 +34,8 @@ Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시�
 - 이 문서는 wafer profile model 의 R² score 가 목표에 못 미치는 원인 가설을 Data와 Model 측면의 Problem Statement 로 나누고, Problem 마다 해결 방법과 model 후보를 근거 수준 (evidence level) 과 출처와 함께 정리한 PSM 표를 제공한다.
 - P1 과 P2 는 데이터 측면의 가설이고, P3 와 P4 는 model 측면의 가설이다.
 - P1 (Input Information Utilization) 에는 입력에 남은 정보를 쓰는 Solution 5 개, P2 (Distribution Shift) 에는 학습 기간 이후의 분포 변화에 대응하는 Solution 6 개를 둔다.
-- P3 (Shared Output Representation) 에는 M 개 위치를 적은 수의 공통 표현으로 묶는 Solution 6 개, P4 (Output Relationship Modeling) 에는 y 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 학습하는 Solution 6 개를 둔다.
+- P3 (Shared Output Representation) 에는 M 개 위치를 적은 수의 공통 표현으로 묶는 Solution 6 개, P4 (Output Relationship Modeling) 에는 y 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 학습하는 Solution 5 개를 둔다.
+- 예측 M 개의 합을 0 으로 맞추는 zero-sum projection 은 모든 model 에 공통으로 적용하는 output constraint 로 따로 둔다.
 - Solution 하나에는 model 후보를 하나 이상 둔다.
 
 ## 3. Notation
@@ -56,7 +57,6 @@ Table 1. Notation
 | B ∈ R^{p×M}       | x 로 y 를 예측하는 선형 회귀의 계수 행렬                                 |
 | L<sub>diff</sub>  | 이웃 위치의 예측 차이와 실측 차이가 같도록 더하는 손실 항                |
 | L<sub>shape</sub> | 예측 profile 과 실측 profile 의 상관을 넣은 손실 항                      |
-| σ²<sub>meas</sub> | 같은 wafer 를 반복 계측했을 때 y<sub>j</sub> 가 흔들리는 계측 오차 분산    |
 
 ## 4. Problem Statement
 
@@ -73,21 +73,9 @@ Table 2. Problem statement
 
 &lt;현재값&gt; 과 &lt;목표값&gt; 은 과제에서 측정한 값으로 바꾸어 채운다.
 
-P1 의 개선 여지는 위치 j 의 편차 y<sub>j</sub> 를 x 로 설명할 수 있는 상한 R²<sub>max,j</sub> 로 가늠한다. 상한은 아래 식 (1) 이며, E[y<sub>j</sub> | x] 는 x 가 주어졌을 때 y<sub>j</sub> 의 조건부 기댓값, Var 는 분산이다.
-
-```math
-R^{2}_{\mathrm{max},j} = \frac{\mathrm{Var}\left(\mathrm{E}[y_{j} \mid \mathbf{x}]\right)}{\mathrm{Var}(y_{j})} \hspace{19em} (1)
-```
-
-E[y<sub>j</sub> | x] 는 실측도 예측도 아닌 모집단의 값이어서 직접 구할 수 없으므로, R²<sub>max,j</sub> 는 아래 상한과 하한으로 범위를 잡는다. 두 범위의 유도와 계산 절차는 [Appendix C](#appendix-c-bounds-of-the-explainable-variance-ratio) 에 있다.
-
-- R²<sub>max,j</sub> 의 상한은 같은 wafer 의 반복 계측으로 구한 계측 오차 분산 σ²<sub>meas</sub> 로 1 − σ²<sub>meas</sub>/Var(y<sub>j</sub>) 이다. 상한이 목표보다 낮으면 어떤 model 로도 목표에 닿지 않으므로, x 에 없는 정보를 담은 입력 feature 를 더하거나 계측 오차를 줄여야 한다.
-- R²<sub>max,j</sub> 의 하한은 model 의 test R² score 이다. 어떤 model 의 test R² score 도 R²<sub>max,j</sub> 를 넘지 못하므로, 비선형 model (tree boosting, MLP) 로 얻은 가장 높은 test R² score 를 하한으로 쓴다.
-- 하한이 목표보다 낮고 상한이 목표 이상이면 x 만으로 목표에 닿는지 판정할 수 없으며, model 을 바꾸는 Solution 을 시험할 여지가 있다.
-
 ## 5. Taxonomy and its Hierarchy
 
-해결책 후보 23 개는 원인의 측면, 공간 집계 수준, 평가 기간의 세 축으로 나뉘고, Problem, Solution, Model 의 세 층으로 내려간다. 세 축은 아래 [Fig 1](#fig-1) 이다.
+해결책 후보 22 개는 원인의 측면, 공간 집계 수준, 평가 기간의 세 축으로 나뉘고, Problem, Solution, Model 의 세 층으로 내려간다. 세 축은 아래 [Fig 1](#fig-1) 이다.
 
 ```text
 AXIS                     VALUES
@@ -135,7 +123,6 @@ P4    >   1 Spatial kernel                 >   Multi-output GP | Spatial GP
           3 Output dependency              >   Regressor chain
           4 Local shape learning           >   Difference loss
           5 Global shape learning          >   Correlation loss + MSE
-          6 Constraint enforcement         >   Zero-sum projection | Constrained regression
 ```
 
 <a id="fig-2"></a>
@@ -239,7 +226,7 @@ Table 3. Wafer profile model PSM table
 [[25](#ref-25)]
 
 </td></tr>
-<tr><td align="center" rowspan="6">P4</td><td align="center">1</td><td align="center">Spatial Kernel</td><td align="center">Multi-output GP,<br>Spatial GP</td><td align="center">위치 사이 <b>공간 상관</b>을 kernel 로 두어, 이웃 위치의 예측이 서로 정보를 나눈다. Multi-output GP 는 출력 사이 공분산을 학습하고, spatial GP 는 위치 좌표의 거리로 공분산을 정한다. 반도체 사례는 wafer profile 모니터링이며, x 로 예측한 VM 사례는 아니다.</td><td align="center">E3</td><td align="center">
+<tr><td align="center" rowspan="5">P4</td><td align="center">1</td><td align="center">Spatial Kernel</td><td align="center">Multi-output GP,<br>Spatial GP</td><td align="center">위치 사이 <b>공간 상관</b>을 kernel 로 두어, 이웃 위치의 예측이 서로 정보를 나눈다. Multi-output GP 는 출력 사이 공분산을 학습하고, spatial GP 는 위치 좌표의 거리로 공분산을 정한다. 반도체 사례는 wafer profile 모니터링이며, x 로 예측한 VM 사례는 아니다.</td><td align="center">E3</td><td align="center">
 
 [[26](#ref-26)] [[27](#ref-27)]
 
@@ -264,11 +251,6 @@ Table 3. Wafer profile model PSM table
 [[31](#ref-31)]
 
 </td></tr>
-<tr><td align="center">6</td><td align="center">Constraint Enforcement</td><td align="center">Zero-sum Projection,<br>Constrained Regression</td><td align="center">편차는 정의상 M 개의 <b>합이 0</b> 이다. 예측 M 개에서 그 평균을 빼는 <b>zero-sum projection</b> 은 합 = 0 을 정확히 지키고, wafer 마다 SSE 를 늘리지 않는다 (<a href="#appendix-b-zero-sum-projection">Appendix B</a>). 학습 중에 합 = 0 을 <b>등식 제약</b>으로 넣는 constrained regression 도 쓸 수 있다.</td><td align="center">E4</td><td align="center">
-
-[[32](#ref-32)]
-
-</td></tr>
 </table>
 
 - Evidence 는 행의 출처 가운데 대상 문제에 가장 가까운 등급이다. 등급은 이 문서가 정한 분류이며 업계 표준이 아니다.
@@ -278,7 +260,6 @@ Table 3. Wafer profile model PSM table
     - E4: 일반 ML 또는 통계 방법론과 이론
 - Table 3 에 E1 인 행은 없다.
 - P1-2 의 출처 [[3](#ref-3)] 는 supervised PCA 의 문헌이다.
-- P4-6 의 출처 [[32](#ref-32)] 은 같은 방법이 아니라 합 제약을 지키는 예측 (forecast reconciliation) 이라는 같은 개념의 문헌이다.
 
 ### 5.2 Distribution Shift Types
 
@@ -307,10 +288,20 @@ Table 5. P3 and P4 boundary
 | Learned object   | 출력 M 개를 묶는 공통 표현 K 개             | 출력 사이 관계 (이웃 차이, profile 모양, 합 = 0)     |
 | Mechanism        | 추정할 계수를 Mp 개에서 줄인다              | 손실, 제약, 출력 사이 연결로 관계를 지킨다           |
 | Performance gap  | Per-location R² score                       | Profile-level R² score                               |
-| Example          | P3-3 RRR                                    | P4-6 Zero-sum Projection                             |
+| Example          | P3-3 RRR                                    | P4-4 Difference Loss                                 |
 
 - P1-5 와 P4-2 는 같은 GCN, GAT 를 쓰되 노드가 다르다. P1-5 는 센서를 노드로 두어 입력 정보를 쓰고, P4-2 는 측정 위치를 노드로 두어 출력 사이 관계를 쓴다.
 - Spatial GP 는 위치 사이 공분산을 kernel 로 직접 정하므로 P4 (P4-1) 에 둔다.
+
+### 5.4 Output Constraint
+
+편차 y 는 정의상 wafer 마다 M 개의 합이 0 이므로, 예측도 합 = 0 을 지켜야 한다. Zero-sum projection 은 어느 model 의 예측 M 개에서든 그 평균을 빼어 합 = 0 을 정확히 지키는 후처리이며, Table 3 의 모든 후보에 공통으로 적용하는 output constraint 로 둔다 [[32](#ref-32)].
+
+- Projection 은 wafer 마다 SSE 를 늘리지 않는다. 유도는 [Appendix B](#appendix-b-zero-sum-projection) 에 있다.
+- 모든 위치에 같은 x, 같은 정규화 계수, 같은 전처리를 쓰는 MSE 기반 Ridge 의 예측은 projection 없이도 합이 0 이어서, projection 이 예측을 바꾸지 않는다.
+- Huber loss, 위치별 feature 선택, 위치마다 다른 정규화 계수를 쓰면 합 = 0 이 보장되지 않으므로 projection 을 적용한다.
+- 학습 중에 합 = 0 을 등식 제약으로 넣는 constrained regression 도 같은 목적으로 쓸 수 있다.
+- 출처 [[32](#ref-32)] 는 같은 방법이 아니라 합 제약을 지키는 예측 (forecast reconciliation) 이라는 같은 개념의 문헌이다.
 
 ## References
 
@@ -398,7 +389,6 @@ Table 5. P3 and P4 boundary
 - **hard parameter sharing**: 여러 task 가 은닉층을 함께 쓰고 출력층만 task 마다 두는 multi-task 학습 구조이다.
 - **IRM (Invariant Risk Minimization)**: 여러 환경에서 같은 계수가 최적이 되도록 벌점을 더해 학습하는 방법이다.
 - **Kalman filter**: 선형 state-space model 에서 새 관측이 들어올 때마다 상태의 추정값과 분산을 갱신하는 알고리즘이다.
-- **law of total variance (분산 분해 법칙)**: y 의 분산을 x 로 설명되는 분산 Var(E[y | x]) 와 x 를 알아도 남는 분산 E[Var(y | x)] 의 합으로 나누는 확률 법칙이다.
 - **LSTM (Long Short-Term Memory)**: gate 로 기억할 정보와 버릴 정보를 정하는 순환 신경망이다.
 - **Mixture of Experts**: gate 신경망이 입력마다 여러 expert model 의 가중을 정해 예측을 섞는 model 이다.
 - **MLP (Multi-Layer Perceptron)**: fully connected layer 를 여러 층 쌓은 신경망이다.
@@ -413,7 +403,6 @@ Table 5. P3 and P4 boundary
 - **preprint**: 동료 심사를 거쳐 게재되기 전에 공개한 논문이다.
 - **RBF (Radial Basis Function)**: 중심에서의 거리만으로 값이 정해지는 기저 함수이다.
 - **Regressor chain**: 앞 출력의 예측값을 다음 출력 model 의 입력에 더해 차례로 예측하는 multi-output 회귀 방법이다.
-- **repeatability**: 같은 대상을 같은 계측기와 조건으로 반복 계측했을 때 계측값이 흔들리는 정도이다.
 - **Ridge**: 계수의 제곱합에 벌점을 주는 선형 회귀이다.
 - **RRR (Reduced-Rank Regression)**: 다출력 선형 회귀의 계수 행렬 rank 를 출력 수보다 작게 제한하는 회귀이다.
 - **R² score**: 1 에서 잔차 제곱합을 전체 제곱합으로 나눈 값을 뺀 회귀 성능 지표이다.
@@ -432,98 +421,48 @@ Table 5. P3 and P4 boundary
 
 ## Appendix B. Zero-sum Projection
 
-Wafer 한 장의 예측 ŷ<sub>j</sub> (j = 1, ..., M) 에서 예측 평균 m 을 빼는 변환이 zero-sum projection 이다. 예측 평균은 아래 식 (2) 이다.
+Wafer 한 장의 예측 ŷ<sub>j</sub> (j = 1, ..., M) 에서 예측 평균 m 을 빼는 변환이 zero-sum projection 이다. 예측 평균은 아래 식 (1) 이다.
 
 ```math
-m = \frac{1}{M}\sum_{k=1}^{M}\hat{y}_{k} \hspace{19em} (2)
+m = \frac{1}{M}\sum_{k=1}^{M}\hat{y}_{k} \hspace{19em} (1)
 ```
 
-Projection 뒤의 예측 ŷ<sup>∗</sup><sub>j</sub> 는 아래 식 (3) 이며, 합이 Σŷ<sub>j</sub> − Mm = 0 이 된다.
+Projection 뒤의 예측 ŷ<sup>∗</sup><sub>j</sub> 는 아래 식 (2) 이며, 합이 Σŷ<sub>j</sub> − Mm = 0 이 된다.
 
 ```math
-\hat{y}^{\ast}_{j} = \hat{y}_{j} - m \hspace{19em} (3)
+\hat{y}^{\ast}_{j} = \hat{y}_{j} - m \hspace{19em} (2)
 ```
 
-j 번째 위치의 오차를 e<sub>j</sub> = y<sub>j</sub> − ŷ<sub>j</sub>, wafer 한 장의 오차 제곱합을 SSE = Σe<sub>j</sub><sup>2</sup> 로 둔다. 편차는 정의상 Σy<sub>j</sub> = 0 이므로 오차의 합은 아래 식 (4) 이다.
+j 번째 위치의 오차를 e<sub>j</sub> = y<sub>j</sub> − ŷ<sub>j</sub>, wafer 한 장의 오차 제곱합을 SSE = Σe<sub>j</sub><sup>2</sup> 로 둔다. 편차는 정의상 Σy<sub>j</sub> = 0 이므로 오차의 합은 아래 식 (3) 이다.
 
 ```math
-\sum_{j=1}^{M} e_{j} = \sum_{j=1}^{M} y_{j} - \sum_{j=1}^{M} \hat{y}_{j} = -Mm \hspace{19em} (4)
+\sum_{j=1}^{M} e_{j} = \sum_{j=1}^{M} y_{j} - \sum_{j=1}^{M} \hat{y}_{j} = -Mm \hspace{19em} (3)
 ```
 
-Projection 뒤의 오차는 y<sub>j</sub> − ŷ<sup>∗</sup><sub>j</sub> = e<sub>j</sub> + m 이다. 이 오차의 제곱합을 펼치고 식 (4) 를 넣으면 아래 식 (5) 이다.
+Projection 뒤의 오차는 y<sub>j</sub> − ŷ<sup>∗</sup><sub>j</sub> = e<sub>j</sub> + m 이다. 이 오차의 제곱합을 펼치고 식 (3) 을 넣으면 아래 식 (4) 이다.
 
 ```math
-\mathrm{SSE}^{\ast} = \sum_{j=1}^{M} (e_{j} + m)^{2} = \mathrm{SSE} + 2m\sum_{j=1}^{M} e_{j} + Mm^{2} = \mathrm{SSE} - Mm^{2} \hspace{19em} (5)
+\mathrm{SSE}^{\ast} = \sum_{j=1}^{M} (e_{j} + m)^{2} = \mathrm{SSE} + 2m\sum_{j=1}^{M} e_{j} + Mm^{2} = \mathrm{SSE} - Mm^{2} \hspace{19em} (4)
 ```
 
 - Wafer 마다 SSE<sup>∗</sup> 는 m ≠ 0 이면 SSE 보다 작고, m = 0 이면 SSE 와 같다.
 - 위치 하나를 여러 wafer 에 걸쳐 모은 SSE 는 늘 수 있어, 위치별 R² score 는 EVD 에서 함께 확인한다.
 
-## Appendix C. Bounds of the Explainable Variance Ratio
+#### Ridge Regression
 
-식 (1) 의 E[y<sub>j</sub> | x] 는 x 가 같은 wafer 를 한없이 많이 모았을 때 얻는 y<sub>j</sub> 의 평균이다. 손에 있는 데이터는 x 마다 wafer 가 몇 장뿐이고 계측 오차도 들어 있으므로, E[y<sub>j</sub> | x] 는 실측도 예측도 아닌 모집단의 값이며 직접 구할 수 없다. 그래서 R²<sub>max,j</sub> 는 값 하나로 구하지 않고, 하한과 상한 사이의 범위로 잡는다.
-
-#### Law of Total Variance
-
-y<sub>j</sub> 의 분산은 분산 분해 법칙 (law of total variance) 으로 아래 식 (6) 처럼 두 항으로 나뉜다.
+학습 wafer n 장의 입력을 행렬 X ∈ R<sup>n×p</sup>, 편차를 행렬 Y ∈ R<sup>n×M</sup> 로 둔다. 1 ∈ R<sup>M</sup> 은 원소가 모두 1 인 vector, λ 는 정규화 계수, I 는 p×p 단위 행렬이다. 편차는 wafer 마다 합이 0 이므로 Y1 = 0 이다. 모든 위치에 같은 X 와 같은 λ 를 쓰는 MSE 기반 Ridge 의 계수 행렬 B ∈ R<sup>p×M</sup> 은 아래 식 (5) 이다.
 
 ```math
-\mathrm{Var}(y_{j}) = \mathrm{Var}\left(\mathrm{E}[y_{j} \mid \mathbf{x}]\right) + \mathrm{E}\left[\mathrm{Var}(y_{j} \mid \mathbf{x})\right] \hspace{19em} (6)
+\mathbf{B} = \left(\mathbf{X}^{\top}\mathbf{X} + \lambda\mathbf{I}\right)^{-1}\mathbf{X}^{\top}\mathbf{Y} \hspace{19em} (5)
 ```
 
-앞 항은 x 가 바뀔 때 y<sub>j</sub> 의 평균이 움직이는 분산으로, x 로 설명되는 부분이다. 뒤 항 E[Var(y<sub>j</sub> | x)] 는 x 를 고정해도 y<sub>j</sub> 가 흔들리는 분산으로, 어떤 model 도 x 로 설명하지 못하는 부분이다. 식 (6) 을 식 (1) 에 넣으면 R²<sub>max,j</sub> 는 아래 식 (7) 이 된다.
+식 (5) 의 양변 오른쪽에 1 을 곱하고 Y1 = 0 을 넣으면 아래 식 (6) 이다.
 
 ```math
-R^{2}_{\mathrm{max},j} = 1 - \frac{\mathrm{E}\left[\mathrm{Var}(y_{j} \mid \mathbf{x})\right]}{\mathrm{Var}(y_{j})} \hspace{19em} (7)
+\mathbf{B}\mathbf{1} = \left(\mathbf{X}^{\top}\mathbf{X} + \lambda\mathbf{I}\right)^{-1}\mathbf{X}^{\top}\mathbf{Y}\mathbf{1} = \mathbf{0} \hspace{19em} (6)
 ```
 
-식 (7) 에서 R²<sub>max,j</sub> 를 구하는 일은 x 로 설명하지 못하는 분산 E[Var(y<sub>j</sub> | x)] 를 구하는 일과 같다. 하한은 이 분산보다 큰 값을, 상한은 이 분산보다 작은 값을 찾아 얻는다.
+새 wafer 의 예측 ŷ = B<sup>T</sup>x 의 합은 ŷ<sup>T</sup>1 = x<sup>T</sup>B1 = 0 이다. 따라서 식 (1) 의 m 이 0 이고, 식 (4) 에서 SSE<sup>∗</sup> = SSE 이므로 projection 은 예측을 바꾸지 않는다.
 
-#### Lower Bound from a Model
-
-Model 이 x 로 예측한 j 번째 위치의 값을 f(x) 라 두면, 그 model 의 MSE 는 아래 식 (8) 처럼 두 항으로 나뉜다.
-
-```math
-\mathrm{E}\left[\left(y_{j} - f(\mathbf{x})\right)^{2}\right] = \mathrm{E}\left[\mathrm{Var}(y_{j} \mid \mathbf{x})\right] + \mathrm{E}\left[\left(\mathrm{E}[y_{j} \mid \mathbf{x}] - f(\mathbf{x})\right)^{2}\right] \hspace{19em} (8)
-```
-
-y<sub>j</sub> − f(x) 를 (y<sub>j</sub> − E[y<sub>j</sub> | x]) 와 (E[y<sub>j</sub> | x] − f(x)) 의 합으로 쓰고 제곱하면, x 를 고정했을 때 앞 괄호의 평균은 0 이고 뒤 괄호는 상수이므로 두 괄호를 곱한 항의 기댓값은 0 이다. 남는 두 항 가운데 뒤 항은 제곱의 기댓값이라 0 이상이므로, 어떤 model 의 MSE 도 E[Var(y<sub>j</sub> | x)] 보다 작을 수 없다. 그 model 의 R² score 는 1 − MSE/Var(y<sub>j</sub>) 이므로, 식 (7) 과 견주면 아래 식 (9) 이다.
-
-```math
-R^{2}_{f,j} = 1 - \frac{\mathrm{E}\left[\left(y_{j} - f(\mathbf{x})\right)^{2}\right]}{\mathrm{Var}(y_{j})} \le R^{2}_{\mathrm{max},j} \hspace{19em} (9)
-```
-
-R²<sub>f,j</sub> 는 model f 의 위치 j R² score 이다. 식 (8) 의 뒤 항이 model 이 E[y<sub>j</sub> | x] 에서 벗어난 정도이므로, model 이 나아질수록 R²<sub>f,j</sub> 는 아래에서 R²<sub>max,j</sub> 로 다가간다. 예측이 완벽하지 않아도 식 (9) 는 성립하므로, model 의 R² score 는 언제나 하한으로 쓸 수 있다.
-
-- 하한으로 쓰는 값은 학습에 쓰지 않은 test set 의 R² score 이다. 학습 데이터의 R² score 는 overfitting 으로 R²<sub>max,j</sub> 를 넘을 수 있다.
-- Test set 이 유한하므로 test R² score 에는 추정 오차가 있어, test set 이 작으면 우연히 R²<sub>max,j</sub> 를 조금 넘을 수 있다.
-- 여러 model 을 시험했으면 그 가운데 가장 높은 test R² score 가 가장 좁은 하한이다.
-
-#### Upper Bound from Repeated Measurement
-
-계측값 y<sub>j</sub> 는 wafer 의 참값에 계측 오차를 더한 값이다. 계측 오차가 x 와 무관하고 분산이 σ²<sub>meas</sub> 이면, x 를 고정해도 y<sub>j</sub> 는 적어도 σ²<sub>meas</sub> 만큼 흔들리므로 아래 식 (10) 이 성립한다.
-
-```math
-\mathrm{E}\left[\mathrm{Var}(y_{j} \mid \mathbf{x})\right] \ge \sigma^{2}_{\mathrm{meas}} \hspace{19em} (10)
-```
-
-식 (10) 을 식 (7) 에 넣으면 R²<sub>max,j</sub> 의 상한은 아래 식 (11) 이다.
-
-```math
-R^{2}_{\mathrm{max},j} \le 1 - \frac{\sigma^{2}_{\mathrm{meas}}}{\mathrm{Var}(y_{j})} \hspace{19em} (11)
-```
-
-E[Var(y<sub>j</sub> | x)] 에는 계측 오차 말고도 x 에 들어 있지 않은 공정 변동이 함께 들어 있으므로, 실제 R²<sub>max,j</sub> 는 식 (11) 의 상한보다 낮을 수 있다. 상한은 계측 오차만 남았을 때의 값이다. σ²<sub>meas</sub> 와 Var(y<sub>j</sub>) 는 아래 절차로 구하며, 같은 대상을 반복 계측해 계측 오차를 재는 것은 측정 시스템 분석의 repeatability 평가와 같은 방법이다.
-
-1. Wafer n 장을 고르고, 장마다 같은 계측기와 조건으로 r 번 반복 계측한다.
-2. 반복마다 위치별 편차 y<sub>j</sub> (위치 계측값 − wafer 평균) 를 계산한다. 편차는 wafer 평균의 계측 오차도 담으므로, 계측값이 아니라 편차의 분산을 쓴다.
-3. Wafer 마다 r 개 y<sub>j</sub> 의 표본분산을 구하고, n 장으로 평균한 값을 σ²<sub>meas</sub> 로 쓴다.
-4. Var(y<sub>j</sub>) 는 학습 데이터 전체 wafer 의 y<sub>j</sub> 표본분산으로 쓴다.
-
-#### Decision
-
-두 범위를 목표와 견주면 아래 세 경우로 나뉜다.
-
-- 상한이 목표보다 낮으면 x 로는 어떤 model 도 목표에 닿지 않는다. x 에 없는 정보를 담은 입력 feature 를 더하거나 계측 오차를 줄여야 한다.
-- 하한이 목표 이상이면 그 model 로 이미 목표에 닿았다.
-- 하한이 목표보다 낮고 상한이 목표 이상이면 x 만으로 목표에 닿는지 판정할 수 없다. Model 을 바꾸는 Solution 을 시험해 하한을 올리거나, 상한과 하한 사이가 줄지 않으면 x 에 없는 공정 변동이 큰 것으로 본다.
+- x 를 학습 데이터 평균 x̄ 로 중심화하고 위치마다 절편을 두어도, j 번째 절편은 ȳ<sub>j</sub> − x̄<sup>T</sup>b<sub>j</sub> 이다. ȳ<sub>j</sub> 는 학습 데이터의 y<sub>j</sub> 평균, b<sub>j</sub> 는 B 의 j 번째 열이며, 절편의 합은 Σȳ<sub>j</sub> − x̄<sup>T</sup>B1 = 0 이므로 같은 결론이다.
+- 위치마다 Huber 가중이 다르거나, 위치마다 다른 feature 를 고르거나, 위치마다 다른 λ 를 쓰면 식 (5) 의 X 나 λ 가 위치마다 달라진다. 그러면 B 를 Y 에 같은 행렬을 곱한 꼴로 쓸 수 없어 식 (6) 이 성립하지 않으므로, 합 = 0 이 보장되지 않는다.
