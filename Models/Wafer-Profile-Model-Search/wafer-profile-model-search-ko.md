@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 8 | Created: 2026-12-06 | Updated: 2026-12-06 04:52 CST
+Version 9 | Created: 2026-12-06 | Updated: 2026-12-06 04:58 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -125,7 +125,7 @@ Problem 마다 해결책 후보를 견주면 아래 Table 3 이다.
 Table 3. Wafer profile model PSM table
 
 <table>
-<tr><th align="center">Problem</th><th align="center">No.</th><th align="center">Solution</th><th align="center">Models</th><th align="center">Mechanism</th><th align="center">Year</th><th align="center">Source</th></tr>
+<tr><th align="center">Problem</th><th align="center">#</th><th align="center">Solution</th><th align="center">Models</th><th align="center">Mechanism</th><th align="center">Year</th><th align="center">Source</th></tr>
 <tr><td align="center" rowspan="4">P1</td><td align="center">1</td><td align="center">표현 학습</td><td align="center">Autoencoder 잠재 벡터 + Ridge</td><td align="center">상관 기준으로 고른 feature 만 쓰면, 하나씩은 상관이 약하지만 <b>함께</b> 편차를 설명하는 정보가 버려진다. 입력 feature <b>전체</b>를 압축한 <b>잠재 벡터</b>를 입력으로 쓰면 버려지던 정보가 신호로 설명된다. 잠재 벡터 크기만큼만 입력이 늘어 계수 수가 적고, <b>y 없이</b> 학습 데이터의 x 만으로 만든다 (test 입력은 쓰지 않는다).</td><td align="center">2006</td><td align="center">
 
 [[1](#ref-1)]
