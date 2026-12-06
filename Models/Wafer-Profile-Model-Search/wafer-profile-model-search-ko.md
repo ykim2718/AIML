@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 11 | Created: 2026-12-06 | Updated: 2026-12-06 05:10 CST
+Version 12 | Created: 2026-12-06 | Updated: 2026-12-06 05:16 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -13,7 +13,7 @@ Version 11 | Created: 2026-12-06 | Updated: 2026-12-06 05:10 CST
 ## 1. Purpose
 
 **Problem Statement**:<br>
-Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시험할 model 후보가 근거와 출처와 함께 정리되어 있지 않다.
+Wafer profile model 의 성능 지표가 목표에 못 미치는 원인마다 시험할 model 후보가 근거와 출처와 함께 정리되어 있지 않다.
 
 **Goal**:
 
@@ -23,11 +23,11 @@ Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시�
 **Non-Goal**:
 
 - 후보의 실험, 검증, 선정 (EVD) 은 다루지 않는다.
-- R² score 의 현재값과 목표값은 다루지 않는다.
+- 성능 지표의 현재값과 목표값은 다루지 않는다.
 
 ## 2. Summary
 
-- 이 문서는 wafer profile model 의 R² score 가 목표에 못 미치는 원인을 Problem Statement 네 개로 나누고, Problem 마다 해결책 후보를 출처와 함께 정리한 PSM 표를 제공한다.
+- 이 문서는 wafer profile model 의 성능 지표가 목표에 못 미치는 원인을 Problem Statement 네 개로 나누고, Problem 마다 해결책 후보를 출처와 함께 정리한 PSM 표를 제공한다.
 - P1 과 P2 는 데이터 측면의 원인이고, P3 와 P4 는 model 측면의 원인이다.
 - P1 에는 입력 feature 에 남은 신호를 살리는 후보 4 개, P2 에는 학습 기간 밖으로 이동한 입력에 대응하는 후보 5 개를 둔다.
 - P3 에는 M 개 위치를 적은 수의 표현으로 묶는 후보 4 개, P4 에는 y 사이 관계 (profile 모양, 합 = 0) 를 학습하는 후보 5 개를 둔다.
@@ -53,16 +53,16 @@ Table 1. Notation
 
 ## 4. Problem Statement
 
-R² score 가 목표에 못 미치는 원인은 데이터 측면 둘 (P1, P2) 과 model 측면 둘 (P3, P4) 이다. 네 Problem Statement 는 아래 Table 2 이다.
+성능 지표가 목표에 못 미치는 원인은 데이터 측면 둘 (P1, P2) 과 model 측면 둘 (P3, P4) 이다. 네 Problem Statement 는 아래 Table 2 이다.
 
 Table 2. Problem statement
 
 | #   | Problem Statement |
 | :-: | :---------------: |
-| P1  | 위치별 편차 (위치 두께 − wafer 평균) 는 공통 성분이 빠져, 가장자리 위치 는 x 로 설명되는 신호가 작아 SNR 이 낮고, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
-| P2  | 함께 움직이는 입력 feature 가 학습 기간에 없던 범위로 이동해 (non-stationarity), 학습 기간 이후 wafer 의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
-| P3  | M 개 위치를 정보를 나누지 않는 독립 회귀로 풀어 계수 Mp 개를 따로 추정해, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
-| P4  | 학습 손실 을 y 마다 독립으로 계산해 y 사이 관계 (profile 모양, 합 = 0) 를 보지 않아, profile 모양의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
+| P1  | 위치별 편차 (위치 두께 − wafer 평균) 는 공통 성분이 빠져, 가장자리 위치 는 x 로 설명되는 신호가 작아 SNR 이 낮고, 위치별 성능 지표 &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
+| P2  | 함께 움직이는 입력 feature 가 학습 기간에 없던 범위로 이동해 (non-stationarity), 학습 기간 이후 wafer 의 성능 지표 &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
+| P3  | M 개 위치를 정보를 나누지 않는 독립 회귀로 풀어 계수 Mp 개를 따로 추정해, 위치별 성능 지표 &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
+| P4  | 학습 손실 을 y 마다 독립으로 계산해 y 사이 관계 (profile 모양, 합 = 0) 를 보지 않아, profile 모양의 성능 지표 &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
 
 &lt;현재값&gt; 과 &lt;목표값&gt; 은 과제에서 측정한 값으로 바꾸어 채운다.
 
@@ -290,7 +290,6 @@ Table 3. Wafer profile model PSM table
 - **PVD (Physical Vapor Deposition)**: target 물질을 물리적으로 떼어 wafer 위에 막을 쌓는 증착 공정이다.
 - **Regressor chain**: 앞 출력의 예측값을 다음 출력 model 의 입력에 더해 차례로 예측하는 multi-output 회귀 방법이다.
 - **Ridge**: 계수의 제곱합에 벌점을 주는 선형 회귀이다.
-- **R² score**: 1 에서 잔차 제곱합을 전체 제곱합으로 나눈 값을 뺀 회귀 성능 지표이다.
 - **SNR (Signal-to-Noise Ratio)**: 신호 성분의 크기를 잡음 성분의 크기로 나눈 비이다.
 - **Time-LLM**: 시계열을 대형 언어 model 의 입력 형식으로 바꾸어 예측하는 방법이다.
 - **VM (Virtual Metrology)**: 계측 대신 공정·장비 데이터로 계측값을 예측하는 방법이다.
