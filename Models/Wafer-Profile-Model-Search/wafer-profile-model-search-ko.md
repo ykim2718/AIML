@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 18 | Created: 2026-12-06 | Updated: 2026-12-06 11:34 CST
+Version 19 | Created: 2026-12-06 | Updated: 2026-12-06 11:53 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -21,7 +21,7 @@ Wafer profile model 의 R² score 가 목표에 못 미치는 원인마다 시�
 **Goal**:
 
 - 원인 가설을 Data와 Model 측면의 Problem Statement 로 나눈다.
-- Problem 마다 해결 방법 (Solution), model 후보 (Model / Implementation Candidates) 를 고를 수 있게 한다.
+- Problem 마다 해결 방법 (Solution), model 후보 (Model / Implementation Candidates) 를 고를 수 있게 한다. [[1](#ref-1)]
 
 **Non-Goal**:
 
@@ -151,117 +151,117 @@ Table 3. Wafer profile model PSM table
 <tr><th align="center">Problem</th><th align="center">#</th><th align="center">Solution</th><th align="center">Model / Implementation Candidates</th><th align="center">Mechanism</th><th align="center">Evidence</th><th align="center">Source</th></tr>
 <tr><td align="center" rowspan="5">P1</td><td align="center">1</td><td align="center">Unsupervised Representation</td><td align="center">PCA + Ridge,<br>Autoencoder + Ridge</td><td align="center">상관 기준으로 고른 feature 만 쓰면, 하나씩은 상관이 약하지만 <b>함께</b> 편차를 설명하는 정보가 버려진다. 입력 feature <b>전체</b>를 압축한 score 나 <b>잠재 벡터</b>를 입력으로 쓰면 버려지던 정보가 신호로 설명된다. <b>y 없이</b> 학습 데이터의 x 만으로 압축하므로, 분산은 크지만 y 와 무관한 방향이 남을 수 있다.</td><td align="center">E4</td><td align="center">
 
-[[1](#ref-1)]
+[[2](#ref-2)]
 
 </td></tr>
 <tr><td align="center">2</td><td align="center">Supervised Representation</td><td align="center">Supervised PCA + Ridge,<br>Supervised Autoencoder</td><td align="center">압축할 때 <b>y 와의 관계</b>를 함께 써서, 분산은 크지만 y 와 무관한 방향 대신 y 를 설명하는 방향을 남긴다. Supervised PCA 는 y 와 상관이 큰 feature 로만 주성분을 뽑고, supervised autoencoder 는 복원 손실과 예측 손실을 함께 줄인다.</td><td align="center">E4</td><td align="center">
 
-[[2](#ref-2)]
+[[3](#ref-3)]
 
 </td></tr>
 <tr><td align="center">3</td><td align="center">Feature Interaction</td><td align="center">XGBoost,<br>CatBoost,<br>MLP</td><td align="center">편차가 feature 의 <b>곱</b>이나 <b>문턱</b>에 따라 비선형으로 달라지면, 선형 Ridge 에서는 그 성분이 잡음으로 남는다. Tree boosting 과 MLP 는 feature 사이 <b>상호작용</b>을 데이터에서 학습한다. Tree 는 학습 범위 밖으로 <b>외삽</b>하지 못해, P2 의 입력 이동이 있으면 함께 검토한다.</td><td align="center">E4</td><td align="center">
 
-[[3](#ref-3)] [[4](#ref-4)]
+[[4](#ref-4)] [[5](#ref-5)]
 
 </td></tr>
 <tr><td align="center">4</td><td align="center">Temporal Feature Extraction</td><td align="center">Distributed-lag Ridge,<br>TCN,<br>LSTM</td><td align="center">편차가 현재 wafer 의 x 뿐 아니라 직전 여러 wafer 의 x <b>누적 이력</b>이나 센서 trace 의 <b>시간 모양</b>에도 달라지면, 요약 통계 feature 에서는 그 성분이 잡음으로 남는다. Distributed-lag Ridge 는 x 의 <b>lag</b> 를 선형으로 넣고, TCN 과 LSTM 은 시계열에서 feature 를 학습한다. 과거 <b>x</b> 만 쓰며 과거 실측 y 는 쓰지 않는다.</td><td align="center">E4</td><td align="center">
 
-[[5](#ref-5)] [[6](#ref-6)] [[7](#ref-7)]
+[[6](#ref-6)] [[7](#ref-7)] [[8](#ref-8)]
 
 </td></tr>
 <tr><td align="center">5</td><td align="center">Sensor Graph Learning</td><td align="center">GCN,<br>GAT</td><td align="center">센서 하나씩은 상관이 약해도 센서 사이 <b>의존관계</b>에 편차 정보가 있으면, 센서를 독립 feature 로 넣을 때 그 정보는 잡음으로 남는다. 센서나 step–parameter 쌍을 노드로 둔 <b>graph</b> 로 입력하면 이 성분이 신호로 설명된다. 반도체 공정의 계측값 예측 (VM) 으로 평가되었고, 위치별 profile 성능은 확인되지 않았다.</td><td align="center">E3</td><td align="center">
 
-[[8](#ref-8)] [[9](#ref-9)] [[10](#ref-10)]
+[[9](#ref-9)] [[10](#ref-10)] [[11](#ref-11)]
 
 </td></tr>
 <tr><td align="center" rowspan="6">P2</td><td align="center">1</td><td align="center">Stationarity Transformation</td><td align="center">Detrended Ridge,<br>Differenced Ridge</td><td align="center">입력의 시간 <b>추세</b>를 빼거나 <b>차분</b>하면 입력이 stationary 에 가까워져, 학습 때와 같은 범위의 입력으로 예측한다. 추세는 <b>학습 데이터</b>로만 추정한다. 여러 feature 의 공통 추세를 빼므로 <b>공선성</b>도 줄어든다.</td><td align="center">E4</td><td align="center">
 
-[[11](#ref-11)]
+[[12](#ref-12)]
 
 </td></tr>
 <tr><td align="center">2</td><td align="center">Invariant Learning</td><td align="center">IRM-regularized Regression</td><td align="center">학습 데이터를 여러 <b>기간</b>으로 나누고 기간마다의 최적 계수가 같아지도록 <b>벌점</b>을 손실에 더해, 특정 기간에만 맞는 <b>우연 관계</b>를 덜 쓴다. 기간이 바뀌어도 유지되는 x-y 관계만 남아, 입력이 이동해도 관계가 덜 깨진다.</td><td align="center">E4</td><td align="center">
 
-[[12](#ref-12)]
+[[13](#ref-13)]
 
 </td></tr>
 <tr><td align="center">3</td><td align="center">Sample Weighting</td><td align="center">Time-decay Weighted Ridge,<br>Density-ratio Weighted Ridge</td><td align="center">학습 샘플마다 가중을 달리 준다. 시간 감쇠 가중은 <b>최근 wafer</b> 에 큰 가중을 주어 학습이 끝나는 시점의 x-y 관계에 맞춘다. 밀도비 가중은 학습 기간 <b>마지막 구간</b>의 입력 분포와 닮은 샘플에 큰 가중을 주어 입력 분포 차이로 생기는 오차를 줄인다. test 입력은 쓰지 않는다.</td><td align="center">E4</td><td align="center">
 
-[[13](#ref-13)] [[14](#ref-14)]
+[[14](#ref-14)] [[15](#ref-15)]
 
 </td></tr>
 <tr><td align="center">4</td><td align="center">State-dependent Learning</td><td align="center">Multi-state VM,<br>Mixture of Experts</td><td align="center">PM 이나 열화로 장비 상태가 바뀌면 하나의 분포로 학습한 x-y 관계가 맞지 않는다. Multi-state VM 은 학습 데이터를 여러 <b>operating state</b> 로 나누어 상태마다 관계를 학습하고, mixture of experts 는 gate 가 입력에 따라 상태별 <b>expert</b> model 을 섞는다. 장비 상태 변화를 <b>분포 이동</b>이 아닌 <b>상태 전환</b>으로 다룬다.</td><td align="center">E3</td><td align="center">
 
-[[15](#ref-15)] [[16](#ref-16)]
+[[16](#ref-16)] [[17](#ref-17)]
 
 </td></tr>
 <tr><td align="center">5</td><td align="center">Dynamic Modeling</td><td align="center">State-space Model,<br>Dynamic Regression</td><td align="center">x-y 관계의 계수를 시간에 따라 변하는 <b>상태</b>로 두고, 실측 y 가 들어올 때마다 Kalman filter 로 계수를 갱신한다. 계수가 천천히 이동하는 변화를 따라가며, 갱신에 실측 y 가 필요하다.</td><td align="center">E4</td><td align="center">
 
-[[17](#ref-17)]
+[[18](#ref-18)]
 
 </td></tr>
 <tr><td align="center">6</td><td align="center">Structural Extrapolation</td><td align="center">Physics-informed Regression</td><td align="center">입력이 학습 범위 밖으로 나가면 데이터만으로 학습한 관계의 <b>외삽</b>은 보장되지 않는다. 공정의 <b>물리 관계</b> (보존 법칙, 단조성) 를 model 구조나 손실에 넣으면 학습 범위 밖에서도 그 관계를 따른다. 물리 관계를 식으로 적을 수 있어야 쓸 수 있다.</td><td align="center">E4</td><td align="center">
 
-[[18](#ref-18)]
+[[19](#ref-19)]
 
 </td></tr>
 <tr><td align="center" rowspan="6">P3</td><td align="center">1</td><td align="center">Statistical Basis</td><td align="center">PCA + Ridge</td><td align="center">profile M 개를 학습 데이터의 <b>주성분</b> score K 개로 압축하고, x 로 score 를 예측한 뒤 위치로 되돌린다. 기저를 고정하면 회귀 계수가 Mp 개에서 <b>Kp</b> 개로 줄고 위치 사이 상관이 score 에 담긴다. K 를 출력 <b>분산</b> 기준만으로 고르면 x 로 설명되는 작은 국소 성분이 빠질 수 있다.</td><td align="center">E2</td><td align="center">
 
-[[19](#ref-19)]
+[[20](#ref-20)]
 
 </td></tr>
 <tr><td align="center">2</td><td align="center">Spatial Basis</td><td align="center">Zernike + Ridge,<br>RBF + Ridge</td><td align="center">profile 을 원판 위 <b>Zernike 다항식</b>이나 위치마다 중심을 둔 <b>RBF</b> 의 계수 몇 개로 표현해 예측한다. 기저가 <b>데이터와 무관</b>하게 정해져 데이터가 적어도 흔들리지 않고, M 개 위치가 하나의 <b>매끄러운 면</b>으로 묶인다.</td><td align="center">E4</td><td align="center">
 
-[[20](#ref-20)] [[21](#ref-21)]
+[[21](#ref-21)] [[22](#ref-22)]
 
 </td></tr>
 <tr><td align="center">3</td><td align="center">Low-rank Regression</td><td align="center">RRR</td><td align="center">계수 행렬 B 의 <b>rank</b> 를 K 로 제한해 B = UV<sup>T</sup> 로 둔다. U ∈ R<sup>p×K</sup> 는 x 에서 공통 요인 K 개를 만드는 행렬, V ∈ R<sup>M×K</sup> 는 공통 요인을 위치 M 개로 보내는 행렬이다. 출력 압축과 회귀를 <b>y 의 예측 오차</b> 기준으로 함께 정한다.</td><td align="center">E4</td><td align="center">
 
-[[22](#ref-22)]
+[[23](#ref-23)]
 
 </td></tr>
 <tr><td align="center">4</td><td align="center">Latent Variable Regression</td><td align="center">PLS2</td><td align="center">x 와 y 의 <b>공분산</b>이 최대인 잠재 변수 K 개를 뽑아 그것으로 y M 개를 함께 예측한다. 잠재 변수를 x 와 y 양쪽으로 정해, 출력 분산만으로 기저를 정할 때 빠지던 x 관련 성분을 남긴다. 입력의 <b>공선성</b>에도 계수가 흔들리지 않는다.</td><td align="center">E4</td><td align="center">
 
-[[23](#ref-23)]
+[[24](#ref-24)]
 
 </td></tr>
 <tr><td align="center">5</td><td align="center">Nonlinear Output Compression</td><td align="center">Output Autoencoder + Regressor</td><td align="center">profile 을 autoencoder 로 <b>비선형</b> 잠재 벡터 K 개로 압축하고, x 로 잠재 벡터를 예측한 뒤 decoder 로 profile 을 복원한다. 위치 사이 관계가 선형 기저로 표현되지 않을 때 PCA 보다 적은 K 로 profile 을 표현한다.</td><td align="center">E4</td><td align="center">
 
-[[1](#ref-1)]
+[[2](#ref-2)]
 
 </td></tr>
 <tr><td align="center">6</td><td align="center">Parameter Sharing</td><td align="center">Multi-task NN</td><td align="center">M 개 위치를 <b>task</b> 로 두고 은닉층을 함께 쓰며 출력층만 위치마다 둔다 (hard parameter sharing). 공유 은닉층이 위치들의 <b>공통 표현</b>을 학습해, 위치마다 따로 학습할 때보다 추정이 안정된다.</td><td align="center">E4</td><td align="center">
 
-[[24](#ref-24)]
+[[25](#ref-25)]
 
 </td></tr>
 <tr><td align="center" rowspan="6">P4</td><td align="center">1</td><td align="center">Spatial Kernel</td><td align="center">Multi-output GP,<br>Spatial GP</td><td align="center">위치 사이 <b>공간 상관</b>을 kernel 로 두어, 이웃 위치의 예측이 서로 정보를 나눈다. Multi-output GP 는 출력 사이 공분산을 학습하고, spatial GP 는 위치 좌표의 거리로 공분산을 정한다. 반도체 사례는 wafer profile 모니터링이며, x 로 예측한 VM 사례는 아니다.</td><td align="center">E3</td><td align="center">
 
-[[25](#ref-25)] [[26](#ref-26)]
+[[26](#ref-26)] [[27](#ref-27)]
 
 </td></tr>
 <tr><td align="center">2</td><td align="center">Spatial Graph Learning</td><td align="center">GCN,<br>GAT</td><td align="center">M 개 위치를 이웃 <b>graph</b> 로 이어 예측하면, 이웃 정보가 <b>전달</b>되어 예측이 이웃과 어긋나지 않는다. 측정 위치의 <b>배치</b>를 graph 연결로 직접 넣는다. 여러 측정 위치의 VM 에서 graph model 의 오차가 가장 작았고, 이웃 정의는 측정 배치와 맞춰야 한다.</td><td align="center">E2</td><td align="center">
 
-[[27](#ref-27)] [[19](#ref-19)] [[10](#ref-10)]
+[[28](#ref-28)] [[20](#ref-20)] [[11](#ref-11)]
 
 </td></tr>
 <tr><td align="center">3</td><td align="center">Output Dependency</td><td align="center">Regressor Chain</td><td align="center">앞 위치의 <b>예측값</b>을 다음 위치의 <b>입력</b>으로 넣어 y 사이 관계를 학습한다. 위치별 Ridge 를 그대로 쓰고 입력만 늘린다. 위치의 순서에 따라 결과가 달라져, 순서를 여러 개 두고 그 예측을 평균한다.</td><td align="center">E4</td><td align="center">
 
-[[28](#ref-28)]
+[[29](#ref-29)]
 
 </td></tr>
 <tr><td align="center">4</td><td align="center">Local Shape Learning</td><td align="center">Difference Loss</td><td align="center">이웃 위치의 <b>예측 차이</b>가 <b>실측 차이</b>와 같도록 손실 항 L<sub>diff</sub> 를 더해 국소 <b>기울기</b>를 학습한다. M 개 출력을 한 model 이 <b>gradient</b> 로 학습하면 MLP 가 아닌 multi-output 선형 model 에도 쓸 수 있다.</td><td align="center">E4</td><td align="center">
 
-[[29](#ref-29)]
+[[30](#ref-30)]
 
 </td></tr>
 <tr><td align="center">5</td><td align="center">Global Shape Learning</td><td align="center">Correlation Loss + MSE</td><td align="center">예측 profile 과 실측 profile 의 <b>상관</b>을 손실 L<sub>shape</sub> 에 넣어 전체 <b>모양</b>의 일치를 학습한다. 상관은 예측의 <b>크기</b>와 <b>평행 이동</b>에 무관해 상관만 쓰면 크기가 틀린 예측도 손실이 작으므로, MSE 를 함께 쓴다. M 개 출력을 한 model 이 gradient 로 학습하면 쓸 수 있다.</td><td align="center">E4</td><td align="center">
 
-[[30](#ref-30)]
+[[31](#ref-31)]
 
 </td></tr>
 <tr><td align="center">6</td><td align="center">Constraint Enforcement</td><td align="center">Zero-sum Projection,<br>Constrained Regression</td><td align="center">편차는 정의상 M 개의 <b>합이 0</b> 이다. 예측 M 개에서 그 평균을 빼는 <b>zero-sum projection</b> 은 합 = 0 을 정확히 지키고, wafer 마다 SSE 를 늘리지 않는다 (<a href="#appendix-b-zero-sum-projection">Appendix B</a>). 학습 중에 합 = 0 을 <b>등식 제약</b>으로 넣는 constrained regression 도 쓸 수 있다.</td><td align="center">E4</td><td align="center">
 
-[[31](#ref-31)]
+[[32](#ref-32)]
 
 </td></tr>
 </table>
@@ -272,8 +272,8 @@ Table 3. Wafer profile model PSM table
     - E3: 반도체 VM 이나 wafer 품질 분석에 적용한 사례
     - E4: 일반 ML 또는 통계 방법론과 이론
 - Table 3 에 E1 인 행은 없다.
-- P1-2 의 출처 [[2](#ref-2)] 는 supervised PCA 의 문헌이다.
-- P4-6 의 출처 [[31](#ref-31)] 은 같은 방법이 아니라 합 제약을 지키는 예측 (forecast reconciliation) 이라는 같은 개념의 문헌이다.
+- P1-2 의 출처 [[3](#ref-3)] 는 supervised PCA 의 문헌이다.
+- P4-6 의 출처 [[32](#ref-32)] 은 같은 방법이 아니라 합 제약을 지키는 예측 (forecast reconciliation) 이라는 같은 개념의 문헌이다.
 
 ### 5.2 Distribution Shift Types
 
@@ -310,67 +310,69 @@ Table 5. P3 and P4 boundary
 ## References
 
 <a id="ref-1"></a>
-[1] Hinton, G. E., & Salakhutdinov, R. R. (2006). [Reducing the Dimensionality of Data with Neural Networks](https://doi.org/10.1126/science.1127647). *Science*, 313(5786), 504–507.<br>
+[1] [AI/ML Model Development Engineering Workflow](https://github.com/ykim2718/AIML/blob/main/AIOps/AIML-Model-Development-Workflow/aiml-model-development-workflow-ko.md). GitHub.<br>
 <a id="ref-2"></a>
-[2] Bair, E., Hastie, T., Paul, D., & Tibshirani, R. (2006). [Prediction by Supervised Principal Components](https://doi.org/10.1198/016214505000000628). *Journal of the American Statistical Association*, 101(473), 119–137.<br>
+[2] Hinton, G. E., & Salakhutdinov, R. R. (2006). [Reducing the Dimensionality of Data with Neural Networks](https://doi.org/10.1126/science.1127647). *Science*, 313(5786), 504–507.<br>
 <a id="ref-3"></a>
-[3] Chen, T., & Guestrin, C. (2016). [XGBoost: A Scalable Tree Boosting System](https://doi.org/10.1145/2939672.2939785). *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 785–794.<br>
+[3] Bair, E., Hastie, T., Paul, D., & Tibshirani, R. (2006). [Prediction by Supervised Principal Components](https://doi.org/10.1198/016214505000000628). *Journal of the American Statistical Association*, 101(473), 119–137.<br>
 <a id="ref-4"></a>
-[4] Prokhorenkova, L., Gusev, G., Vorobev, A., Dorogush, A. V., & Gulin, A. (2018). [CatBoost: Unbiased Boosting with Categorical Features](https://arxiv.org/abs/1706.09516). NeurIPS 2018.<br>
+[4] Chen, T., & Guestrin, C. (2016). [XGBoost: A Scalable Tree Boosting System](https://doi.org/10.1145/2939672.2939785). *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 785–794.<br>
 <a id="ref-5"></a>
-[5] Almon, S. (1965). The Distributed Lag Between Capital Appropriations and Expenditures. *Econometrica*, 33(1), 178–196.<br>
+[5] Prokhorenkova, L., Gusev, G., Vorobev, A., Dorogush, A. V., & Gulin, A. (2018). [CatBoost: Unbiased Boosting with Categorical Features](https://arxiv.org/abs/1706.09516). NeurIPS 2018.<br>
 <a id="ref-6"></a>
-[6] Bai, S., Kolter, J. Z., & Koltun, V. (2018). [An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling](https://arxiv.org/abs/1803.01271). arXiv:1803.01271.<br>
+[6] Almon, S. (1965). The Distributed Lag Between Capital Appropriations and Expenditures. *Econometrica*, 33(1), 178–196.<br>
 <a id="ref-7"></a>
-[7] Hochreiter, S., & Schmidhuber, J. (1997). [Long Short-Term Memory](https://doi.org/10.1162/neco.1997.9.8.1735). *Neural Computation*, 9(8), 1735–1780.<br>
+[7] Bai, S., Kolter, J. Z., & Koltun, V. (2018). [An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling](https://arxiv.org/abs/1803.01271). arXiv:1803.01271.<br>
 <a id="ref-8"></a>
-[8] [IEEE Xplore document 10692635](https://ieeexplore.ieee.org/document/10692635/) (2024).<br>
+[8] Hochreiter, S., & Schmidhuber, J. (1997). [Long Short-Term Memory](https://doi.org/10.1162/neco.1997.9.8.1735). *Neural Computation*, 9(8), 1735–1780.<br>
 <a id="ref-9"></a>
-[9] Han, T., Lee, S. K., Ko, H., et al. (2026). [Graph Attention-Based Virtual Metrology for Film Deposition Processes in Semiconductor Manufacturing](https://arxiv.org/abs/2606.00923). arXiv:2606.00923.<br>
+[9] [IEEE Xplore document 10692635](https://ieeexplore.ieee.org/document/10692635/) (2024).<br>
 <a id="ref-10"></a>
-[10] Veličković, P., Cucurull, G., Casanova, A., Romero, A., Liò, P., & Bengio, Y. (2018). [Graph Attention Networks](https://arxiv.org/abs/1710.10903). ICLR 2018.<br>
+[10] Han, T., Lee, S. K., Ko, H., et al. (2026). [Graph Attention-Based Virtual Metrology for Film Deposition Processes in Semiconductor Manufacturing](https://arxiv.org/abs/2606.00923). arXiv:2606.00923.<br>
 <a id="ref-11"></a>
-[11] Box, G. E. P., & Jenkins, G. M. (1970). *Time Series Analysis: Forecasting and Control*. Holden-Day.<br>
+[11] Veličković, P., Cucurull, G., Casanova, A., Romero, A., Liò, P., & Bengio, Y. (2018). [Graph Attention Networks](https://arxiv.org/abs/1710.10903). ICLR 2018.<br>
 <a id="ref-12"></a>
-[12] Arjovsky, M., Bottou, L., Gulrajani, I., & Lopez-Paz, D. (2019). [Invariant Risk Minimization](https://arxiv.org/abs/1907.02893). arXiv:1907.02893.<br>
+[12] Box, G. E. P., & Jenkins, G. M. (1970). *Time Series Analysis: Forecasting and Control*. Holden-Day.<br>
 <a id="ref-13"></a>
-[13] Klinkenberg, R. (2004). [Learning Drifting Concepts: Example Selection vs. Example Weighting](https://doi.org/10.3233/IDA-2004-8305). *Intelligent Data Analysis*, 8(3), 281–300.<br>
+[13] Arjovsky, M., Bottou, L., Gulrajani, I., & Lopez-Paz, D. (2019). [Invariant Risk Minimization](https://arxiv.org/abs/1907.02893). arXiv:1907.02893.<br>
 <a id="ref-14"></a>
-[14] Shimodaira, H. (2000). [Improving Predictive Inference under Covariate Shift by Weighting the Log-Likelihood Function](https://doi.org/10.1016/S0378-3758(00)00115-4). *Journal of Statistical Planning and Inference*, 90(2), 227–244.<br>
+[14] Klinkenberg, R. (2004). [Learning Drifting Concepts: Example Selection vs. Example Weighting](https://doi.org/10.3233/IDA-2004-8305). *Intelligent Data Analysis*, 8(3), 281–300.<br>
 <a id="ref-15"></a>
-[15] [IEEE Xplore document 11409696](https://ieeexplore.ieee.org/abstract/document/11409696/) (2025).<br>
+[15] Shimodaira, H. (2000). [Improving Predictive Inference under Covariate Shift by Weighting the Log-Likelihood Function](https://doi.org/10.1016/S0378-3758(00)00115-4). *Journal of Statistical Planning and Inference*, 90(2), 227–244.<br>
 <a id="ref-16"></a>
-[16] Jacobs, R. A., Jordan, M. I., Nowlan, S. J., & Hinton, G. E. (1991). [Adaptive Mixtures of Local Experts](https://doi.org/10.1162/neco.1991.3.1.79). *Neural Computation*, 3(1), 79–87.<br>
+[16] [IEEE Xplore document 11409696](https://ieeexplore.ieee.org/abstract/document/11409696/) (2025).<br>
 <a id="ref-17"></a>
-[17] Kalman, R. E. (1960). [A New Approach to Linear Filtering and Prediction Problems](https://doi.org/10.1115/1.3662552). *Journal of Basic Engineering*, 82(1), 35–45.<br>
+[17] Jacobs, R. A., Jordan, M. I., Nowlan, S. J., & Hinton, G. E. (1991). [Adaptive Mixtures of Local Experts](https://doi.org/10.1162/neco.1991.3.1.79). *Neural Computation*, 3(1), 79–87.<br>
 <a id="ref-18"></a>
-[18] Karniadakis, G. E., Kevrekidis, I. G., Lu, L., Perdikaris, P., Wang, S., & Yang, L. (2021). [Physics-informed Machine Learning](https://doi.org/10.1038/s42254-021-00314-5). *Nature Reviews Physics*, 3(6), 422–440.<br>
+[18] Kalman, R. E. (1960). [A New Approach to Linear Filtering and Prediction Problems](https://doi.org/10.1115/1.3662552). *Journal of Basic Engineering*, 82(1), 35–45.<br>
 <a id="ref-19"></a>
-[19] [SSRN abstract 7619899](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7619899). SSRN preprint.<br>
+[19] Karniadakis, G. E., Kevrekidis, I. G., Lu, L., Perdikaris, P., Wang, S., & Yang, L. (2021). [Physics-informed Machine Learning](https://doi.org/10.1038/s42254-021-00314-5). *Nature Reviews Physics*, 3(6), 422–440.<br>
 <a id="ref-20"></a>
-[20] Noll, R. J. (1976). [Zernike Polynomials and Atmospheric Turbulence](https://doi.org/10.1364/JOSA.66.000207). *Journal of the Optical Society of America*, 66(3), 207–211.<br>
+[20] [SSRN abstract 7619899](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7619899). SSRN preprint.<br>
 <a id="ref-21"></a>
-[21] Park, J., & Sandberg, I. W. (1991). [Universal Approximation Using Radial-Basis-Function Networks](https://doi.org/10.1162/neco.1991.3.2.246). *Neural Computation*, 3(2), 246–257.<br>
+[21] Noll, R. J. (1976). [Zernike Polynomials and Atmospheric Turbulence](https://doi.org/10.1364/JOSA.66.000207). *Journal of the Optical Society of America*, 66(3), 207–211.<br>
 <a id="ref-22"></a>
-[22] Izenman, A. J. (1975). [Reduced-Rank Regression for the Multivariate Linear Model](https://doi.org/10.1016/0047-259X(75)90042-1). *Journal of Multivariate Analysis*, 5(2), 248–264.<br>
+[22] Park, J., & Sandberg, I. W. (1991). [Universal Approximation Using Radial-Basis-Function Networks](https://doi.org/10.1162/neco.1991.3.2.246). *Neural Computation*, 3(2), 246–257.<br>
 <a id="ref-23"></a>
-[23] Wold, S., Sjöström, M., & Eriksson, L. (2001). [PLS-regression: a Basic Tool of Chemometrics](https://doi.org/10.1016/S0169-7439(01)00155-1). *Chemometrics and Intelligent Laboratory Systems*, 58(2), 109–130.<br>
+[23] Izenman, A. J. (1975). [Reduced-Rank Regression for the Multivariate Linear Model](https://doi.org/10.1016/0047-259X(75)90042-1). *Journal of Multivariate Analysis*, 5(2), 248–264.<br>
 <a id="ref-24"></a>
-[24] Caruana, R. (1997). [Multitask Learning](https://doi.org/10.1023/A:1007379606734). *Machine Learning*, 28(1), 41–75.<br>
+[24] Wold, S., Sjöström, M., & Eriksson, L. (2001). [PLS-regression: a Basic Tool of Chemometrics](https://doi.org/10.1016/S0169-7439(01)00155-1). *Chemometrics and Intelligent Laboratory Systems*, 58(2), 109–130.<br>
 <a id="ref-25"></a>
-[25] Zhang, L., Wang, K., & Chen, N. (2016). [Monitoring Wafers' Geometric Quality Using an Additive Gaussian Process Model](https://doi.org/10.1080/0740817X.2015.1027455). *IIE Transactions*, 48(1), 1–15.<br>
+[25] Caruana, R. (1997). [Multitask Learning](https://doi.org/10.1023/A:1007379606734). *Machine Learning*, 28(1), 41–75.<br>
 <a id="ref-26"></a>
-[26] Álvarez, M. A., Rosasco, L., & Lawrence, N. D. (2012). [Kernels for Vector-Valued Functions: A Review](https://doi.org/10.1561/2200000036). *Foundations and Trends in Machine Learning*, 4(3), 195–266.<br>
+[26] Zhang, L., Wang, K., & Chen, N. (2016). [Monitoring Wafers' Geometric Quality Using an Additive Gaussian Process Model](https://doi.org/10.1080/0740817X.2015.1027455). *IIE Transactions*, 48(1), 1–15.<br>
 <a id="ref-27"></a>
-[27] Kipf, T. N., & Welling, M. (2017). [Semi-Supervised Classification with Graph Convolutional Networks](https://arxiv.org/abs/1609.02907). ICLR 2017.<br>
+[27] Álvarez, M. A., Rosasco, L., & Lawrence, N. D. (2012). [Kernels for Vector-Valued Functions: A Review](https://doi.org/10.1561/2200000036). *Foundations and Trends in Machine Learning*, 4(3), 195–266.<br>
 <a id="ref-28"></a>
-[28] Spyromitros-Xioufis, E., Tsoumakas, G., Groves, W., & Vlahavas, I. (2016). [Multi-Target Regression via Input Space Expansion: Treating Targets as Inputs](https://doi.org/10.1007/s10994-016-5546-z). *Machine Learning*, 104(1), 55–98.<br>
+[28] Kipf, T. N., & Welling, M. (2017). [Semi-Supervised Classification with Graph Convolutional Networks](https://arxiv.org/abs/1609.02907). ICLR 2017.<br>
 <a id="ref-29"></a>
-[29] Mathieu, M., Couprie, C., & LeCun, Y. (2016). [Deep Multi-Scale Video Prediction beyond Mean Square Error](https://arxiv.org/abs/1511.05440). ICLR 2016.<br>
+[29] Spyromitros-Xioufis, E., Tsoumakas, G., Groves, W., & Vlahavas, I. (2016). [Multi-Target Regression via Input Space Expansion: Treating Targets as Inputs](https://doi.org/10.1007/s10994-016-5546-z). *Machine Learning*, 104(1), 55–98.<br>
 <a id="ref-30"></a>
-[30] Chen, C., Yang, X., Huang, R., et al. (2022). [Fine-grained Correlation Loss for Regression](https://arxiv.org/abs/2207.00347). arXiv:2207.00347.<br>
+[30] Mathieu, M., Couprie, C., & LeCun, Y. (2016). [Deep Multi-Scale Video Prediction beyond Mean Square Error](https://arxiv.org/abs/1511.05440). ICLR 2016.<br>
 <a id="ref-31"></a>
-[31] Wickramasuriya, S. L., Athanasopoulos, G., & Hyndman, R. J. (2019). [Optimal Forecast Reconciliation for Hierarchical and Grouped Time Series Through Trace Minimization](https://doi.org/10.1080/01621459.2018.1448825). *Journal of the American Statistical Association*, 114(526), 804–819.
+[31] Chen, C., Yang, X., Huang, R., et al. (2022). [Fine-grained Correlation Loss for Regression](https://arxiv.org/abs/2207.00347). arXiv:2207.00347.<br>
+<a id="ref-32"></a>
+[32] Wickramasuriya, S. L., Athanasopoulos, G., & Hyndman, R. J. (2019). [Optimal Forecast Reconciliation for Hierarchical and Grouped Time Series Through Trace Minimization](https://doi.org/10.1080/01621459.2018.1448825). *Journal of the American Statistical Association*, 114(526), 804–819.
 
 ---
 
