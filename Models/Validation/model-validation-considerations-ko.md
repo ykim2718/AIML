@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 10 | Created: 2026-12-06 | Updated: 2026-12-07 06:12 CST
+Version 11 | Created: 2026-12-06 | Updated: 2026-12-07 06:55 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -22,7 +22,6 @@ Version 10 | Created: 2026-12-06 | Updated: 2026-12-07 06:12 CST
     - [6.3 Model Stability](#63-model-stability)
     - [6.4 Performance Uncertainty](#64-performance-uncertainty)
     - [6.5 Predictive Uncertainty and Calibration](#65-predictive-uncertainty-and-calibration)
-- [7. Validation Checklist](#7-validation-checklist)
 - [References](#references)
 - [Appendix A. Terminology](#appendix-a-terminology)
 - [Appendix B. Manufacturing Application](#appendix-b-manufacturing-application)
@@ -34,17 +33,15 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 
 **Goal**:
 
-1. 개발을 마친 model 을 deploy 전에 확인할 검증 항목을 평가 절차 (Evaluation Integrity), 관측하지 않은 data 에서의 예측 (Generalization Capability), 점수와 예측의 신뢰도 (Performance Reliability) 의 세 범주로 나누어 정한다.
+1. 개발을 마친 model 을 deploy 전에 검증하는 validation guideline 을 제시한다.
 2. 항목마다 가정, 설정값, 깨지는 조건, 만나는 자리를 같은 형식으로 적어, 확인 절차를 그대로 따라 할 수 있게 한다.
     - 시계열 data 에만 해당하는 check (stationarity, look-ahead bias 의 세부 절차) 도 같은 형식으로 다룬다.
-3. 항목마다 합격 기준을 평가 전에 정하고 측정값과 판정을 기록하는 checklist 양식을 정해, deploy 여부를 그 기록으로 판정하게 한다.
 
 **Non-Goal**:
 
 - Model family 별 algorithm 선택과 hyperparameter 값은 다루지 않는다.
 - 평가 지표가 과제에 맞는지 (metric suitability) 는 다루지 않는다.
 - 예측값이 물리 제약을 지키는지 (physical consistency) 는 다루지 않는다.
-- 합격 기준의 값은 과제마다 다르므로 정하지 않는다.
 - Check 에서 문제가 드러난 뒤의 retraining 절차는 다루지 않는다.
 
 ## 2. Summary
@@ -53,7 +50,6 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 - Generalization Capability 는 learning curve 와 validation curve, predictor-space block cross-validation 과 area of applicability (AOA), shift 종류별 검정, corruption 을 준 입력의 평가로 확인한다.
 - Performance Reliability 는 subgroup 별 지표, residual 분석, random seed 와 split 을 바꾼 반복, 성능 추정값의 신뢰구간, calibration 과 prediction interval 의 coverage 로 확인한다.
 - Performance uncertainty 는 점수 하나의 퍼짐이고 predictive uncertainty 는 예측 하나의 퍼짐이어서, 앞의 것은 신뢰구간과 통계 검정으로, 뒤의 것은 prediction interval 과 coverage 로 확인한다.
-- 항목마다 합격 기준은 과제 요구사항으로 평가 전에 정하고, Validation Checklist 에 측정값과 판정을 기록한다.
 
 ## 3. Taxonomy and its Hierarchy
 
@@ -472,31 +468,6 @@ Predictive uncertainty 는 예측마다 prediction interval 을 두고, evaluati
 
 이 coverage 는 모든 입력에 대한 평균 (marginal coverage) 이며, 입력 하나하나에서 $1 - \alpha$ 를 보장하지 않는다 [[33](#ref-33)]. 그러므로 coverage 를 subgroup 마다 따로 계산해, 어느 subgroup 에서 coverage 가 목표에 못 미치는지 확인한다.
 
-## 7. Validation Checklist
-
-항목마다 확인 방법과 합격 기준과 결과를 한 행에 적는 checklist 는 아래 Table 11 이다.
-
-Table 11. Validation checklist
-
-| Item                                        | Method                                        | Acceptance Criteria                                                            | Result |
-| :-----------------------------------------: | :-------------------------------------------: | :----------------------------------------------------------------------------: | :----: |
-| 4.1 Data Leakage                            | fold 안 fit 확인, feature 조회 시점 확인      | fold 밖에서 fit 한 단계와 예측 시점에 없는 feature 가 없음                     |        |
-| 4.2 Sampling and Split Design               | data 구조와 split 대조                        | split 이 class, group, 시간 구조를 모두 따름                                   |        |
-| 4.3 Model Selection Bias and Test Set Reuse | nested CV, test set 사용 기록                 | 보고한 점수가 선택에 쓰지 않은 data 에서 나옴                                  |        |
-| 4.4 Baseline Comparison                     | dummy estimator 와 기존 방법의 점수           | baseline 대비 개선폭이 정한 값 이상                                            |        |
-| 4.5 Time-Series Checks                      | feature 계산 시점 확인, ADF test 와 KPSS test | 예측 시점 뒤의 값을 쓰는 feature 가 없고, stationarity 판정과 두 p 값이 기록됨 |        |
-| 5.1 Overfitting and Underfitting            | validation curve, learning curve              | $G(n)$ 과 validation 오차가 정한 값 이하                                       |        |
-| 5.2 Extrapolation Capability                | predictor-space block CV, AOA                 | AOA 밖 오차가 정한 값 이하                                                     |        |
-| 5.3 Distribution Shift                      | shift 종류별 검정, residual 과 성능 추적      | 검정의 유의수준, window, 경보 뒤 조치가 정해짐                                 |        |
-| 5.4 Robustness                              | corruption 정도별 평가                        | 정한 정도에서 지표 저하가 정한 값 이하                                         |        |
-| 6.1 Subgroup Performance                    | subgroup 별 지표                              | 모든 subgroup 의 지표가 정한 값 이상                                           |        |
-| 6.2 Residual Analysis                       | residual 그림                                 | residual 에 곡선, 깔때기 꼴, 추세가 없음                                       |        |
-| 6.3 Model Stability                         | seed 와 split 을 바꾼 반복                    | 점수의 표준편차가 정한 값 이하                                                 |        |
-| 6.4 Performance Uncertainty                 | 신뢰구간, 5×2 cv test                         | 신뢰구간의 하한이 정한 값 이상                                                 |        |
-| 6.5 Predictive Uncertainty and Calibration  | ECE, conformal prediction interval            | ECE 가 정한 값 이하, coverage 가 $1 - \alpha$ 이상                             |        |
-
-Acceptance Criteria 열의 문턱값은 과제 요구사항으로 평가 전에 정한 값이며, 이 문서는 그 값을 정하지 않는다. 평가 뒤에 문턱값을 정하면 결과에 맞추어 기준을 고를 수 있으므로, 문턱값과 정한 날짜를 평가 전에 기록한다. Result 열에는 측정값과 합격 여부를 적고, 불합격 항목은 원인과 조치를 따로 기록한다.
-
 ## References
 
 <a id="ref-1"></a>
@@ -616,9 +587,9 @@ Acceptance Criteria 열의 문턱값은 과제 요구사항으로 평가 전에 
 
 ## Appendix B. Manufacturing Application
 
-반도체 wafer 공정의 model 에서 검증 대상마다 쓰는 방법은 아래 Table 12 이다.
+반도체 wafer 공정의 model 에서 검증 대상마다 쓰는 방법은 아래 Table 11 이다.
 
-Table 12. Validation target and method in wafer manufacturing
+Table 11. Validation target and method in wafer manufacturing
 
 | Validation Target        | Validation Method                               |
 | :----------------------: | :---------------------------------------------: |
@@ -633,4 +604,4 @@ Table 12. Validation target and method in wafer manufacturing
 | Sensor noise             | 입력 perturbation 정도별 평가                   |
 | Equipment aging          | 기간별 residual 과 지표 추적                    |
 
-Table 12 의 위 다섯 행은 [꼭지 4.2](#42-sampling-and-split-design) 의 split 을 공정의 group 과 시간에 맞춘 것이고, 새 공정 조건은 [꼭지 5.2](#52-extrapolation-capability) 의 predictor-space block cross-validation 과 AOA 로 확인한다. Wafer 안의 위치별 residual 은 [꼭지 6.2](#62-residual-analysis) 의 residual 분석을, 영역별 지표는 [꼭지 6.1](#61-subgroup-performance) 의 subgroup 을 wafer 위치로 나눈 것이다. Sensor noise 는 [꼭지 5.4](#54-robustness) 의 perturbation 평가로 확인하고, 장비 노화는 [꼭지 5.3](#53-distribution-shift) 의 concept shift 로 보고 기간마다 residual 과 지표를 추적해 찾는다.
+Table 11 의 위 다섯 행은 [꼭지 4.2](#42-sampling-and-split-design) 의 split 을 공정의 group 과 시간에 맞춘 것이고, 새 공정 조건은 [꼭지 5.2](#52-extrapolation-capability) 의 predictor-space block cross-validation 과 AOA 로 확인한다. Wafer 안의 위치별 residual 은 [꼭지 6.2](#62-residual-analysis) 의 residual 분석을, 영역별 지표는 [꼭지 6.1](#61-subgroup-performance) 의 subgroup 을 wafer 위치로 나눈 것이다. Sensor noise 는 [꼭지 5.4](#54-robustness) 의 perturbation 평가로 확인하고, 장비 노화는 [꼭지 5.3](#53-distribution-shift) 의 concept shift 로 보고 기간마다 residual 과 지표를 추적해 찾는다.
