@@ -7,7 +7,7 @@ Usage:
 Each figure is rendered as SVG and PNG, and only the smaller file is kept.
 """
 __author__ = 'yRocket'
-__version__ = "0.1.2+20261206"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.1.3+20261207"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 __all__ = ['draw_distribution_shift', 'draw_output_structure', 'save_smaller']
 
 import argparse
@@ -158,6 +158,7 @@ def draw_output_structure(figsize: tuple = (19.0, 5.6)) -> plt.Figure:
         ax_b.plot([rx, center[0]], [ry, center[1]], color=NODE_COLOR, lw=1.4)
     for rx, ry in ring + [center]:
         ax_b.add_patch(Circle((rx, ry), 0.25, color=NODE_COLOR))
+    ax_b.text(center[0], 0.3, 'Measurement location graph', ha='center', va='center', fontsize=small * 1.1)
     ax_b.text(12.6, 3.0, r'$\hat{y}$', ha='center', va='center', fontsize=big * 1.2)
 
     fig.tight_layout(rect=(0, 0.08, 1, 1), w_pad=3.0)
