@@ -8,7 +8,7 @@ Each figure is saved as svg or png, whichever file is smaller, and the other for
 The fonts of Fig 3 and Fig 4 are scaled so that, shown at the same width as Fig 1, their text has the size of Fig 1.
 """
 __author__ = 'yRocket'
-__version__ = "0.1.1+20261206"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.1.2+20261207"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 
 import argparse
 import pathlib
@@ -34,7 +34,8 @@ TREE_FIGSIZE: tuple = (10.0, 10.0)
 SPLIT_FIGSIZE: tuple = (10.0, 7.0)
 CATEGORIES: dict = {
     '1. Evaluation Integrity': ['Data Leakage', 'Sampling and Split Design',
-                                'Model Selection Bias and Test Set Reuse', 'Baseline Comparison'],
+                                'Model Selection Bias and Test Set Reuse', 'Baseline Comparison',
+                                'Time-Series Checks'],
     '2. Generalization Capability': ['Overfitting and Underfitting', 'Extrapolation Capability',
                                      'Distribution Shift', 'Robustness'],
     '3. Performance Reliability': ['Subgroup Performance', 'Residual Analysis', 'Model Stability',
