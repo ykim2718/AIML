@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 6 | Created: 2026-12-06 | Updated: 2026-12-06 23:47 CST
+Version 7 | Created: 2026-12-06 | Updated: 2026-12-06 23:53 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -29,14 +29,13 @@ Version 6 | Created: 2026-12-06 | Updated: 2026-12-06 23:47 CST
 ## 1. Purpose
 
 **Problem Statement**:<br>
-Validation 점수가 deploy 뒤 성능보다 높게 나오거나, 점수 하나로는 deploy 뒤에 model 이 실패할 입력을 미리 가릴 수 없다.
+Model 개발 뒤 배포 전에 model 의 integrity 를 검증하는 방법이 체계적이지 않다.
 
 **Goal**:
 
-1. 평가 절차가 올바른지, 곧 validation 점수를 deploy 뒤 성능의 추정값으로 쓸 수 있는지 (Evaluation Integrity) 확인하는 항목과 절차를 정한다.
-2. 관측하지 않은 data 에서도 예측이 되는지 (Generalization Capability) 확인하는 항목과 절차를 정한다.
-3. 점수와 예측 하나하나를 얼마나 믿을 수 있는지 (Performance Reliability) 확인하는 항목과 절차를 정한다.
-4. 항목마다 합격 기준을 평가 전에 정하고 판정을 기록하는 checklist 양식을 정한다.
+1. 개발을 마친 model 을 배포 전에 확인할 검증 항목을 평가 절차 (Evaluation Integrity), 관측하지 않은 data 에서의 예측 (Generalization Capability), 점수와 예측의 신뢰도 (Performance Reliability) 의 세 범주로 나누어 정한다.
+2. 항목마다 가정, 설정값, 깨지는 조건, 만나는 자리를 같은 형식으로 적어, 확인 절차를 그대로 따라 할 수 있게 한다.
+3. 항목마다 합격 기준을 평가 전에 정하고 측정값과 판정을 기록하는 checklist 양식을 정해, 배포 여부를 그 기록으로 판정하게 한다.
 
 **Non-Goal**:
 
