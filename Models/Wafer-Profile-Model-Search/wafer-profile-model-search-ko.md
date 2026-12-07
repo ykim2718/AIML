@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 32 | Created: 2026-12-06 | Updated: 2026-12-06 18:08 CST
+Version 33 | Created: 2026-12-06 | Updated: 2026-12-06 18:09 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -98,6 +98,7 @@ Fig 1. Three axes of the problem statements
 - Spatial aggregation 은 R² score 를 계산하는 단위이다. Per-location 은 위치마다 구한 R² score, Profile-level 은 wafer 한 장의 profile 전체로 구한 R² score 이다.
 - Evaluation period 는 R² score 를 계산하는 wafer 의 기간이다. In-period 는 학습 기간과 같은 기간의 test wafer, Post-training period 는 학습 기간 이후의 wafer 이다.
 - In-period 의 test wafer 는 학습 기간과 같은 기간이어서 P(x) 와 P(y | x) 가 바뀌지 않았다. 이 test wafer 에서 R² score 가 목표에 못 미치면, 원인은 기간 변화가 아니라 입력 데이터 (P1, P2) 나 model 구조 (P4, P5) 에 있다.
+- Post-training period 의 wafer 는 학습 기간 이후의 wafer 여서 P(x) 나 P(y | x) 가 바뀌었을 수 있다. In-period 에서는 R² score 가 목표에 이르지만 Post-training period 에서만 못 미치면, 원인은 학습 기간 이후의 분포 변화 (P3) 에 있다.
 - 세 축은 서로 배타적이지 않아, 한 Problem 이 축마다 값 하나를 갖는다. P3 는 공간 집계 수준과 무관해 Spatial aggregation 축에 두지 않는다.
 
 Problem 하나에 Solution 을 여럿 두고, Solution 하나에도 model 후보를 여럿 둔다 (one-to-many relationship). 세 층은 아래 [Fig 2](#fig-2) 이다.
