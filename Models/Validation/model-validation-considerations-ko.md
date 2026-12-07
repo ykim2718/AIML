@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 22 | Created: 2026-12-06 | Updated: 2026-12-07 08:40 CST
+Version 23 | Created: 2026-12-06 | Updated: 2026-12-07 08:41 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -25,6 +25,7 @@ Version 22 | Created: 2026-12-06 | Updated: 2026-12-07 08:40 CST
     - [7.3 Predictive Uncertainty and Calibration](#73-predictive-uncertainty-and-calibration)
 - [References](#references)
 - [Appendix A. Terminology](#appendix-a-terminology)
+- [Appendix B. Experimental Results in the Literature](#appendix-b-experimental-results-in-the-literature)
 
 ## 1. Purpose
 
@@ -139,14 +140,14 @@ Data leakage 의 확인은 예측 시점에 쓸 수 없는 정보가 학습에 �
 2. Model 이 정당하지 않은 feature 를 씀: target 에서 만든 feature, 예측 시점에 아직 없는 값.
 3. Test set 이 관심 대상 분포에서 뽑히지 않음: 시간 순서를 어긴 split, training 과 test 사이의 비독립, test set 의 sampling bias.
 
-셋째 갈래는 split 이 data 의 group 과 시간 구조를 따르지 않을 때 생기며, split 을 그 구조에 맞추어 막는다. Kapoor 와 Narayanan 은 17 개 분야 294 편의 논문에서 leakage 를 찾았고, leakage 를 고친 뒤 civil war 예측에서 복잡한 ML model 이 logistic regression 보다 낫다는 결과가 사라졌다고 보고했다 [[3](#ref-3)].
+셋째 갈래는 split 이 data 의 group 과 시간 구조를 따르지 않을 때 생기며, split 을 그 구조에 맞추어 막는다. Leakage 를 고치면 발표된 결론이 뒤집힌 사례가 있다 [[3](#ref-3)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)).
 
 - **가정**: 예측 시점에 model 이 받는 입력은 training 에 쓴 feature 와 같은 시점, 같은 경로로 얻는다.
 - **설정값**: Scaler, imputer, PCA, feature selection 을 모두 `Pipeline` 의 단계로 두고, 그 `Pipeline` 을 `cross_val_score` 나 `GridSearchCV` 에 넣는다 [[4](#ref-4)]. Oversampling 은 fold 마다 training fold 에만 적용한다.
 - **깨지는 조건**: 전체 data 로 fit 한 변환, target 에서 만든 feature, training 과 test 에 함께 든 중복 행, 예측 시점에 아직 없는 값.
 - **만나는 자리**: Preprocessing 과 feature engineering 단계.
 
-Feature selection 을 cross-validation 밖에서 하면 오차를 실제보다 낮게 추정한다. Hastie 등의 예에서는 class 와 무관한 predictor 5000 개 가운데 class 와 상관이 큰 100 개를 전체 data 로 고른 뒤 그 100 개로만 cross-validation 을 하면, 참 오차가 50 % 인 classifier 에서 50 % 보다 낮은 오차 추정값이 나온다 [[5](#ref-5)]. Oversampling 도 같다. Blagus 와 Lusa 는 SMOTE 와 random oversampling 을 cross-validation 전에 적용하면 예측 정확도를 과대 추정할 위험이 undersampling 보다 크다고 보고했다 [[6](#ref-6)].
+Feature selection 과 oversampling 을 cross-validation 밖에서 하면 오차를 실제보다 낮게 추정한다 [[5](#ref-5)] [[6](#ref-6)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)).
 
 Leakage 를 찾는 절차는 셋이다.
 
@@ -191,7 +192,7 @@ Model selection bias 와 test set reuse 의 확인은 성능으로 보고하는 
 - **깨지는 조건**: 같은 cross-validation 점수로 hyperparameter 를 고르고 그 점수를 성능으로 보고함, test 점수를 보고 feature, model, threshold 를 바꿈, 후보 model 수가 많고 data 가 적음.
 - **만나는 자리**: Model selection 과 최종 평가 단계.
 
-Cawley 와 Talbot 은 model selection 기준의 variance 가 크면 selection 이 그 기준에 overfit 하며, 그로 인한 성능 손실이 learning algorithm 사이의 차이만큼 클 수 있다고 보고했다 [[9](#ref-9)]. Varma 와 Simon 은 cross-validation 으로 tuning 과 오차 추정을 함께 하면 오차를 낮게 추정하고, nested cross-validation 은 독립 test set 에서 얻은 오차에 가까운 추정값을 준다고 보고했다 [[10](#ref-10)]. Selection 의 bias 는 validation 점수 자체에 들어 있어 training 오차와 validation 오차의 차이로는 드러나지 않는다. Nested cross-validation 은 selection 의 bias 를 뺀 성능 추정값을 줄 뿐, model parameter 의 overfitting 자체를 막지는 않는다.
+Cross-validation 으로 tuning 과 오차 추정을 함께 하면 오차를 낮게 추정하고, nested cross-validation 은 독립 test set 에서 얻은 오차에 가까운 추정값을 준다 [[9](#ref-9)] [[10](#ref-10)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). Selection 의 bias 는 validation 점수 자체에 들어 있어 training 오차와 validation 오차의 차이로는 드러나지 않는다. Nested cross-validation 은 selection 의 bias 를 뺀 성능 추정값을 줄 뿐, model parameter 의 overfitting 자체를 막지는 않는다.
 
 ### 4.4 Baseline Comparison
 
@@ -230,7 +231,7 @@ Model stability 의 확인은 data split, parameter 초기값, hyperparameter �
 - **깨지는 조건**: Seed 하나로 얻은 점수로 두 model 을 견줌, split 을 고정한 채 초기값만 바꿈.
 - **만나는 자리**: Model selection 단계.
 
-Bouthillier 등은 variation source 를 하나만 바꾸는 추정보다 여러 source 를 함께 randomize 한 추정이 이상적인 추정에 더 가깝고, 그 계산 비용은 51 배 적다고 보였다 [[15](#ref-15)]. 그러므로 반복 횟수가 같으면 seed 하나만 바꾸지 않고 split, 초기값, hyperparameter 탐색의 seed 를 함께 바꾼다.
+여러 variation source 를 함께 randomize 한 추정은 source 하나만 바꾼 추정보다 이상적인 추정에 더 가깝다 [[15](#ref-15)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). 그러므로 반복 횟수가 같으면 seed 하나만 바꾸지 않고 split, 초기값, hyperparameter 탐색의 seed 를 함께 바꾼다.
 
 ### 4.7 Performance Uncertainty
 
@@ -241,7 +242,7 @@ Performance uncertainty 의 확인은 점수 하나에 신뢰구간을 두고, �
 - **깨지는 조건**: Fold 의 점수를 독립 표본으로 보고 표준오차를 계산함.
 - **만나는 자리**: Model selection 단계.
 
-Bates 등은 cross-validation 이 지금 가진 data 로 학습한 model 의 오차가 아니라 같은 모집단의 다른 training set 으로 학습한 model 의 평균 오차를 추정한다고 보였다 [[16](#ref-16)]. Fold 점수는 training data 를 서로 공유해 독립이 아니므로, fold 점수로 구한 흔한 신뢰구간은 variance 를 작게 추정해 coverage 가 목표보다 낮다. 그들의 nested cross-validation 은 cross-validation 추정값의 mean squared error 를 추정해 신뢰구간의 폭을 넓히고 목표에 가까운 coverage 를 준다 [[16](#ref-16)]. Dietterich 는 5×2 cv test 의 Type I error 가 허용 범위 안이고, 몇 번만 돌릴 수 있는 algorithm 에서는 McNemar test 보다 검정력이 조금 높다고 보고했다 [[17](#ref-17)].
+Bates 등은 cross-validation 이 지금 가진 data 로 학습한 model 의 오차가 아니라 같은 모집단의 다른 training set 으로 학습한 model 의 평균 오차를 추정한다고 보였다 [[16](#ref-16)]. Fold 점수는 training data 를 서로 공유해 독립이 아니므로, fold 점수로 구한 흔한 신뢰구간은 variance 를 작게 추정해 coverage 가 목표보다 낮다. 그들의 nested cross-validation 은 cross-validation 추정값의 mean squared error 를 추정해 신뢰구간의 폭을 넓히고 목표에 가까운 coverage 를 준다 [[16](#ref-16)]. 5×2 cv test 의 Type I error 는 허용 범위 안이다 [[17](#ref-17)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)).
 
 Nested cross-validation 은 목적에 따라 추정하는 양이 다르며, 두 목적은 아래 Table 5 이다.
 
@@ -386,18 +387,18 @@ Table 9. Shift detection method and its target
 | MMD test          | 여러 feature 를 함께 본 입력 분포                         |
 | Domain classifier | training 입력과 production 입력의 joint distribution 차이 |
 
-Feature 별 KS test 는 feature 하나의 marginal distribution 만 검정하므로, marginal 은 그대로이고 feature 사이의 상관만 바뀐 shift 는 MMD test 나 domain classifier 로 찾는다. Rabanser 등은 shift 검출 방법을 견주어, 사전 학습한 classifier 의 softmax 출력으로 차원을 줄이고 출력마다 KS test 를 한 뒤 Bonferroni 보정으로 합치는 방법이 가장 나았고, 여러 차원을 함께 보는 maximum mean discrepancy (MMD) test 와 training data 와 production data 를 가르는 domain classifier 도 시험했다 [[21](#ref-21)]. Lipton 등의 black box shift estimation (BBSE) 은 임의의 predictor 의 confusion matrix 가 invertible 하면 그 predictor 의 예측값 분포로 test data 의 $P(Y)$ 를 추정하고, 그 추정값으로 label shift 를 검정한다 [[22](#ref-22)].
+Feature 별 KS test 는 feature 하나의 marginal distribution 만 검정하므로, marginal 은 그대로이고 feature 사이의 상관만 바뀐 shift 는 MMD test 나 domain classifier 로 찾는다. Shift 검출 방법을 견준 실험 결과는 ([Appendix B](#appendix-b-experimental-results-in-the-literature)) 에 있다. Lipton 등의 black box shift estimation (BBSE) 은 임의의 predictor 의 confusion matrix 가 invertible 하면 그 predictor 의 예측값 분포로 test data 의 $P(Y)$ 를 추정하고, 그 추정값으로 label shift 를 검정한다 [[21](#ref-21)].
 
 ### 6.3 Robustness
 
-Robustness 의 확인은 입력에 corruption 과 perturbation 을 정도별로 주고, 정도에 따른 성능 저하를 재는 것이다. Hendrycks 와 Dietterich 는 image classifier 의 robustness 를 일상적인 corruption 을 준 ImageNet-C 와 perturbation 을 준 ImageNet-P 로 평가했으며, 이 평가는 최악의 경우를 찾는 adversarial perturbation 이 아니라 흔히 생기는 corruption 을 대상으로 한다 [[23](#ref-23)].
+Robustness 의 확인은 입력에 corruption 과 perturbation 을 정도별로 주고, 정도에 따른 성능 저하를 재는 것이다. 이 평가는 최악의 경우를 찾는 adversarial perturbation 이 아니라 흔히 생기는 corruption 을 대상으로 한다 [[22](#ref-22)].
 
 - **가정**: Deploy 뒤 입력에 들어올 noise, 결측, offset 의 종류를 미리 정할 수 있다.
 - **설정값**: Corruption 의 종류와 정도별 크기는 계측 system 의 noise 와 현장의 결측 이력으로 과제에서 정한다. 정도마다 같은 지표를 계산해 정도에 따른 저하를 보고한다.
 - **깨지는 조건**: Evaluation data 가 깨끗한 계측값만 담고, 현장 입력에 있는 noise 와 결측이 빠짐.
 - **만나는 자리**: Evaluation 단계.
 
-Hendrycks 와 Dietterich 는 AlexNet 에서 ResNet 까지 clean data 의 오차에 견준 corruption 오차의 증가분 (relative corruption robustness) 이 거의 바뀌지 않았다고 보고했다 [[23](#ref-23)]. 그러므로 robustness 는 clean data 점수로 짐작하지 않고, corruption 을 준 입력에서 따로 잰다.
+Clean data 의 오차가 줄어도 corruption 에서 늘어나는 오차는 거의 줄지 않았다 [[22](#ref-22)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). 그러므로 robustness 는 clean data 점수로 짐작하지 않고, corruption 을 준 입력에서 따로 잰다.
 
 ## 7. Generalization Gap
 
@@ -412,15 +413,15 @@ Subgroup 성능의 확인은 지표를 subgroup 마다 나누어 계산하는 �
 - **깨지는 조건**: Label 이 subgroup 을 구별하지 않음, subgroup 표본 수가 적음.
 - **만나는 자리**: Evaluation 단계.
 
-Oakden-Rayner 등은 label 이 구별하지 않는 subset 에서 model 이 실패하는 현상을 hidden stratification 이라 부르고, 임상에서 중요한 subset 에서 20 % 넘는 성능 차이를 보고했다 [[24](#ref-24)]. Mitchell 등은 model card 에서 평가 결과를 집단, 영역 조건, 그 교차 조합으로 나누어 보고하게 했다 [[25](#ref-25)].
+Label 이 구별하지 않는 subset 에서 model 이 실패하는 현상을 hidden stratification 이라 한다 [[23](#ref-23)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). Mitchell 등은 model card 에서 평가 결과를 집단, 영역 조건, 그 교차 조합으로 나누어 보고하게 했다 [[24](#ref-24)].
 
 ### 7.2 Residual Analysis
 
-Residual analysis 의 확인은 evaluation data 의 residual 을 predictor, 예측값, 측정 순서에 대해 그려 model 의 가정이 맞는지 보는 것이다. NIST/SEMATECH e-Handbook 은 graphical residual analysis 를 process modeling 에서 model validation 의 주된 도구로 두며, 높은 $R^2$ 가 model 이 data 에 맞는다는 것을 보장하지 않는다고 본다 [[26](#ref-26)]. Residual 은 i 번째 행의 측정값 $y_i$ 에서 예측값 $\hat{y}_i$ 를 뺀 값 $e_i$ 이다.
+Residual analysis 의 확인은 evaluation data 의 residual 을 predictor, 예측값, 측정 순서에 대해 그려 model 의 가정이 맞는지 보는 것이다. NIST/SEMATECH e-Handbook 은 graphical residual analysis 를 process modeling 에서 model validation 의 주된 도구로 두며, 높은 $R^2$ 가 model 이 data 에 맞는다는 것을 보장하지 않는다고 본다 [[25](#ref-25)]. Residual 은 i 번째 행의 측정값 $y_i$ 에서 예측값 $\hat{y}_i$ 를 뺀 값 $e_i$ 이다.
 
 - **가정**: Regression model 이며, residual 을 training 에 쓰지 않은 data 에서 계산한다.
 - **설정값**: 아래 Table 10 의 그림을 모두 그린다.
-- **깨지는 조건**: 추정할 parameter 수가 data 크기에 가까움, binary data 의 logistic regression. NIST 는 이 두 경우에 residual 그림을 읽기 어렵다고 본다 [[26](#ref-26)].
+- **깨지는 조건**: 추정할 parameter 수가 data 크기에 가까움, binary data 의 logistic regression. NIST 는 이 두 경우에 residual 그림을 읽기 어렵다고 본다 [[25](#ref-25)].
 - **만나는 자리**: Evaluation 단계.
 
 Table 10. Residual plot and the model assumption it checks
@@ -434,7 +435,7 @@ Table 10. Residual plot and the model assumption it checks
 | Histogram of residuals               | random error 가 정규분포를 따름 |
 | Normal probability plot of residuals | random error 가 정규분포를 따름 |
 
-Table 10 의 그림에서 residual 이 0 주위에 무작위로 흩어지지 않고 곡선, 깔때기 꼴, 시간에 따른 추세를 보이면 그 가정이 어긋난 것이다. NIST 는 lack-of-fit test 같은 numerical method 를 그림의 판정을 뒷받침하는 데 쓴다 [[26](#ref-26)].
+Table 10 의 그림에서 residual 이 0 주위에 무작위로 흩어지지 않고 곡선, 깔때기 꼴, 시간에 따른 추세를 보이면 그 가정이 어긋난 것이다. NIST 는 lack-of-fit test 같은 numerical method 를 그림의 판정을 뒷받침하는 데 쓴다 [[25](#ref-25)].
 
 ### 7.3 Predictive Uncertainty and Calibration
 
@@ -445,7 +446,7 @@ Predictive uncertainty 와 calibration 의 확인은 model 이 내놓은 확률�
 - **깨지는 조건**: 깊은 neural network, boosting, SVM 처럼 확률이 한쪽으로 치우치는 model, distribution shift, 시간 순서가 있는 data 에서 과거 행으로만 calibration 에 쓸 data 를 만듦.
 - **만나는 자리**: Evaluation 단계와 deploy 뒤 예측마다.
 
-분류의 calibration 은 reliability diagram 과 expected calibration error (ECE) 로 본다. ECE 는 예측 확률을 같은 폭의 구간 $J$ 개로 나누고, 구간마다 정확도와 평균 확률의 차이의 절댓값을 구간에 든 표본 수로 가중해 더한 값이다 [[27](#ref-27)].
+분류의 calibration 은 reliability diagram 과 expected calibration error (ECE) 로 본다. ECE 는 예측 확률을 같은 폭의 구간 $J$ 개로 나누고, 구간마다 정확도와 평균 확률의 차이의 절댓값을 구간에 든 표본 수로 가중해 더한 값이다 [[26](#ref-26)].
 
 ```math
 \mathrm{ECE} = \sum_{j=1}^{J} \frac{|B_{j}|}{N} \left| \mathrm{acc}(B_{j}) - \mathrm{conf}(B_{j}) \right| \hspace{19em} (4)
@@ -453,17 +454,17 @@ Predictive uncertainty 와 calibration 의 확인은 model 이 내놓은 확률�
 
 식 (4) 에서 $B_{j}$ 는 예측 확률이 j 번째 구간에 든 표본의 집합, $|B_{j}|$ 는 그 표본 수, $N$ 은 전체 표본 수, $\mathrm{acc}(B_{j})$ 는 $B_{j}$ 의 정확도, $\mathrm{conf}(B_{j})$ 는 $B_{j}$ 의 평균 예측 확률이다. 절댓값이 없으면 확률이 실제보다 높은 구간과 낮은 구간의 차이가 서로 상쇄된다.
 
-Regression 에서는 예측 분포의 분위수로 calibration 을 본다. Kuleshov 등은 regression model 이 내놓은 p 분위수 아래에 실제 값이 드는 비율이 모든 p 에서 p 와 같을 때 calibration 이 맞는다고 보고, Platt scaling 을 본떠 training 에 쓰지 않은 data 로 isotonic regression 을 fit 해 분위수를 다시 맞추는 절차를 제안했다 [[28](#ref-28)]. 그들은 Bayesian model 의 90 % credible interval 이 실제 값을 90 % 담지 못하는 경우를 이 절차의 동기로 들었다 [[28](#ref-28)].
+Regression 에서는 예측 분포의 분위수로 calibration 을 본다. Kuleshov 등은 regression model 이 내놓은 p 분위수 아래에 실제 값이 드는 비율이 모든 p 에서 p 와 같을 때 calibration 이 맞는다고 보고, Platt scaling 을 본떠 training 에 쓰지 않은 data 로 isotonic regression 을 fit 해 분위수를 다시 맞추는 절차를 제안했다 [[27](#ref-27)]. ([Appendix B](#appendix-b-experimental-results-in-the-literature))
 
-Predictive uncertainty 는 예측마다 prediction interval 을 두고, evaluation data 에서 interval 이 실제 값을 담은 비율 (coverage) 이 목표 $1 - \alpha$ 에 닿는지로 확인한다. Split conformal prediction 은 training 에 쓰지 않은 calibration set 의 행 $n_{\mathrm{cal}}$ 개에서 nonconformity score 를 구하고, 그 분위수로 interval 의 폭을 정한다 [[29](#ref-29)].
+Predictive uncertainty 는 예측마다 prediction interval 을 두고, evaluation data 에서 interval 이 실제 값을 담은 비율 (coverage) 이 목표 $1 - \alpha$ 에 닿는지로 확인한다. Split conformal prediction 은 training 에 쓰지 않은 calibration set 의 행 $n_{\mathrm{cal}}$ 개에서 nonconformity score 를 구하고, 그 분위수로 interval 의 폭을 정한다 [[28](#ref-28)].
 
 ```math
 \hat{q} = \mathrm{Quantile}\left(s_{1}, \ldots, s_{n_{\mathrm{cal}}};\ \frac{\lceil (n_{\mathrm{cal}}+1)(1-\alpha) \rceil}{n_{\mathrm{cal}}}\right) \hspace{19em} (5)
 ```
 
-식 (5) 에서 $s_{i} = |y_{i} - \hat{y}_{i}|$ 는 calibration set 의 i 번째 행의 nonconformity score 이고, 새 입력의 prediction interval 은 예측값에 $\hat{q}$ 를 빼고 더한 구간이다. Calibration set 과 새 입력이 exchangeable 하면 이 interval 의 coverage 는 $1 - \alpha$ 이상이다 [[29](#ref-29)].
+식 (5) 에서 $s_{i} = |y_{i} - \hat{y}_{i}|$ 는 calibration set 의 i 번째 행의 nonconformity score 이고, 새 입력의 prediction interval 은 예측값에 $\hat{q}$ 를 빼고 더한 구간이다. Calibration set 과 새 입력이 exchangeable 하면 이 interval 의 coverage 는 $1 - \alpha$ 이상이다 [[28](#ref-28)].
 
-이 coverage 는 모든 입력에 대한 평균 (marginal coverage) 이며, 입력 하나하나에서 $1 - \alpha$ 를 보장하지 않는다 [[29](#ref-29)]. 그러므로 coverage 를 subgroup 마다 따로 계산해, 어느 subgroup 에서 coverage 가 목표에 못 미치는지 확인한다.
+이 coverage 는 모든 입력에 대한 평균 (marginal coverage) 이며, 입력 하나하나에서 $1 - \alpha$ 를 보장하지 않는다 [[28](#ref-28)]. 그러므로 coverage 를 subgroup 마다 따로 계산해, 어느 subgroup 에서 coverage 가 목표에 못 미치는지 확인한다.
 
 ## References
 
@@ -484,9 +485,9 @@ Predictive uncertainty 는 예측마다 prediction interval 을 두고, evaluati
 <a id="ref-8"></a>
 [8] Bergmeir, C., Hyndman, R. J., & Koo, B. (2018). [A note on the validity of cross-validation for evaluating autoregressive time series prediction](https://doi.org/10.1016/j.csda.2017.11.003). *Computational Statistics & Data Analysis*, 120, 70–83.<br>
 <a id="ref-9"></a>
-[9] Cawley, G. C., & Talbot, N. L. C. (2010). [On over-fitting in model selection and subsequent selection bias in performance evaluation](https://www.jmlr.org/papers/v11/cawley10a.html). *Journal of Machine Learning Research*, 11, 2079–2107.<br>
+[9] Varma, S., & Simon, R. (2006). [Bias in error estimation when using cross-validation for model selection](https://doi.org/10.1186/1471-2105-7-91). *BMC Bioinformatics*, 7, 91.<br>
 <a id="ref-10"></a>
-[10] Varma, S., & Simon, R. (2006). [Bias in error estimation when using cross-validation for model selection](https://doi.org/10.1186/1471-2105-7-91). *BMC Bioinformatics*, 7, 91.<br>
+[10] Cawley, G. C., & Talbot, N. L. C. (2010). [On over-fitting in model selection and subsequent selection bias in performance evaluation](https://www.jmlr.org/papers/v11/cawley10a.html). *Journal of Machine Learning Research*, 11, 2079–2107.<br>
 <a id="ref-11"></a>
 [11] scikit-learn developers. [Metrics and scoring: quantifying the quality of predictions, Dummy estimators](https://scikit-learn.org/stable/modules/model_evaluation.html). *scikit-learn User Guide*.<br>
 <a id="ref-12"></a>
@@ -508,23 +509,23 @@ Predictive uncertainty 는 예측마다 prediction interval 을 두고, evaluati
 <a id="ref-20"></a>
 [20] Moreno-Torres, J. G., Raeder, T., Alaiz-Rodríguez, R., Chawla, N. V., & Herrera, F. (2012). [A unifying view on dataset shift in classification](https://doi.org/10.1016/j.patcog.2011.06.019). *Pattern Recognition*, 45(1), 521–530.<br>
 <a id="ref-21"></a>
-[21] Rabanser, S., Günnemann, S., & Lipton, Z. C. (2019). [Failing loudly: An empirical study of methods for detecting dataset shift](https://arxiv.org/abs/1810.11953). *Advances in Neural Information Processing Systems*, 32.<br>
+[21] Lipton, Z. C., Wang, Y.-X., & Smola, A. J. (2018). [Detecting and correcting for label shift with black box predictors](https://arxiv.org/abs/1802.03916). *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80.<br>
 <a id="ref-22"></a>
-[22] Lipton, Z. C., Wang, Y.-X., & Smola, A. J. (2018). [Detecting and correcting for label shift with black box predictors](https://arxiv.org/abs/1802.03916). *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80.<br>
+[22] Hendrycks, D., & Dietterich, T. (2019). [Benchmarking neural network robustness to common corruptions and perturbations](https://arxiv.org/abs/1903.12261). *International Conference on Learning Representations*.<br>
 <a id="ref-23"></a>
-[23] Hendrycks, D., & Dietterich, T. (2019). [Benchmarking neural network robustness to common corruptions and perturbations](https://arxiv.org/abs/1903.12261). *International Conference on Learning Representations*.<br>
+[23] Oakden-Rayner, L., Dunnmon, J., Carneiro, G., & Ré, C. (2020). [Hidden stratification causes clinically meaningful failures in machine learning for medical imaging](https://doi.org/10.1145/3368555.3384468). *Proceedings of the ACM Conference on Health, Inference, and Learning*.<br>
 <a id="ref-24"></a>
-[24] Oakden-Rayner, L., Dunnmon, J., Carneiro, G., & Ré, C. (2020). [Hidden stratification causes clinically meaningful failures in machine learning for medical imaging](https://doi.org/10.1145/3368555.3384468). *Proceedings of the ACM Conference on Health, Inference, and Learning*.<br>
+[24] Mitchell, M., et al. (2019). [Model cards for model reporting](https://doi.org/10.1145/3287560.3287596). *Proceedings of the Conference on Fairness, Accountability, and Transparency*.<br>
 <a id="ref-25"></a>
-[25] Mitchell, M., et al. (2019). [Model cards for model reporting](https://doi.org/10.1145/3287560.3287596). *Proceedings of the Conference on Fairness, Accountability, and Transparency*.<br>
+[25] NIST/SEMATECH. [e-Handbook of Statistical Methods, Section 4.4.4: How can I tell if a model fits my data?](https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd44.htm). National Institute of Standards and Technology.<br>
 <a id="ref-26"></a>
-[26] NIST/SEMATECH. [e-Handbook of Statistical Methods, Section 4.4.4: How can I tell if a model fits my data?](https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd44.htm). National Institute of Standards and Technology.<br>
+[26] Guo, C., Pleiss, G., Sun, Y., & Weinberger, K. Q. (2017). [On calibration of modern neural networks](https://arxiv.org/abs/1706.04599). *Proceedings of the 34th International Conference on Machine Learning*, PMLR 70.<br>
 <a id="ref-27"></a>
-[27] Guo, C., Pleiss, G., Sun, Y., & Weinberger, K. Q. (2017). [On calibration of modern neural networks](https://arxiv.org/abs/1706.04599). *Proceedings of the 34th International Conference on Machine Learning*, PMLR 70.<br>
+[27] Kuleshov, V., Fenner, N., & Ermon, S. (2018). [Accurate uncertainties for deep learning using calibrated regression](https://arxiv.org/abs/1807.00263). *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80.<br>
 <a id="ref-28"></a>
-[28] Kuleshov, V., Fenner, N., & Ermon, S. (2018). [Accurate uncertainties for deep learning using calibrated regression](https://arxiv.org/abs/1807.00263). *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80.<br>
+[28] Angelopoulos, A. N., & Bates, S. (2021). [A gentle introduction to conformal prediction and distribution-free uncertainty quantification](https://arxiv.org/abs/2107.07511). *arXiv:2107.07511*.<br>
 <a id="ref-29"></a>
-[29] Angelopoulos, A. N., & Bates, S. (2021). [A gentle introduction to conformal prediction and distribution-free uncertainty quantification](https://arxiv.org/abs/2107.07511). *arXiv:2107.07511*.
+[29] Rabanser, S., Günnemann, S., & Lipton, Z. C. (2019). [Failing loudly: An empirical study of methods for detecting dataset shift](https://arxiv.org/abs/1810.11953). *Advances in Neural Information Processing Systems*, 32.
 
 ---
 
@@ -577,3 +578,19 @@ Predictive uncertainty 는 예측마다 prediction interval 을 두고, evaluati
 - **underfitting**: Training 점수와 validation 점수가 모두 낮은 상태.
 - **unit root**: Autoregressive model 의 특성방정식이 1 을 근으로 갖는 것. 이 근이 있으면 series 는 stationary 하지 않다.
 - **validation curve**: Hyperparameter 하나의 값에 따른 training 점수와 validation 점수의 곡선.
+
+## Appendix B. Experimental Results in the Literature
+
+본문의 항목이 근거로 든 문헌의 실험 결과는 아래이다.
+
+- Data Leakage: Kapoor 와 Narayanan 은 17 개 분야 294 편의 논문에서 leakage 를 찾았고, leakage 를 고친 뒤 civil war 예측에서 복잡한 ML model 이 logistic regression 보다 낫다는 결과가 사라졌다고 보고했다 [[3](#ref-3)].
+- Data Leakage: Hastie 등의 예에서는 class 와 무관한 predictor 5000 개 가운데 class 와 상관이 큰 100 개를 전체 data 로 고른 뒤 그 100 개로만 cross-validation 을 하면, 참 오차가 50 % 인 classifier 에서 50 % 보다 낮은 오차 추정값이 나온다 [[5](#ref-5)].
+- Data Leakage: Blagus 와 Lusa 는 SMOTE 와 random oversampling 을 cross-validation 전에 적용하면 예측 정확도를 과대 추정할 위험이 undersampling 보다 크다고 보고했다 [[6](#ref-6)].
+- Model Selection Bias and Test Set Reuse: Cawley 와 Talbot 은 model selection 기준의 variance 가 크면 selection 이 그 기준에 overfit 하며, 그로 인한 성능 손실이 learning algorithm 사이의 차이만큼 클 수 있다고 보고했다 [[10](#ref-10)].
+- Model Selection Bias and Test Set Reuse: Varma 와 Simon 은 cross-validation 으로 tuning 과 오차 추정을 함께 하면 오차를 낮게 추정하고, nested cross-validation 은 독립 test set 에서 얻은 오차에 가까운 추정값을 준다고 보고했다 [[9](#ref-9)].
+- Model Stability: Bouthillier 등은 variation source 를 하나만 바꾸는 추정보다 여러 source 를 함께 randomize 한 추정이 이상적인 추정에 더 가깝고, 그 계산 비용은 51 배 적다고 보였다 [[15](#ref-15)].
+- Performance Uncertainty: Dietterich 는 5×2 cv test 의 Type I error 가 허용 범위 안이고, 몇 번만 돌릴 수 있는 algorithm 에서는 McNemar test 보다 검정력이 조금 높다고 보고했다 [[17](#ref-17)].
+- Distribution Shift: Rabanser 등은 shift 검출 방법을 견주어, 사전 학습한 classifier 의 softmax 출력으로 차원을 줄이고 출력마다 KS test 를 한 뒤 Bonferroni 보정으로 합치는 방법이 가장 나았고, 여러 차원을 함께 보는 maximum mean discrepancy (MMD) test 와 training data 와 production data 를 가르는 domain classifier 도 시험했다 [[29](#ref-29)].
+- Robustness: Hendrycks 와 Dietterich 는 image classifier 의 robustness 를 일상적인 corruption 을 준 ImageNet-C 와 perturbation 을 준 ImageNet-P 로 평가했고, AlexNet 에서 ResNet 까지 clean data 의 오차에 견준 corruption 오차의 증가분 (relative corruption robustness) 이 거의 바뀌지 않았다고 보고했다 [[22](#ref-22)].
+- Subgroup Performance: Oakden-Rayner 등은 임상에서 중요한 subset 에서 20 % 넘는 성능 차이를 보고했다 [[23](#ref-23)].
+- Predictive Uncertainty and Calibration: Kuleshov 등은 Bayesian model 의 90 % credible interval 이 실제 값을 90 % 담지 못하는 경우를 분위수 recalibration 의 동기로 들었다 [[27](#ref-27)].
