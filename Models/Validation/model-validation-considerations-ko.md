@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 11 | Created: 2026-12-06 | Updated: 2026-12-07 06:55 CST
+Version 12 | Created: 2026-12-06 | Updated: 2026-12-07 06:55 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -43,6 +43,7 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 - 평가 지표가 과제에 맞는지 (metric suitability) 는 다루지 않는다.
 - 예측값이 물리 제약을 지키는지 (physical consistency) 는 다루지 않는다.
 - Check 에서 문제가 드러난 뒤의 retraining 절차는 다루지 않는다.
+- Validation report 는 다루지 않는다.
 
 ## 2. Summary
 
