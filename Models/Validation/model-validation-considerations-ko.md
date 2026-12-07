@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 3 | Created: 2026-12-06 | Updated: 2026-12-06 22:58 CST
+Version 4 | Created: 2026-12-06 | Updated: 2026-12-06 23:26 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -57,29 +57,7 @@ Validation 점수가 deploy 뒤 성능보다 높게 나오거나, 점수 하나�
 
 Validation 에서 고려할 항목은 Evaluation Integrity, Generalization Capability, Performance Reliability 의 세 범주로 나뉜다. 범주와 범주마다의 항목은 아래 [Fig 1](#fig-1) 이다.
 
-```text
-Model Validation Considerations
-|
-+-- 4. Evaluation Integrity
-|     +-- Data Leakage
-|     +-- Sampling
-|     +-- Baseline Comparison
-|     +-- Test Set Reuse
-|
-+-- 5. Generalization Capability
-|     +-- Overfitting and Underfitting
-|     +-- Extrapolation Capability
-|     +-- Distribution Shift
-|     +-- Robustness
-|
-+-- 6. Performance Reliability
-      +-- Residual Analysis
-      +-- Subgroup Performance
-      +-- Model Stability
-      +-- Performance Uncertainty
-      +-- Calibration
-      +-- Predictive Uncertainty
-```
+<img src="model-validation-considerations-ko_fig/fig1-categories.svg" width="700" style="max-width: 100%;" alt="Fig 1">
 
 <a id="fig-1"></a>
 Fig 1. Categories and items of model validation considerations
@@ -98,16 +76,7 @@ Evaluation Integrity 의 네 항목이 어긋나면 점수 자체가 deploy 뒤 
 
 Validation split 은 data 구조와 deploy 뒤 입력에 따라 아래 [Fig 2](#fig-2) 처럼 고른다.
 
-```text
-Validation Split Design
-|
-+-- Independent samples ...... --> Random K-Fold
-+-- Class imbalance .......... --> Stratified K-Fold
-+-- Group dependency ......... --> Group K-Fold
-+-- Temporal dependency ...... --> Time-Series Split
-+-- Spatial dependency ....... --> Spatial Block CV
-+-- Unseen input regions ..... --> Predictor-Space Block CV
-```
+<img src="model-validation-considerations-ko_fig/fig2-split-design.svg" width="700" style="max-width: 100%;" alt="Fig 2">
 
 <a id="fig-2"></a>
 Fig 2. Selection of the validation split by data structure
