@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 25 | Created: 2026-12-06 | Updated: 2026-12-07 12:34 CST
+Version 26 | Created: 2026-12-06 | Updated: 2026-12-07 12:44 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -56,15 +56,20 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 
 ## 3. Taxonomy and its Hierarchy
 
+> **Definition: Average loss**<br>
+> 평균 loss (average loss) $L_A$ 는 학습한 model 의 loss 를 $A$ 전체에서 평균한 값이다. $A$ 가 유한 집합이면 $A$ 의 행마다 잰 loss 의 산술평균이고, $A$ 가 분포이면 $A$ 에서 새로 뽑은 입력의 loss 의 기댓값이다. 평균 loss 는 집합이나 분포 하나를 값 하나로 나타내므로, 행이나 subgroup 마다 loss 가 어떻게 다른지는 담지 않는다.
+
+평균 loss 는 이 문서의 taxonomy 를 나누는 기준이다. 여섯 범주는 평균 loss 에 대해 무엇을 확인하느냐로 나뉜다. Adaptivity gap, train-validation gap, distribution gap, generalization gap 의 네 범주는 두 평균 loss 의 차이를, evaluation integrity 는 평균 loss 를 재는 평가 절차를, performance reliability 는 평균 loss 하나에 드러나지 않는 loss 를 확인한다. Validation 점수는 평균 loss 하나로 보고되므로, 그 값이 deploy 뒤 평균 loss 와 얼마나 다른지, 그 값을 옳게 재었는지, 그 값이 가린 loss 가 있는지를 각각 따로 확인해야 deploy 전 검증이 빠짐없이 된다.
+
 Validation 에서 고려할 항목은 evaluation integrity, adaptivity gap, train-validation gap, distribution gap, generalization gap, performance reliability 의 여섯 범주로 나뉜다. 이 문서는 training data 에서 잰 loss 와 deploy 뒤 입력의 loss 사이의 차이를 train-to-deploy gap 이라 부르며, 가운데 네 범주는 train-to-deploy gap 을 네 항으로 나눈 아래 식 (1) 의 항이다. 식 (1) 의 뒤 세 항과 그 이름은 Recht 등이 ImageNet 의 새 test set 에서 정확도가 떨어진 원인을 나눌 때 쓴 분해이다 [[1](#ref-1)].
 
 ```math
 \underbrace{L_{S_{\mathrm{train}}} - L_{S'}}_{\text{train-to-deploy gap}} = \underbrace{(L_{S_{\mathrm{train}}} - L_{S})}_{\text{train-validation gap}} + \underbrace{(L_{S} - L_{D})}_{\mathrm{adaptivity\ gap}} + \underbrace{(L_{D} - L_{D'})}_{\mathrm{distribution\ gap}} + \underbrace{(L_{D'} - L_{S'})}_{\mathrm{generalization\ gap}} \hspace{19em} (1)
 ```
 
-식 (1) 에서 $L_A$ 는 학습한 model 의 loss 를 유한 집합 $A$ 에서 잰 평균이거나, 분포 $A$ 에서 새로 뽑은 입력에서 잰 기댓값이다. $S_{\mathrm{train}}$ 은 training data, $S$ 는 model 을 고르고 점수를 낸 validation data, $D$ 는 개발에 쓴 data 의 분포, $D'$ 는 deploy 뒤 입력의 분포, $S'$ 는 deploy 뒤 입력의 집합이다. Recht 등의 정의로 adaptivity gap 은 model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도, distribution gap 은 두 분포에서 population loss 의 차이, generalization gap 은 유한 표본 $S'$ 의 loss 가 population loss 에서 벗어난 정도이다 [[1](#ref-1)]. 이 generalization gap 은 흔히 같은 이름으로 부르는 training 오차와 validation 오차의 차이와 다른 양이며, 이 문서는 그 차이를 train-validation gap 이라 부른다.
+식 (1) 에서 $S_{\mathrm{train}}$ 은 training data, $S$ 는 model 을 고르고 점수를 낸 validation data, $D$ 는 개발에 쓴 data 의 분포, $D'$ 는 deploy 뒤 입력의 분포, $S'$ 는 deploy 뒤 입력의 집합이다. Recht 등의 정의로 adaptivity gap 은 model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도, distribution gap 은 두 분포에서 population loss 의 차이, generalization gap 은 유한 표본 $S'$ 의 loss 가 population loss 에서 벗어난 정도이다 [[1](#ref-1)]. 이 generalization gap 은 흔히 같은 이름으로 부르는 training 오차와 validation 오차의 차이와 다른 양이며, 이 문서는 그 차이를 train-validation gap 이라 부른다.
 
-식 (1) 의 네 범주와 나머지 두 범주는 확인하는 대상이 달라서 구분한다. 식 (1) 의 네 항은 모두 $L_A$ 두 개의 차이이고, $L_A$ 는 집합이나 분포 하나 전체에서 잰 평균 loss 이므로, 각 항은 두 집합이나 분포 사이에서 평균 loss 가 얼마나 다른지를 값 하나로 준다. Evaluation integrity 는 그 값을 재는 평가 절차가 $L_S$ 를 $L_D$ 의 추정값으로 읽을 수 있게 하는지를 확인한다. Data leakage 와 data 구조에 맞지 않는 split 이 $L_S$ 를 $L_D$ 에서 벗어나게 한 크기는 값으로는 식 (1) 의 둘째 항에 들지만, Recht 등의 adaptivity gap 은 test set 에 맞춘 선택에서 생긴 차이만 가리키므로 원인이 다르다 [[1](#ref-1)]. Baseline Comparison 과 Model Stability 는 두 loss 의 차이가 아니라 $L_S$ 와 견줄 기준 점수와 $L_S$ 의 퍼짐을 본다. Performance reliability 는 평균 loss 하나에 드러나지 않는, subgroup, 입력, 예측 확률마다 달라지는 loss 를 확인한다. 전체 표본에서 $L_{D'}$ 를 정확하게 추정해도 subgroup 하나의 loss 는 클 수 있으며, 평균 loss 의 차이인 네 항 어디에도 이 경우는 드러나지 않는다.
+식 (1) 의 네 범주와 나머지 두 범주는 확인하는 대상이 달라서 구분한다. 식 (1) 의 네 항은 모두 두 평균 loss 의 차이이며, 두 집합이나 분포 사이에서 평균 loss 가 얼마나 다른지를 값 하나로 준다. Evaluation integrity 는 그 값을 재는 평가 절차가 $L_S$ 를 $L_D$ 의 추정값으로 읽을 수 있게 하는지를 확인한다. Data leakage 와 data 구조에 맞지 않는 split 이 $L_S$ 를 $L_D$ 에서 벗어나게 한 크기는 값으로는 식 (1) 의 둘째 항에 들지만, Recht 등의 adaptivity gap 은 test set 에 맞춘 선택에서 생긴 차이만 가리키므로 원인이 다르다 [[1](#ref-1)]. Baseline Comparison 과 Model Stability 는 두 loss 의 차이가 아니라 $L_S$ 와 견줄 기준 점수와 $L_S$ 의 퍼짐을 본다. Performance reliability 는 평균 loss 하나에 드러나지 않는, subgroup, 입력, 예측 확률마다 달라지는 loss 를 확인한다. 전체 표본에서 $L_{D'}$ 를 정확하게 추정해도 subgroup 하나의 loss 는 클 수 있으며, 평균 loss 의 차이인 네 항 어디에도 이 경우는 드러나지 않는다.
 
 아래 다섯 가지는 이 문서의 자체 제안이며, 문헌에 근거가 없다.
 
@@ -566,6 +571,7 @@ Predictive uncertainty 는 예측마다 prediction interval 을 두고 coverage 
 - **adaptivity gap**: Recht 등의 정의로, model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도.
 - **area of applicability (AOA)**: Model 의 cross-validation 오차가 성립한다고 추정하는 predictor space 의 영역.
 - **augmented Dickey-Fuller (ADF) test**: Series 에 unit root 가 있다는 귀무가설을 검정하는 방법.
+- **average loss (평균 loss)**: 학습한 model 의 loss 를 유한 집합 전체에서 평균한 값이나 분포에서 잰 기댓값.
 - **baseline**: 입력을 쓰지 않거나 지금 쓰는 방법으로 얻은, model 의 점수와 견줄 기준 점수.
 - **black box shift estimation (BBSE)**: Predictor 의 confusion matrix 와 예측값 분포로 test data 의 class 비율을 추정하는 방법.
 - **block cross-validation**: 서로 의존하는 행을 block 으로 묶고 block 을 통째로 hold out 하는 cross-validation.
