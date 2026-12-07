@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 29 | Created: 2026-12-06 | Updated: 2026-12-06 18:02 CST
+Version 30 | Created: 2026-12-06 | Updated: 2026-12-06 18:05 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -7,7 +7,7 @@ Version 29 | Created: 2026-12-06 | Updated: 2026-12-06 18:02 CST
 - [4. Problem Statement](#4-problem-statement)
 - [5. Taxonomy and its Hierarchy](#5-taxonomy-and-its-hierarchy)
     - [5.1 Comparison](#51-comparison)
-    - [5.2 Distribution Shift & Extrapolation](#52-distribution-shift--extrapolation)
+    - [5.2 Distribution Shift](#52-distribution-shift)
     - [5.3 P4 and P5 Boundary](#53-p4-and-p5-boundary)
     - [5.4 Output Constraint](#54-output-constraint)
 - [References](#references)
@@ -76,7 +76,7 @@ Table 2. Problem statement
 
 &lt;현재값&gt; 과 &lt;목표값&gt; 은 과제에서 측정한 값으로 바꾸어 채운다.
 
-- P1 은 입력 데이터 자체에 필요한 정보가 없는 문제 (information insufficiency) 이다. 새 센서나 공정 데이터를 더해야 풀리며, Table 3 의 Solution 으로는 풀리지 않아 이 문서에서 다루지 않는다.
+- P1 은 입력 데이터 자체에 필요한 정보가 없는 문제 (information insufficiency) 이다. 새 센서나 공정 데이터를 더해야 풀리며, 이 문서에서 다루지 않는다.
 - P2 는 기존 입력 데이터만 쓰는 조건에서, 입력에 있는 정보를 feature engineering 이나 model 이 다 쓰지 못하는 문제 (information underutilization) 이다.
 
 ## 5. Taxonomy and its Hierarchy
@@ -276,7 +276,7 @@ Table 3. Wafer profile model PSM table
 - Table 3 에 E1 인 행은 없다.
 - P2-2 의 출처 [[3](#ref-3)] 는 supervised PCA 의 문헌이다.
 
-### 5.2 Distribution Shift & Extrapolation
+### 5.2 Distribution Shift
 
 P3 는 학습 기간 이후 wafer 에서 성능이 떨어지는 문제를 바뀌는 대상에 따라 세 유형으로 나눈다. P(x) 는 입력 분포, P(y | x) 는 x 가 주어졌을 때 y 의 조건부 분포이며, 세 유형은 아래 Table 4 이다.
 
