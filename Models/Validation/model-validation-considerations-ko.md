@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 20 | Created: 2026-12-06 | Updated: 2026-12-07 08:22 CST
+Version 21 | Created: 2026-12-06 | Updated: 2026-12-07 08:38 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -47,12 +47,10 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 
 ## 2. Summary
 
-1. Deploy 전 validation guideline 은 adaptivity gap, train-validation gap, distribution gap, generalization gap 네 범주의 열네 항목으로 이루어진다.
-    - Adaptivity gap 은 fold 안에서만 하는 fit, data 의 class, group, 시간 구조에 맞춘 split, nested cross-validation 과 test set 사용 기록, baseline 점수와의 비교, look-ahead bias 를 찾는 절차와 ADF test 와 KPSS test, random seed 와 split 을 바꾼 반복, 성능 추정값의 신뢰구간으로 확인한다.
-    - Train-validation gap 은 learning curve 와 validation curve 로 확인한다.
-    - Distribution gap 은 predictor-space block cross-validation 과 area of applicability (AOA), shift 종류별 검정, corruption 을 준 입력의 평가로 확인한다.
-    - Generalization gap 은 subgroup 별 지표, residual 분석, calibration 과 prediction interval 의 coverage 로 확인한다.
-2. 열네 항목은 모두 가정, 설정값, 깨지는 조건, 만나는 자리의 같은 형식으로 적었고, 시계열 data 는 look-ahead bias 를 찾는 세 절차와 ADF test 와 KPSS test 를 함께 쓴 stationarity 판정으로 확인한다.
+1. Deploy 전 validation guideline 은 training data 에서 잰 loss 와 deploy 뒤 입력의 loss 사이의 차이를 나눈 adaptivity gap, train-validation gap, distribution gap, generalization gap 네 범주의 열네 항목으로 이루어진다.
+    - 이 차이는 네 범주 가운데 하나에 빠짐없이 들고, 나머지 세 범주는 adaptivity gap 을 확인한 split 과 점수 위에서 확인한다.
+2. 열네 항목은 모두 가정, 설정값, 깨지는 조건, 만나는 자리를 갖추어, 읽은 사람이 문서만 보고 같은 확인을 되풀이할 수 있다.
+    - 시계열 data 의 look-ahead bias 와 stationarity 도 같은 형식으로 확인한다.
 
 ## 3. Taxonomy and its Hierarchy
 
