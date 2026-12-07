@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 18 | Created: 2026-12-06 | Updated: 2026-12-07 08:11 CST
+Version 19 | Created: 2026-12-06 | Updated: 2026-12-07 08:18 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -54,16 +54,17 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 
 ## 3. Taxonomy and its Hierarchy
 
-Validation 에서 고려할 항목은 Evaluation Integrity, Generalization Capability, Performance Reliability 의 세 범주로 나뉜다. 세 범주는 training data 에서 잰 loss 와 deploy 뒤 입력의 loss 사이의 차이를 네 항으로 나눈 아래 식 (1) 에서 나온다. 식 (1) 의 뒤 세 항과 그 이름은 Recht 등이 ImageNet 의 새 test set 에서 정확도가 떨어진 원인을 나눌 때 쓴 분해이다 [[1](#ref-1)].
+Validation 에서 고려할 항목은 Evaluation Integrity, Generalization Capability, Performance Reliability 의 세 범주로 나뉜다. 이 문서는 training data 에서 잰 loss 와 deploy 뒤 입력의 loss 사이의 차이를 train-to-deploy gap 이라 부르며, 세 범주는 train-to-deploy gap 을 네 항으로 나눈 아래 식 (1) 에서 나온다. 식 (1) 의 뒤 세 항과 그 이름은 Recht 등이 ImageNet 의 새 test set 에서 정확도가 떨어진 원인을 나눌 때 쓴 분해이다 [[1](#ref-1)].
 
 ```math
-L_{S_{\mathrm{train}}} - L_{S'} = (L_{S_{\mathrm{train}}} - L_{S}) + \underbrace{(L_{S} - L_{D})}_{\mathrm{adaptivity\ gap}} + \underbrace{(L_{D} - L_{D'})}_{\mathrm{distribution\ gap}} + \underbrace{(L_{D'} - L_{S'})}_{\mathrm{generalization\ gap}} \hspace{19em} (1)
+\underbrace{L_{S_{\mathrm{train}}} - L_{S'}}_{\text{train-to-deploy gap}} = (L_{S_{\mathrm{train}}} - L_{S}) + \underbrace{(L_{S} - L_{D})}_{\mathrm{adaptivity\ gap}} + \underbrace{(L_{D} - L_{D'})}_{\mathrm{distribution\ gap}} + \underbrace{(L_{D'} - L_{S'})}_{\mathrm{generalization\ gap}} \hspace{19em} (1)
 ```
 
 식 (1) 에서 $L_A$ 는 학습한 model 의 loss 를 유한 집합 $A$ 에서 잰 평균이거나, 분포 $A$ 에서 새로 뽑은 입력에서 잰 기댓값이다. $S_{\mathrm{train}}$ 은 training data, $S$ 는 model 을 고르고 점수를 낸 validation data, $D$ 는 개발에 쓴 data 의 분포, $D'$ 는 deploy 뒤 입력의 분포, $S'$ 는 deploy 뒤 입력의 집합이며, $S'$ 가 입력 하나이면 $L_{S'}$ 는 그 입력 하나의 loss 이다. Recht 등의 정의로 adaptivity gap 은 model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도, distribution gap 은 두 분포에서 population loss 의 차이, generalization gap 은 유한 표본 $S'$ 의 loss 가 population loss 에서 벗어난 정도이다 [[1](#ref-1)]. 이 generalization gap 은 흔히 같은 이름으로 부르는 training 오차와 validation 오차의 차이와 다른 양이며, 그 차이는 식 (1) 의 첫 항이다.
 
 아래 세 가지는 이 문서의 자체 제안이며, 문헌에 근거가 없다.
 
+- 왼쪽의 양에 train-to-deploy gap 이라는 이름을 붙였다.
 - 첫 항 $L_{S_{\mathrm{train}}} - L_{S}$ 를 Recht 등의 세 항 앞에 더했다.
 - Adaptivity gap 을 split, random seed, 표본을 바꾸어 $L_S$ 를 되풀이해 구할 때의 기댓값 $\mathbb{E}[L_S]$ 로 $L_S - L_D = (L_S - \mathbb{E}[L_S]) + (\mathbb{E}[L_S] - L_D)$ 의 두 성분으로 나누었다.
 - 이렇게 얻은 다섯 성분을 세 범주에 나누어 맡겼다.
@@ -81,7 +82,7 @@ Table 1. Term of Eq. (1) and the category that checks it
 <tr><td align="center"><i>L</i><sub><i>D</i>′</sub> − <i>L</i><sub><i>S</i>′</sub></td><td align="center">Generalization gap</td><td align="center">Population loss 둘레에서 입력 하나 또는 subgroup 의 loss 가 퍼진 정도</td><td align="center">Subgroup Performance, Residual Analysis, Predictive Uncertainty and Calibration</td></tr>
 </table>
 
-식 (1) 의 네 항과 adaptivity gap 의 두 성분은 이웃한 두 양의 차이여서, 오른쪽을 더하면 가운데 양이 모두 지워지고 왼쪽만 남는다. 그러므로 식 (1) 은 어떤 값에서도 성립하고, training loss 와 deploy 뒤 입력의 loss 사이의 차이는 모두 다섯 성분 가운데 하나에 들며, 한 차이가 두 성분에 함께 들지 않는다. 이 성질은 차이를 빠짐없이 나눈다는 것을 보장할 뿐, 사이에 둔 $L_S$, $\mathbb{E}[L_S]$, $L_D$, $L_{D'}$ 이 유일하게 의미 있는 나눔이라는 것을 보장하지 않는다. Generalization Capability 의 두 성분은 model 이 학습한 입력에서 다른 입력으로 옮겨 갈 때의 loss 변화이고, Performance Reliability 의 두 성분은 기댓값 둘레에서 loss 가 퍼진 정도이다. Evaluation Integrity 는 adaptivity gap 가운데 bias 성분만 맡고, 퍼짐 성분은 Performance Reliability 가 맡는다. Evaluation Integrity 의 항목 가운데 Model Selection Bias and Test Set Reuse 만 Recht 등이 말한 test set 에 맞춘 선택을 다루며, Data Leakage 와 Sampling and Split Design 의 잘못은 test set 에 맞춘 선택 없이도 같은 bias 성분을 만든다. Baseline Comparison 은 식 (1) 의 항이 아니라 $L_S$ 를 견줄 기준 점수를 정하는 항목이며, 평가 절차의 일부이므로 Evaluation Integrity 에 둔다.
+식 (1) 의 네 항과 adaptivity gap 의 두 성분은 이웃한 두 양의 차이여서, 오른쪽을 더하면 가운데 양이 모두 지워지고 왼쪽만 남는다. 그러므로 식 (1) 은 어떤 값에서도 성립하고, train-to-deploy gap 은 모두 다섯 성분 가운데 하나에 들며, 한 차이가 두 성분에 함께 들지 않는다. 이 성질은 차이를 빠짐없이 나눈다는 것을 보장할 뿐, 사이에 둔 $L_S$, $\mathbb{E}[L_S]$, $L_D$, $L_{D'}$ 이 유일하게 의미 있는 나눔이라는 것을 보장하지 않는다. Generalization Capability 의 두 성분은 model 이 학습한 입력에서 다른 입력으로 옮겨 갈 때의 loss 변화이고, Performance Reliability 의 두 성분은 기댓값 둘레에서 loss 가 퍼진 정도이다. Evaluation Integrity 는 adaptivity gap 가운데 bias 성분만 맡고, 퍼짐 성분은 Performance Reliability 가 맡는다. Evaluation Integrity 의 항목 가운데 Model Selection Bias and Test Set Reuse 만 Recht 등이 말한 test set 에 맞춘 선택을 다루며, Data Leakage 와 Sampling and Split Design 의 잘못은 test set 에 맞춘 선택 없이도 같은 bias 성분을 만든다. Baseline Comparison 은 식 (1) 의 항이 아니라 $L_S$ 를 견줄 기준 점수를 정하는 항목이며, 평가 절차의 일부이므로 Evaluation Integrity 에 둔다.
 
 범주와 범주마다의 항목은 아래 [Fig 1](#fig-1) 이다.
 
@@ -526,6 +527,7 @@ Predictive uncertainty 는 예측마다 prediction interval 을 두고, evaluati
 
 ## Appendix A. Terminology
 
+- **adaptivity gap**: Recht 등의 정의로, model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도.
 - **area of applicability (AOA)**: Model 의 cross-validation 오차가 성립한다고 추정하는 predictor space 의 영역.
 - **augmented Dickey-Fuller (ADF) test**: Series 에 unit root 가 있다는 귀무가설을 검정하는 방법.
 - **baseline**: 입력을 쓰지 않거나 지금 쓰는 방법으로 얻은, model 의 점수와 견줄 기준 점수.
@@ -540,11 +542,12 @@ Predictive uncertainty 는 예측마다 prediction interval 을 두고, evaluati
 - **data leakage**: 예측 시점에 정당하게 쓸 수 없는 정보가 학습에 들어가는 것.
 - **dataset shift**: Training data 와 test data 의 입력과 target 의 joint distribution 이 다른 현상.
 - **dissimilarity index (DI)**: 새 입력에서 가장 가까운 training 행까지의 거리를 training 행 사이 거리의 평균으로 나눈 값. 거리는 표준화하고 importance 로 가중한 predictor space 에서 잰다.
+- **distribution gap**: Recht 등의 정의로, 두 분포에서 population loss 의 차이.
 - **domain classifier**: Training data 와 production data 를 가르도록 학습한 classifier.
 - **dummy estimator**: 입력을 쓰지 않고 training target 의 통계량이나 정한 값을 예측하는 estimator.
 - **expected calibration error (ECE)**: 예측 확률 구간마다 정확도와 평균 확률의 차이의 절댓값을 표본 수로 가중해 더한 값.
 - **extrapolation**: Training 입력 범위 밖의 입력에 대한 예측.
-- **generalization gap**: 같은 training data 크기에서 validation 오차와 training 오차의 차이.
+- **generalization gap**: Recht 등의 정의로, 유한 표본에서 잰 loss 가 그 표본을 뽑은 분포의 population loss 에서 벗어난 정도.
 - **hidden stratification**: Label 이 구별하지 않는 subset 에서 model 의 성능이 낮은 현상.
 - **i.i.d.**: 모든 행이 서로 독립이고 같은 분포에서 나왔다는 가정.
 - **isotonic regression**: 예측 점수를 단조 증가 함수로 확률에 대응시키는 calibration 방법.
@@ -565,6 +568,7 @@ Predictive uncertainty 는 예측마다 prediction interval 을 두고, evaluati
 - **residual**: 측정값에서 예측값을 뺀 값.
 - **stationary**: 평균, 분산, autocorrelation 이 시간에 따라 바뀌지 않는 series 의 성질.
 - **temperature scaling**: Softmax 앞의 logit 을 scalar 하나로 나누어 확률을 보정하는 방법.
+- **train-to-deploy gap**: 이 문서에서, training data 에서 잰 loss 와 deploy 뒤 입력의 loss 사이의 차이.
 - **two-sample test**: 두 표본이 같은 분포에서 나왔는지 검정하는 방법.
 - **underfitting**: Training 점수와 validation 점수가 모두 낮은 상태.
 - **unit root**: Autoregressive model 의 특성방정식이 1 을 근으로 갖는 것. 이 근이 있으면 series 는 stationary 하지 않다.
