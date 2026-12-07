@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 34 | Created: 2026-12-06 | Updated: 2026-12-06 18:10 CST
+Version 35 | Created: 2026-12-06 | Updated: 2026-12-06 20:09 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -7,8 +7,8 @@ Version 34 | Created: 2026-12-06 | Updated: 2026-12-06 18:10 CST
 - [4. Problem Statement](#4-problem-statement)
 - [5. Taxonomy and its Hierarchy](#5-taxonomy-and-its-hierarchy)
     - [5.1 Comparison](#51-comparison)
-    - [5.2 Distribution Shift](#52-distribution-shift)
-    - [5.3 P4 and P5 Boundary](#53-p4-and-p5-boundary)
+    - [5.2 Distribution Shift (P3)](#52-distribution-shift-p3)
+    - [5.3 Output Representation and Dependency Boundary (P4, P5)](#53-output-representation-and-dependency-boundary-p4-p5)
     - [5.4 Output Constraint](#54-output-constraint)
 - [References](#references)
 - [Appendix A. Terminology](#appendix-a-terminology)
@@ -279,7 +279,7 @@ Table 3. Wafer profile model PSM table
 - Table 3 에 E1 인 행은 없다.
 - P2-2 의 출처 [[3](#ref-3)] 는 supervised PCA 의 문헌이다.
 
-### 5.2 Distribution Shift
+### 5.2 Distribution Shift (P3)
 
 P3 는 학습 기간 이후 wafer 에서 성능이 떨어지는 문제를 바뀌는 대상에 따라 세 유형으로 나눈다. P(x) 는 입력 분포, P(y | x) 는 x 가 주어졌을 때 y 의 조건부 분포이며, 세 유형은 아래 Table 4 이다.
 
@@ -310,7 +310,7 @@ Fig 3. Distribution shift type and temporal pattern
 - 칸 오른쪽 위의 번호는 그 칸에 대응하는 Table 3 의 P3 Solution 이다.
 - P(x) 와 P(y | x) 가 함께 바뀌는 경우도 있다.
 
-### 5.3 P4 and P5 Boundary
+### 5.3 Output Representation and Dependency Boundary (P4, P5)
 
 P4 와 P5 는 모두 y 사이 관계를 쓰지만, P4 는 출력의 공통 표현 (representation) 을, P5 는 출력 사이 관계 (relationship) 를 학습한다. 두 Problem 을 견주면 아래 Table 5 이다.
 
