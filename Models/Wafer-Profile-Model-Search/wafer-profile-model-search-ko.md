@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 38 | Created: 2026-12-06 | Updated: 2026-12-06 22:25 CST
+Version 39 | Created: 2026-12-06 | Updated: 2026-12-06 22:25 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -335,7 +335,7 @@ Fig 4. Shared output representation and output relationship modeling
 
 - (a) P4 는 입력 x 에서 공통 표현 K 개 (shared latent factors) 를 구하고, 예측 ŷ ∈ R^M 의 M 개 위치를 그 K 개로 함께 예측한다.
 - (a) 의 순서는 Input x → Model → Shared latent factors → ŷ 이다. Model 이 x 로 score K 개를 예측하고, 그 K 개를 기저로 M 개 위치에 되돌린다 (Table 1 의 Kp). Model 을 shared latent factors 뒤에 두면 입력 x 를 먼저 압축하는 P2-1 이 된다.
-- (a) 에서 위치마다 score K 개에 그 위치의 기저 값을 곱해 더하면 그 위치의 예측 ŷ<sub>j</sub> 가 된다. 기저는 학습 때 정해 두고 예측 때는 바꾸지 않으므로, 새 wafer 에서는 model 이 x 로 score K 개만 예측하면 M 개 위치의 예측이 모두 나온다. 기저는 P4-1 PCA 에서 학습 데이터 y 의 주성분, P4-2 에서 Zernike 나 RBF 같은 원판 위 함수, P4-3 RRR 에서 B = UV<sup>T</sup> 의 U 이다.
+- (a) 에서 위치마다 score K 개에 그 위치의 기저 값을 곱해 더하면 그 위치의 예측 ŷ<sub>j</sub> 가 된다. 기저는 학습 때 정해 두고 예측 때는 바꾸지 않으므로, 새 wafer 에서는 model 이 x 로 score K 개만 예측하면 M 개 위치의 예측이 모두 나온다. 기저는 P4-1 PCA 에서 학습 데이터 y 의 주성분, P4-2 에서 Zernike 나 RBF 같은 원판 위 함수, P4-3 RRR 에서 B = UV<sup>T</sup> 의 V 이다.
 - (b) P5 는 측정 위치를 노드로, 위치 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 연결로 두고 학습한다. 노드의 배치는 개념도이며 실제 측정 위치가 아니다.
 
 ### 5.4 Output Constraint
