@@ -5,9 +5,10 @@ Fig 2 shows which validation split to choose for each data structure.
 Fig 3 shows schematic learning curves of an overfitted and an underfitted model.
 Fig 4 shows the three cases of an input outside the training data: range, combination, and density.
 Each figure is saved as svg or png, whichever file is smaller, and the other format is removed.
+The fonts of Fig 3 and Fig 4 are scaled so that, shown at the same width as Fig 1, their text has the size of Fig 1.
 """
 __author__ = 'yRocket'
-__version__ = "0.1.0+20261206"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.1.1+20261206"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 
 import argparse
 import pathlib
@@ -32,11 +33,12 @@ COLORS: dict = {'train': TABLEAU['tab:blue'], 'validation': TABLEAU['tab:red'],
 TREE_FIGSIZE: tuple = (10.0, 10.0)
 SPLIT_FIGSIZE: tuple = (10.0, 7.0)
 CATEGORIES: dict = {
-    '1. Evaluation Integrity': ['Data Leakage', 'Sampling', 'Baseline Comparison', 'Test Set Reuse'],
+    '1. Evaluation Integrity': ['Data Leakage', 'Sampling and Split Design',
+                                'Model Selection Bias and Test Set Reuse', 'Baseline Comparison'],
     '2. Generalization Capability': ['Overfitting and Underfitting', 'Extrapolation Capability',
                                      'Distribution Shift', 'Robustness'],
-    '3. Performance Reliability': ['Residual Analysis', 'Subgroup Performance', 'Model Stability',
-                                   'Performance Uncertainty', 'Calibration', 'Predictive Uncertainty'],
+    '3. Performance Reliability': ['Subgroup Performance', 'Residual Analysis', 'Model Stability',
+                                   'Performance Uncertainty', 'Predictive Uncertainty and Calibration'],
 }
 CATEGORY_COLORS: tuple = (TABLEAU['tab:blue'], TABLEAU['tab:green'], TABLEAU['tab:purple'])
 SPLITS: tuple = (('Independent samples', 'Random K-Fold'), ('Class imbalance', 'Stratified K-Fold'),
@@ -47,9 +49,9 @@ LINE_COLOR: str = '#5d6874'
 
 # Schematic error curves: error(n) = level + amplitude * exp(-n / scale) on n in [0, 1]
 CURVES: dict = {
-    '(a) Overfitting: low training error, large gap': {
+    '(a) Overfitting\nlow training error, large gap': {
         'validation': (0.55, 0.35, 0.25), 'train': (0.40, -0.30, 0.35)},
-    '(b) Underfitting: both errors high, small gap': {
+    '(b) Underfitting\nboth errors high, small gap': {
         'validation': (0.80, 0.15, 0.30), 'train': (0.74, -0.22, 0.35)},
 }
 
@@ -85,9 +87,12 @@ def save_smaller(figure: plt.Figure, output_folder: pathlib.Path, stem: str) -> 
     return paths[kept]
 
 
-def _apply_fonts(width: float) -> float:
-    """Scale the font sizes to the figure width and return the scale."""
-    scale = width / REFERENCE_WIDTH
+FONT_MATCH_TOLERANCE: float = 0.005  # relative error of the matched text size
+FONT_MATCH_ROUNDS: int = 5
+
+
+def _apply_fonts(scale: float) -> float:
+    """Set the font sizes to FONT_SIZES times the scale and return the scale."""
     plt.rcParams.update({'font.size': FONT_SIZES['text'] * scale,
                          'axes.labelsize': FONT_SIZES['axis_label'] * scale,
                          'svg.fonttype': 'path'})
@@ -101,7 +106,15 @@ def draw_category_tree(output_folder: pathlib.Path) -> pathlib.Path:
     """
     if len(CATEGORY_COLORS) < len(CATEGORIES):
         raise ValueError(f"{len(CATEGORIES)} categories but only {len(CATEGORY_COLORS)} colors.")
-    scale = _apply_fonts(width=TREE_FIGSIZE[0])
+    figure = _build_category_tree()
+    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig1-categories')
+    plt.close(figure)
+    return path
+
+
+def _build_category_tree() -> plt.Figure:
+    """Build the figure of Fig 1 without saving it."""
+    scale = _apply_fonts(scale=TREE_FIGSIZE[0] / REFERENCE_WIDTH)
     rows = len(CATEGORIES) * 1.6 + sum(len(items) for items in CATEGORIES.values()) + 1.0
     figure, axes = plt.subplots(figsize=TREE_FIGSIZE)
     axes.set_xlim(0.0, 10.0)
@@ -125,9 +138,36 @@ def draw_category_tree(output_folder: pathlib.Path) -> pathlib.Path:
             axes.text(2.2, item_y, item, ha='left', va='center', fontsize=FONT_SIZES['axis_label'] * scale)
         y = item_ys[-1] - 1.4
     axes.plot([0.5, 0.5], [-0.4, category_ys[-1]], color=LINE_COLOR, linewidth=1.2)
-    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig1-categories')
-    plt.close(figure)
-    return path
+    return figure
+
+
+def _saved_width(figure: plt.Figure) -> float:
+    """Return the width in inches of the file that savefig(bbox_inches='tight') writes: the tight box plus its pads."""
+    width = figure.get_tightbbox(figure.canvas.get_renderer()).width
+    if width <= 0.0:
+        raise RuntimeError(f"the figure has an empty bounding box: {width=}")
+    return width + 2.0 * plt.rcParams['savefig.pad_inches']
+
+
+def _match_fig1_text(build, width: float) -> plt.Figure:
+    """Build a figure whose text, shown at the width of Fig 1, has the size of the Fig 1 text.
+
+    A figure saved with bbox_inches='tight' is cropped, and the document shows every figure at one width.
+    The shown text size is then the font size over the saved width, so the scale is corrected until the
+    saved width of the figure, divided by its scale, equals that of Fig 1.
+    """
+    reference = _build_category_tree()
+    target = _saved_width(reference) / (TREE_FIGSIZE[0] / REFERENCE_WIDTH)
+    plt.close(reference)
+    scale = width / REFERENCE_WIDTH
+    for _ in range(FONT_MATCH_ROUNDS):
+        figure = build(scale)
+        factor = _saved_width(figure) / scale / target
+        if abs(factor - 1.0) < FONT_MATCH_TOLERANCE:
+            return figure
+        plt.close(figure)
+        scale *= factor
+    raise RuntimeError(f"the text size did not match Fig 1 in {FONT_MATCH_ROUNDS} rounds: {factor=}")
 
 
 def draw_split_design(output_folder: pathlib.Path) -> pathlib.Path:
@@ -135,7 +175,7 @@ def draw_split_design(output_folder: pathlib.Path) -> pathlib.Path:
 
     Returns the path of the saved figure.
     """
-    scale = _apply_fonts(width=SPLIT_FIGSIZE[0])
+    scale = _apply_fonts(scale=SPLIT_FIGSIZE[0] / REFERENCE_WIDTH)
     figure, axes = plt.subplots(figsize=SPLIT_FIGSIZE)
     axes.set_xlim(0.0, 10.0)
     axes.set_ylim(-len(SPLITS) - 0.8, 1.6)
@@ -164,7 +204,15 @@ def draw_learning_curves(output_folder: pathlib.Path) -> pathlib.Path:
 
     Returns the path of the saved figure.
     """
-    scale = _apply_fonts(width=CURVES_FIGSIZE[0])
+    figure = _match_fig1_text(build=_build_learning_curves, width=CURVES_FIGSIZE[0])
+    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig3-learning-curves')
+    plt.close(figure)
+    return path
+
+
+def _build_learning_curves(scale: float) -> plt.Figure:
+    """Build the figure of Fig 3 with the fonts at the given scale, without saving it."""
+    _apply_fonts(scale=scale)
     figure, panes = plt.subplots(1, len(CURVES), figsize=CURVES_FIGSIZE)
     sizes = np.linspace(0.0, 1.0, 200)
     for pane, (caption, curves) in zip(panes, CURVES.items()):
@@ -183,10 +231,8 @@ def draw_learning_curves(output_folder: pathlib.Path) -> pathlib.Path:
             pane.spines[side].set_visible(False)
         pane.text(0.5, -0.22, caption, transform=pane.transAxes, ha='center', va='top',
                   fontsize=FONT_SIZES['pane_caption'] * scale)
-    figure.subplots_adjust(bottom=0.24, wspace=0.25)
-    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig3-learning-curves')
-    plt.close(figure)
-    return path
+    figure.subplots_adjust(bottom=0.30, wspace=0.25)
+    return figure
 
 
 def draw_input_regions(output_folder: pathlib.Path) -> pathlib.Path:
@@ -194,7 +240,15 @@ def draw_input_regions(output_folder: pathlib.Path) -> pathlib.Path:
 
     Returns the path of the saved figure.
     """
-    scale = _apply_fonts(width=REGIONS_FIGSIZE[0])
+    figure = _match_fig1_text(build=_build_input_regions, width=REGIONS_FIGSIZE[0])
+    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig4-input-regions')
+    plt.close(figure)
+    return path
+
+
+def _build_input_regions(scale: float) -> plt.Figure:
+    """Build the figure of Fig 4 with the fonts at the given scale, without saving it."""
+    _apply_fonts(scale=scale)
     figure, panes = plt.subplots(1, 3, figsize=REGIONS_FIGSIZE)
     panels = (('(a) Range', RANGE_POINTS, RANGE_NEW),
               ('(b) Combination', COMBINATION_POINTS, COMBINATION_NEW),
@@ -228,9 +282,7 @@ def draw_input_regions(output_folder: pathlib.Path) -> pathlib.Path:
                plt.Line2D([], [], linestyle='--', color=COLORS['frame'], label='Range of each predictor')]
     figure.legend(handles=handles, loc='lower center', ncol=len(handles), frameon=False)
     figure.subplots_adjust(bottom=0.28, wspace=0.15)
-    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig4-input-regions')
-    plt.close(figure)
-    return path
+    return figure
 
 
 def parse_args() -> argparse.Namespace:
