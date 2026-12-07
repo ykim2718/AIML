@@ -7,7 +7,7 @@ Usage:
 Each figure is rendered as SVG and PNG, and only the smaller file is kept.
 """
 __author__ = 'yRocket'
-__version__ = "0.1.0+20261206"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.1.1+20261206"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 __all__ = ['draw_distribution_shift', 'draw_output_structure', 'save_smaller']
 
 import argparse
@@ -113,10 +113,10 @@ def draw_distribution_shift(figsize: tuple = (10.0, 7.5)) -> plt.Figure:
     return fig
 
 
-def draw_output_structure(figsize: tuple = (9.0, 10.0)) -> plt.Figure:
-    """Draw (a) shared output representation and (b) output relationship modeling, one panel per row."""
+def draw_output_structure(figsize: tuple = (18.0, 5.8)) -> plt.Figure:
+    """Draw (a) shared output representation and (b) output relationship modeling, side by side."""
     scale = figsize[0] / REFERENCE_WIDTH
-    fig, (ax_a, ax_b) = plt.subplots(nrows=2, figsize=figsize)
+    fig, (ax_a, ax_b) = plt.subplots(ncols=2, figsize=figsize)
     big, small = FONT_SIZES['box_title'] * scale, FONT_SIZES['text'] * scale
     for ax in (ax_a, ax_b):
         ax.set_xlim(0, 12)
@@ -157,10 +157,10 @@ def draw_output_structure(figsize: tuple = (9.0, 10.0)) -> plt.Figure:
     for rx, ry in ring + [center]:
         ax_b.add_patch(Circle((rx, ry), 0.25, color=NODE_COLOR))
 
-    fig.tight_layout(rect=(0, 0.04, 1, 1), h_pad=3.0)
+    fig.tight_layout(rect=(0, 0.08, 1, 1), w_pad=3.0)
     for ax, label in ((ax_a, '(a) P4 shared output representation'), (ax_b, '(b) P5 output relationship modeling')):
         box = ax.get_position()
-        fig.text((box.x0 + box.x1) / 2, box.y0 - 0.02, label, ha='center', va='top',
+        fig.text((box.x0 + box.x1) / 2, box.y0 - 0.03, label, ha='center', va='top',
                  fontsize=FONT_SIZES['pane_caption'] * scale)
     return fig
 
