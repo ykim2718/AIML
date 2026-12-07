@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-06T18:10:49.034843</dc:date>
+    <dc:date>2026-12-06T21:38:44.724648</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -43,7 +43,7 @@ L 312.682083 161.87005
 L 312.682083 96.70326 
 L 126.985417 96.70326 
 z
-" clip-path="url(#p0d8809e81c)" style="fill: #7f7f7f; opacity: 0.15"/>
+" clip-path="url(#p9cd230d09e)" style="fill: #7f7f7f; opacity: 0.15"/>
    </g>
    <g id="matplotlib.axis_1"/>
    <g id="matplotlib.axis_2">
@@ -478,7 +478,7 @@ z
    <g id="line2d_1">
     <path d="M 219.83375 178.161748 
 L 219.83375 25.019792 
-" clip-path="url(#p0d8809e81c)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
+" clip-path="url(#p9cd230d09e)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
    </g>
    <g id="line2d_2">
     <path d="M 135.426174 129.286655 
@@ -580,7 +580,7 @@ L 300.856561 106.425667
 L 303.395135 108.942884 
 L 304.241326 109.82314 
 L 304.241326 109.82314 
-" clip-path="url(#p0d8809e81c)" style="fill: none; stroke: #1f77b4; stroke-width: 1.6; stroke-linecap: square"/>
+" clip-path="url(#p9cd230d09e)" style="fill: none; stroke: #1f77b4; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="patch_4">
     <path d="M 126.985417 178.161748 
@@ -781,14 +781,14 @@ L 509.17875 161.87005
 L 509.17875 96.70326 
 L 323.482083 96.70326 
 z
-" clip-path="url(#pe8b49d0cf6)" style="fill: #7f7f7f; opacity: 0.15"/>
+" clip-path="url(#pea30eb8804)" style="fill: #7f7f7f; opacity: 0.15"/>
    </g>
    <g id="matplotlib.axis_3"/>
    <g id="matplotlib.axis_4"/>
    <g id="line2d_3">
     <path d="M 416.330417 178.161748 
 L 416.330417 25.019792 
-" clip-path="url(#pe8b49d0cf6)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
+" clip-path="url(#pea30eb8804)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
    </g>
    <g id="line2d_4">
     <path d="M 331.922841 129.286655 
@@ -892,7 +892,7 @@ L 495.660845 103.799123
 L 497.776323 106.137082 
 L 500.737992 109.82314 
 L 500.737992 109.82314 
-" clip-path="url(#pe8b49d0cf6)" style="fill: none; stroke: #1f77b4; stroke-width: 1.6; stroke-linecap: square"/>
+" clip-path="url(#pea30eb8804)" style="fill: none; stroke: #1f77b4; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="patch_11">
     <path d="M 323.482083 178.161748 
@@ -1007,14 +1007,14 @@ L 705.675417 161.87005
 L 705.675417 96.70326 
 L 519.97875 96.70326 
 z
-" clip-path="url(#pa0ac1c74c4)" style="fill: #7f7f7f; opacity: 0.15"/>
+" clip-path="url(#p5ecba96ed2)" style="fill: #7f7f7f; opacity: 0.15"/>
    </g>
    <g id="matplotlib.axis_5"/>
    <g id="matplotlib.axis_6"/>
    <g id="line2d_5">
     <path d="M 612.827083 178.161748 
 L 612.827083 25.019792 
-" clip-path="url(#pa0ac1c74c4)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
+" clip-path="url(#p5ecba96ed2)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
    </g>
    <g id="line2d_6">
     <path d="M 528.419508 129.286655 
@@ -1122,7 +1122,7 @@ L 694.27299 125.687119
 L 696.811563 128.834366 
 L 697.234659 109.82314 
 L 697.234659 109.82314 
-" clip-path="url(#pa0ac1c74c4)" style="fill: none; stroke: #1f77b4; stroke-width: 1.6; stroke-linecap: square"/>
+" clip-path="url(#p5ecba96ed2)" style="fill: none; stroke: #1f77b4; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="patch_18">
     <path d="M 519.97875 178.161748 
@@ -1281,7 +1281,7 @@ L 312.682083 325.812006
 L 312.682083 260.645216 
 L 126.985417 260.645216 
 z
-" clip-path="url(#p624427fe8a)" style="fill: #7f7f7f; opacity: 0.15"/>
+" clip-path="url(#p21e02bd296)" style="fill: #7f7f7f; opacity: 0.15"/>
    </g>
    <g id="matplotlib.axis_7"/>
    <g id="matplotlib.axis_8">
@@ -1378,7 +1378,7 @@ z
    <g id="line2d_7">
     <path d="M 219.83375 342.103704 
 L 219.83375 188.961748 
-" clip-path="url(#p624427fe8a)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
+" clip-path="url(#p21e02bd296)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
    </g>
    <g id="line2d_8">
     <path d="M 135.426174 293.228611 
@@ -1477,7 +1477,7 @@ L 300.856561 214.069396
 L 302.972039 214.680253 
 L 304.241326 215.114985 
 L 304.241326 215.114985 
-" clip-path="url(#p624427fe8a)" style="fill: none; stroke: #1f77b4; stroke-width: 1.6; stroke-linecap: square"/>
+" clip-path="url(#p21e02bd296)" style="fill: none; stroke: #1f77b4; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="patch_25">
     <path d="M 126.985417 342.103704 
@@ -1585,14 +1585,14 @@ L 509.17875 325.812006
 L 509.17875 260.645216 
 L 323.482083 260.645216 
 z
-" clip-path="url(#p3d92988fdf)" style="fill: #7f7f7f; opacity: 0.15"/>
+" clip-path="url(#p1bacc961c5)" style="fill: #7f7f7f; opacity: 0.15"/>
    </g>
    <g id="matplotlib.axis_9"/>
    <g id="matplotlib.axis_10"/>
    <g id="line2d_9">
     <path d="M 416.330417 342.103704 
 L 416.330417 188.961748 
-" clip-path="url(#p3d92988fdf)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
+" clip-path="url(#p1bacc961c5)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
    </g>
    <g id="line2d_10">
     <path d="M 331.922841 293.228611 
@@ -1696,7 +1696,7 @@ L 495.660845 209.090969
 L 497.776323 211.428927 
 L 500.737992 215.114985 
 L 500.737992 215.114985 
-" clip-path="url(#p3d92988fdf)" style="fill: none; stroke: #1f77b4; stroke-width: 1.6; stroke-linecap: square"/>
+" clip-path="url(#p1bacc961c5)" style="fill: none; stroke: #1f77b4; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="patch_32">
     <path d="M 323.482083 342.103704 
@@ -1756,14 +1756,14 @@ L 705.675417 325.812006
 L 705.675417 260.645216 
 L 519.97875 260.645216 
 z
-" clip-path="url(#pb65e3315b4)" style="fill: #7f7f7f; opacity: 0.15"/>
+" clip-path="url(#p6975c3ff6b)" style="fill: #7f7f7f; opacity: 0.15"/>
    </g>
    <g id="matplotlib.axis_11"/>
    <g id="matplotlib.axis_12"/>
    <g id="line2d_11">
     <path d="M 612.827083 342.103704 
 L 612.827083 188.961748 
-" clip-path="url(#pb65e3315b4)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
+" clip-path="url(#p6975c3ff6b)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
    </g>
    <g id="line2d_12">
     <path d="M 528.419508 293.228611 
@@ -1871,7 +1871,7 @@ L 694.27299 289.629075
 L 696.811563 292.776322 
 L 697.234659 215.114985 
 L 697.234659 215.114985 
-" clip-path="url(#pb65e3315b4)" style="fill: none; stroke: #1f77b4; stroke-width: 1.6; stroke-linecap: square"/>
+" clip-path="url(#p6975c3ff6b)" style="fill: none; stroke: #1f77b4; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="patch_39">
     <path d="M 519.97875 342.103704 
@@ -2060,7 +2060,7 @@ z
    <g id="line2d_13">
     <path d="M 219.83375 506.04566 
 L 219.83375 352.903704 
-" clip-path="url(#p4efcc9495f)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
+" clip-path="url(#p9e405a9171)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
    </g>
    <g id="line2d_14">
     <path d="M 135.426174 457.170567 
@@ -2068,7 +2068,7 @@ L 219.622202 457.170567
 L 220.045298 457.023575 
 L 304.241326 398.520457 
 L 304.241326 398.520457 
-" clip-path="url(#p4efcc9495f)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.6; stroke-linecap: square"/>
+" clip-path="url(#p9e405a9171)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="patch_45">
     <path d="M 126.985417 506.04566 
@@ -2188,7 +2188,7 @@ z
    <g id="line2d_15">
     <path d="M 416.330417 506.04566 
 L 416.330417 352.903704 
-" clip-path="url(#p509d6db047)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
+" clip-path="url(#p822dd1a8c4)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
    </g>
    <g id="line2d_16">
     <path d="M 331.922841 457.170567 
@@ -2196,7 +2196,7 @@ L 441.504606 457.170567
 L 441.927702 398.520457 
 L 500.737992 398.520457 
 L 500.737992 398.520457 
-" clip-path="url(#p509d6db047)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.6; stroke-linecap: square"/>
+" clip-path="url(#p822dd1a8c4)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="patch_51">
     <path d="M 323.482083 506.04566 
@@ -2304,7 +2304,7 @@ z
    <g id="line2d_17">
     <path d="M 612.827083 506.04566 
 L 612.827083 352.903704 
-" clip-path="url(#pddea20d61d)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
+" clip-path="url(#p7b3e3e3a81)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #000000"/>
    </g>
    <g id="line2d_18">
     <path d="M 528.419508 457.170567 
@@ -2319,7 +2319,7 @@ L 676.502974 457.170567
 L 696.811563 457.170567 
 L 697.234659 398.520457 
 L 697.234659 398.520457 
-" clip-path="url(#pddea20d61d)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.6; stroke-linecap: square"/>
+" clip-path="url(#p7b3e3e3a81)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.6; stroke-linecap: square"/>
    </g>
    <g id="patch_57">
     <path d="M 519.97875 506.04566 
@@ -2372,31 +2372,31 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p0d8809e81c">
+  <clipPath id="p9cd230d09e">
    <rect x="126.985417" y="25.019792" width="185.696667" height="153.141956"/>
   </clipPath>
-  <clipPath id="pe8b49d0cf6">
+  <clipPath id="pea30eb8804">
    <rect x="323.482083" y="25.019792" width="185.696667" height="153.141956"/>
   </clipPath>
-  <clipPath id="pa0ac1c74c4">
+  <clipPath id="p5ecba96ed2">
    <rect x="519.97875" y="25.019792" width="185.696667" height="153.141956"/>
   </clipPath>
-  <clipPath id="p624427fe8a">
+  <clipPath id="p21e02bd296">
    <rect x="126.985417" y="188.961748" width="185.696667" height="153.141956"/>
   </clipPath>
-  <clipPath id="p3d92988fdf">
+  <clipPath id="p1bacc961c5">
    <rect x="323.482083" y="188.961748" width="185.696667" height="153.141956"/>
   </clipPath>
-  <clipPath id="pb65e3315b4">
+  <clipPath id="p6975c3ff6b">
    <rect x="519.97875" y="188.961748" width="185.696667" height="153.141956"/>
   </clipPath>
-  <clipPath id="p4efcc9495f">
+  <clipPath id="p9e405a9171">
    <rect x="126.985417" y="352.903704" width="185.696667" height="153.141956"/>
   </clipPath>
-  <clipPath id="p509d6db047">
+  <clipPath id="p822dd1a8c4">
    <rect x="323.482083" y="352.903704" width="185.696667" height="153.141956"/>
   </clipPath>
-  <clipPath id="pddea20d61d">
+  <clipPath id="p7b3e3e3a81">
    <rect x="519.97875" y="352.903704" width="185.696667" height="153.141956"/>
   </clipPath>
  </defs>

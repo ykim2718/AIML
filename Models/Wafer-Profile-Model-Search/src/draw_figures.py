@@ -7,7 +7,7 @@ Usage:
 Each figure is rendered as SVG and PNG, and only the smaller file is kept.
 """
 __author__ = 'yRocket'
-__version__ = "0.1.1+20261206"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.1.2+20261206"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 __all__ = ['draw_distribution_shift', 'draw_output_structure', 'save_smaller']
 
 import argparse
@@ -113,24 +113,26 @@ def draw_distribution_shift(figsize: tuple = (10.0, 7.5)) -> plt.Figure:
     return fig
 
 
-def draw_output_structure(figsize: tuple = (18.0, 5.8)) -> plt.Figure:
+def draw_output_structure(figsize: tuple = (19.0, 5.6)) -> plt.Figure:
     """Draw (a) shared output representation and (b) output relationship modeling, side by side."""
     scale = figsize[0] / REFERENCE_WIDTH
     fig, (ax_a, ax_b) = plt.subplots(ncols=2, figsize=figsize)
-    big, small = FONT_SIZES['box_title'] * scale, FONT_SIZES['text'] * scale
+    big, small = FONT_SIZES['box_title'] * scale * 0.8, FONT_SIZES['text'] * scale
     for ax in (ax_a, ax_b):
-        ax.set_xlim(0, 12)
+        ax.set_xlim(0, 13.8)
         ax.set_ylim(-0.6, 6)
         ax.set_aspect('equal')
         ax.axis('off')
 
-    # (a) input -> shared latent factors -> outputs
+    # (a) input -> model -> shared latent factors -> outputs
     _box(ax_a, cx=1.5, cy=3.0, w=2.2, h=1.6, text='Input\nx', fontsize=big)
-    _arrow(ax_a, x0=2.6, x1=4.1, y=3.0)
-    ax_a.add_patch(FancyBboxPatch((4.2, 0.8), 3.1, 4.4, boxstyle='round,pad=0,rounding_size=0.25',
+    _arrow(ax_a, x0=2.6, x1=3.9, y=3.0)
+    _box(ax_a, cx=5.0, cy=3.0, w=2.2, h=1.6, text='Model', fontsize=big)
+    _arrow(ax_a, x0=6.1, x1=7.4, y=3.0)
+    ax_a.add_patch(FancyBboxPatch((7.5, 0.8), 2.6, 4.4, boxstyle='round,pad=0,rounding_size=0.25',
                                   facecolor='white', edgecolor=ACCENT_COLOR, linewidth=1.6, linestyle='--'))
-    latent = [(5.8, y) for y in (4.0, 3.0, 2.0)]
-    outputs = [(9.8, 5.2 - 0.8 * i) for i in range(6)]
+    latent = [(8.8, y) for y in (4.0, 3.0, 2.0)]
+    outputs = [(12.0, 5.2 - 0.8 * i) for i in range(6)]
     for lx, ly in latent:
         for ox, oy in outputs:
             ax_a.plot([lx, ox], [ly, oy], color=NODE_COLOR, lw=0.8, alpha=0.6)
@@ -138,15 +140,15 @@ def draw_output_structure(figsize: tuple = (18.0, 5.8)) -> plt.Figure:
         ax_a.add_patch(Circle((lx, ly), 0.3, color=NODE_COLOR))
     for ox, oy in outputs:
         ax_a.add_patch(Circle((ox, oy), 0.27, color=OUTPUT_COLOR))
-    ax_a.text(5.75, 0.3, 'Shared latent factors', ha='center', va='center', fontsize=small * 1.1)
-    ax_a.text(10.8, 3.0, r'$\hat{y}$', ha='center', va='center', fontsize=big * 1.2)
+    ax_a.text(8.8, 0.3, 'Shared latent factors', ha='center', va='center', fontsize=small * 1.1)
+    ax_a.text(13.0, 3.0, r'$\hat{y}$', ha='center', va='center', fontsize=big * 1.2)
 
-    # (b) input -> model -> output graph over measurement locations
+    # (b) input -> model -> output graph over measurement locations -> outputs
     _box(ax_b, cx=1.5, cy=3.0, w=2.2, h=1.6, text='Input\nx', fontsize=big)
     _arrow(ax_b, x0=2.6, x1=3.9, y=3.0)
     _box(ax_b, cx=5.0, cy=3.0, w=2.2, h=1.6, text='Model', fontsize=big)
     _arrow(ax_b, x0=6.1, x1=7.4, y=3.0)
-    center, radius = (9.6, 3.0), 1.7
+    center, radius = (9.7, 3.0), 1.7
     ax_b.add_patch(Circle(center, 2.2, facecolor='white', edgecolor=EDGE_COLOR, linewidth=1.6))
     ring = [(center[0] + radius * math.cos(math.pi / 2 + 2 * math.pi * k / 8),
              center[1] + radius * math.sin(math.pi / 2 + 2 * math.pi * k / 8)) for k in range(8)]
@@ -156,6 +158,7 @@ def draw_output_structure(figsize: tuple = (18.0, 5.8)) -> plt.Figure:
         ax_b.plot([rx, center[0]], [ry, center[1]], color=NODE_COLOR, lw=1.4)
     for rx, ry in ring + [center]:
         ax_b.add_patch(Circle((rx, ry), 0.25, color=NODE_COLOR))
+    ax_b.text(12.6, 3.0, r'$\hat{y}$', ha='center', va='center', fontsize=big * 1.2)
 
     fig.tight_layout(rect=(0, 0.08, 1, 1), w_pad=3.0)
     for ax, label in ((ax_a, '(a) P4 shared output representation'), (ax_b, '(b) P5 output relationship modeling')):

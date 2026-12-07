@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 35 | Created: 2026-12-06 | Updated: 2026-12-06 20:09 CST
+Version 36 | Created: 2026-12-06 | Updated: 2026-12-06 21:38 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -314,7 +314,7 @@ Fig 3. Distribution shift type and temporal pattern
 
 P4 와 P5 는 모두 y 사이 관계를 쓰지만, P4 는 출력의 공통 표현 (representation) 을, P5 는 출력 사이 관계 (relationship) 를 학습한다. 두 Problem 을 견주면 아래 Table 5 이다.
 
-Table 5. P4 and P5 boundary
+Table 5. Output representation and dependency boundary
 
 | Aspect           | P4 Inefficient Output Representation             | P5 Insufficient Output Dependency Modeling                      |
 | :--------------: | :-----------------------------------------: | :--------------------------------------------------: |
