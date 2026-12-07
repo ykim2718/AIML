@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 21 | Created: 2026-12-06 | Updated: 2026-12-07 08:38 CST
+Version 22 | Created: 2026-12-06 | Updated: 2026-12-07 08:40 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -129,7 +129,7 @@ Validation Configuration 열의 `과제에서 정함` 은 그 값을 과제 요�
 
 ## 4. Adaptivity Gap
 
-Adaptivity gap 은 validation data 에서 잰 loss $L_S$ 가 개발 분포의 population loss $L_D$ 에서 벗어난 정도이다 [[1](#ref-1)]. Data Leakage, Sampling and Split Design, Model Selection Bias and Test Set Reuse, Time-Series Checks 는 평가 절차가 $L_S$ 에 넣은 bias 를 확인하고, Model Stability 와 Performance Uncertainty 는 split, random seed, 표본에 따른 $L_S$ 의 퍼짐을 확인하며, Baseline Comparison 은 $L_S$ 를 견줄 기준 점수를 정한다.
+이 꼭지의 일곱 항목은 식 (1) 의 adaptivity gap $L_S - L_D$ 를 확인한다.
 
 ### 4.1 Data Leakage
 
@@ -256,7 +256,7 @@ Table 5. Purpose of nested cross-validation and the quantity it estimates
 
 ## 5. Train-Validation Gap
 
-Train-validation gap 은 training data 에서 잰 loss $L_{S_{\mathrm{train}}}$ 과 validation data 에서 잰 loss $L_S$ 의 차이이며, model 이 학습에 쓴 행에서 쓰지 않은 행으로 옮겨 갈 때의 loss 변화이다. 이 차이는 Overfitting and Underfitting 항목에서 확인한다.
+이 꼭지의 항목은 식 (1) 의 train-validation gap $L_{S_{\mathrm{train}}} - L_S$ 를 확인한다.
 
 ### 5.1 Overfitting and Underfitting
 
@@ -309,7 +309,7 @@ Fig 2 는 곡선의 꼴만 보인 schematic 이며, 축의 값은 없다. scikit
 
 ## 6. Distribution Gap
 
-Distribution gap 은 개발 분포 $D$ 와 deploy 뒤 분포 $D'$ 에서 population loss 의 차이이다 [[1](#ref-1)]. 분포가 달라진 입력은 training 범위 밖의 입력, deploy 뒤 joint distribution 이 바뀐 입력, noise 와 결측이 더해진 입력의 셋으로 나뉘며, Extrapolation Capability, Distribution Shift, Robustness 가 차례로 하나씩 확인한다.
+이 꼭지의 세 항목은 식 (1) 의 distribution gap $L_D - L_{D'}$ 를 확인한다.
 
 ### 6.1 Extrapolation Capability
 
@@ -401,7 +401,7 @@ Hendrycks 와 Dietterich 는 AlexNet 에서 ResNet 까지 clean data 의 오차�
 
 ## 7. Generalization Gap
 
-Generalization gap 은 deploy 뒤 입력의 유한 집합 $S'$ 에서 잰 loss 가 $D'$ 의 population loss 에서 벗어난 정도이다 [[1](#ref-1)]. Subgroup Performance 는 $S'$ 가 subgroup 일 때의 loss 를, Residual Analysis 는 입력 하나의 residual 의 구조를, Predictive Uncertainty and Calibration 은 입력 하나의 예측 확률과 prediction interval 이 실제 값과 맞는지를 확인한다.
+이 꼭지의 세 항목은 식 (1) 의 generalization gap $L_{D'} - L_{S'}$ 를 확인한다.
 
 ### 7.1 Subgroup Performance
 
