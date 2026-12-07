@@ -1,14 +1,16 @@
 """Draw the figures of model-validation-considerations-ko.md.
 
 Fig 1 shows the three categories of the considerations and the items under each.
-Fig 2 shows which validation split to choose for each data structure.
-Fig 3 shows schematic learning curves of an overfitted and an underfitted model.
-Fig 4 shows the three cases of an input outside the training data: range, combination, and density.
+Fig 2 shows schematic learning curves of an overfitted and an underfitted model.
+Fig 3 shows the three cases of an input outside the training data: range, combination, and density.
 Each figure is saved as svg or png, whichever file is smaller, and the other format is removed.
-The fonts of Fig 3 and Fig 4 are scaled so that, shown at the same width as Fig 1, their text has the size of Fig 1.
+The fonts of Fig 2 and Fig 3 are scaled so that, shown at the same width as Fig 1, their text has the size of Fig 1.
+
+Changelog:
+    0.2.0: removed the split design figure; its content moved to Table 3 of the document.
 """
 __author__ = 'yRocket'
-__version__ = "0.1.2+20261207"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.2.0+20261207"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 
 import argparse
 import pathlib
@@ -19,7 +21,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.spatial import ConvexHull
 
-__all__ = ['draw_category_tree', 'draw_split_design', 'draw_learning_curves', 'draw_input_regions', 'save_smaller']
+__all__ = ['draw_category_tree', 'draw_learning_curves', 'draw_input_regions', 'save_smaller']
 
 FONT_SIZES: dict = {'text': 12.0, 'axis_label': 14.0, 'text_box': 12.0, 'pane_caption': 14.0}  # points
 REFERENCE_WIDTH: float = 10.0  # the width FONT_SIZES was chosen for
@@ -31,7 +33,6 @@ COLORS: dict = {'train': TABLEAU['tab:blue'], 'validation': TABLEAU['tab:red'],
                 'point': TABLEAU['tab:gray'], 'new': TABLEAU['tab:red'], 'frame': TABLEAU['tab:gray']}
 
 TREE_FIGSIZE: tuple = (10.0, 10.0)
-SPLIT_FIGSIZE: tuple = (10.0, 7.0)
 CATEGORIES: dict = {
     '1. Evaluation Integrity': ['Data Leakage', 'Sampling and Split Design',
                                 'Model Selection Bias and Test Set Reuse', 'Baseline Comparison',
@@ -42,9 +43,6 @@ CATEGORIES: dict = {
                                    'Performance Uncertainty', 'Predictive Uncertainty and Calibration'],
 }
 CATEGORY_COLORS: tuple = (TABLEAU['tab:blue'], TABLEAU['tab:green'], TABLEAU['tab:purple'])
-SPLITS: tuple = (('Independent samples', 'Random K-Fold'), ('Class imbalance', 'Stratified K-Fold'),
-                 ('Group dependency', 'Group K-Fold'), ('Temporal dependency', 'Time-Series Split'),
-                 ('Spatial dependency', 'Spatial Block CV'), ('Unseen input regions', 'Predictor-Space Block CV'))
 BOX_FACE: str = '#f2f4f7'
 LINE_COLOR: str = '#5d6874'
 
@@ -171,48 +169,19 @@ def _match_fig1_text(build, width: float) -> plt.Figure:
     raise RuntimeError(f"the text size did not match Fig 1 in {FONT_MATCH_ROUNDS} rounds: {factor=}")
 
 
-def draw_split_design(output_folder: pathlib.Path) -> pathlib.Path:
-    """Draw Fig 2: each data structure condition with an arrow to the validation split it calls for.
-
-    Returns the path of the saved figure.
-    """
-    scale = _apply_fonts(scale=SPLIT_FIGSIZE[0] / REFERENCE_WIDTH)
-    figure, axes = plt.subplots(figsize=SPLIT_FIGSIZE)
-    axes.set_xlim(0.0, 10.0)
-    axes.set_ylim(-len(SPLITS) - 0.8, 1.6)
-    axes.axis('off')
-    font = FONT_SIZES['axis_label'] * scale
-    axes.add_patch(plt.Rectangle((2.8, 0.55), 4.4, 0.9, facecolor=BOX_FACE, edgecolor=LINE_COLOR, linewidth=1.5))
-    axes.text(5.0, 1.0, 'Validation Split Design', ha='center', va='center', fontsize=font * 1.2, fontweight='bold')
-    axes.plot([5.0, 5.0, 0.4], [0.55, 0.2, 0.2], color=LINE_COLOR, linewidth=1.2)
-    ys = [-index - 0.4 for index in range(len(SPLITS))]
-    axes.plot([0.4, 0.4], [0.2, ys[-1]], color=LINE_COLOR, linewidth=1.2)
-    for (condition, split), y in zip(SPLITS, ys):
-        axes.plot([0.4, 0.7], [y, y], color=LINE_COLOR, linewidth=1.2)
-        axes.add_patch(plt.Rectangle((0.7, y - 0.35), 3.8, 0.7, facecolor=BOX_FACE, edgecolor='none'))
-        axes.text(2.6, y, condition, ha='center', va='center', fontsize=font)
-        axes.annotate('', xy=(5.4, y), xytext=(4.6, y),
-                      arrowprops=dict(arrowstyle='-|>', color=LINE_COLOR, linewidth=1.2))
-        axes.add_patch(plt.Rectangle((5.5, y - 0.35), 4.3, 0.7, facecolor='#e6f2ee', edgecolor='none'))
-        axes.text(7.65, y, split, ha='center', va='center', fontsize=font)
-    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig2-split-design')
-    plt.close(figure)
-    return path
-
-
 def draw_learning_curves(output_folder: pathlib.Path) -> pathlib.Path:
-    """Draw Fig 3: learning curves of an overfitted and an underfitted model.
+    """Draw Fig 2: learning curves of an overfitted and an underfitted model.
 
     Returns the path of the saved figure.
     """
     figure = _match_fig1_text(build=_build_learning_curves, width=CURVES_FIGSIZE[0])
-    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig3-learning-curves')
+    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig2-learning-curves')
     plt.close(figure)
     return path
 
 
 def _build_learning_curves(scale: float) -> plt.Figure:
-    """Build the figure of Fig 3 with the fonts at the given scale, without saving it."""
+    """Build the figure of Fig 2 with the fonts at the given scale, without saving it."""
     _apply_fonts(scale=scale)
     figure, panes = plt.subplots(1, len(CURVES), figsize=CURVES_FIGSIZE)
     sizes = np.linspace(0.0, 1.0, 200)
@@ -237,18 +206,18 @@ def _build_learning_curves(scale: float) -> plt.Figure:
 
 
 def draw_input_regions(output_folder: pathlib.Path) -> pathlib.Path:
-    """Draw Fig 4: an input outside the training data by range, combination, and density.
+    """Draw Fig 3: an input outside the training data by range, combination, and density.
 
     Returns the path of the saved figure.
     """
     figure = _match_fig1_text(build=_build_input_regions, width=REGIONS_FIGSIZE[0])
-    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig4-input-regions')
+    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig3-input-regions')
     plt.close(figure)
     return path
 
 
 def _build_input_regions(scale: float) -> plt.Figure:
-    """Build the figure of Fig 4 with the fonts at the given scale, without saving it."""
+    """Build the figure of Fig 3 with the fonts at the given scale, without saving it."""
     _apply_fonts(scale=scale)
     figure, panes = plt.subplots(1, 3, figsize=REGIONS_FIGSIZE)
     panels = (('(a) Range', RANGE_POINTS, RANGE_NEW),
@@ -291,7 +260,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog=pathlib.Path(__file__).name,
         description=f"{pathlib.Path(__file__).name} {__version__}\n"
-                    f"Draw Fig 1 to Fig 4 of model-validation-considerations-ko.md.",
+                    f"Draw Fig 1 to Fig 3 of model-validation-considerations-ko.md.",
         formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('-v', '--version', action='version', version=__version__)
     parser.add_argument('--output-folder', type=pathlib.Path, required=True,
@@ -305,7 +274,6 @@ def parse_args() -> argparse.Namespace:
 if __name__ == '__main__':
     arguments = parse_args()
     for written in (draw_category_tree(output_folder=arguments.output_folder),
-                    draw_split_design(output_folder=arguments.output_folder),
                     draw_learning_curves(output_folder=arguments.output_folder),
                     draw_input_regions(output_folder=arguments.output_folder)):
         print(f"wrote {written}")

@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 13 | Created: 2026-12-06 | Updated: 2026-12-07 07:03 CST
+Version 14 | Created: 2026-12-06 | Updated: 2026-12-07 07:04 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -71,15 +71,6 @@ Table 1. Key question of each category
 
 Evaluation Integrity 의 다섯 항목이 어긋나면 점수 자체가 deploy 뒤 성능의 추정값이 아니므로, Generalization Capability 와 Performance Reliability 의 항목은 Evaluation Integrity 를 통과한 split 과 점수 위에서 확인한다.
 
-Validation split 은 data 구조와 deploy 뒤 입력에 따라 아래 [Fig 2](#fig-2) 처럼 고른다.
-
-<img src="model-validation-considerations-ko_fig/fig2-split-design.svg" width="700" style="max-width: 100%;" alt="Fig 2">
-
-<a id="fig-2"></a>
-Fig 2. Selection of the validation split by data structure
-
-왼쪽은 data 구조나 deploy 뒤 입력의 조건이고, 오른쪽은 그 조건에서 쓰는 split 이다. 조건이 여럿이면 split 을 함께 쓰며, group 과 class imbalance 가 함께 있으면 `StratifiedGroupKFold` 를 쓰는 것이 그 예이다.
-
 ### 3.1 Comparison
 
 열네 항목을 막는 실패와 확인 방법으로 견주면 아래 Table 2 이다.
@@ -143,16 +134,18 @@ Sampling and split design 의 확인은 split 이 data 의 생성 구조와 맞�
 
 Table 3. Split method for each data structure
 
-| Data structure              | Split                  | Reason                                   |
-| :-------------------------: | :--------------------: | :--------------------------------------: |
-| 드문 class 가 있는 분류     | `StratifiedKFold`      | fold 마다 전체 data 의 class 비율을 유지 |
-| 같은 group 의 행이 여럿     | `GroupKFold`           | 한 group 의 행을 한 fold 에만 둠         |
-| group 과 드문 class 가 함께 | `StratifiedGroupKFold` | group 을 유지하면서 class 비율을 맞춤    |
-| group 이 몇 개뿐임          | `LeaveOneGroupOut`     | group 하나를 통째로 hold out             |
-| 시간 순서가 있음            | `TimeSeriesSplit`      | 과거로 학습하고 미래를 예측              |
-| 공간, 계층 구조가 있음      | block cross-validation | block 을 통째로 hold out                 |
+| Data structure                           | Split                                  | Reason                                      |
+| :--------------------------------------: | :------------------------------------: | :-----------------------------------------: |
+| 행이 독립이고 같은 분포에서 나옴         | `KFold`                                | 행을 무작위로 fold 에 나눔                  |
+| 드문 class 가 있는 분류                  | `StratifiedKFold`                      | fold 마다 전체 data 의 class 비율을 유지    |
+| 같은 group 의 행이 여럿                  | `GroupKFold`                           | 한 group 의 행을 한 fold 에만 둠            |
+| group 과 드문 class 가 함께              | `StratifiedGroupKFold`                 | group 을 유지하면서 class 비율을 맞춤       |
+| group 이 몇 개뿐임                       | `LeaveOneGroupOut`                     | group 하나를 통째로 hold out                |
+| 시간 순서가 있음                         | `TimeSeriesSplit`                      | 과거로 학습하고 미래를 예측                 |
+| 공간, 계층 구조가 있음                   | block cross-validation                 | block 을 통째로 hold out                    |
+| deploy 뒤 입력이 training 범위 밖에 있음 | predictor-space block cross-validation | predictor space 의 block 을 통째로 hold out |
 
-`StratifiedKFold`, `GroupKFold`, `StratifiedGroupKFold`, `LeaveOneGroupOut`, `TimeSeriesSplit` 은 scikit-learn 이 주는 split 이다 [[3](#ref-3)]. 한 data 에 구조가 여럿이면 Table 3 의 행을 함께 따른다.
+`KFold`, `StratifiedKFold`, `GroupKFold`, `StratifiedGroupKFold`, `LeaveOneGroupOut`, `TimeSeriesSplit` 은 scikit-learn 이 주는 split 이다 [[3](#ref-3)]. 한 data 에 구조가 여럿이면 Table 3 의 행을 함께 따른다.
 
 Roberts 등은 시간, 공간, 계층, 계통 구조가 있는 data 에서 random cross-validation 이 예측 오차를 낮게 추정하며, residual 에 상관이 보이지 않아도 의존 구조가 있으면 block cross-validation 을 쓰라고 권했다 [[6](#ref-6)]. 같은 논문은 block 으로 나누면 evaluation fold 에 training 범위 밖 입력이 늘어, deploy 뒤 입력이 training 범위 안에 있을 때는 오차를 실제보다 높게 추정할 수 있다고 보았다 [[6](#ref-6)]. 그러므로 split 은 deploy 뒤 입력이 training 입력과 어떤 관계인지에 맞추어 고른다.
 
@@ -238,17 +231,17 @@ Table 5. Method and purpose for overfitting and underfitting
 | Nested CV           | model selection bias 를 뺀 성능 추정                      |
 | Independent holdout | 최종 model 의 일반화 성능 추정                            |
 
-Validation curve 는 hyperparameter 하나의 값에 따라 두 점수를 그리며, 어느 값에서 underfitting 이나 overfitting 이 되는지 보인다. Learning curve 는 training data 의 크기에 따라 두 오차를 그린다. Learning curve 의 두 꼴은 아래 [Fig 3](#fig-3) 이다.
+Validation curve 는 hyperparameter 하나의 값에 따라 두 점수를 그리며, 어느 값에서 underfitting 이나 overfitting 이 되는지 보인다. Learning curve 는 training data 의 크기에 따라 두 오차를 그린다. Learning curve 의 두 꼴은 아래 [Fig 2](#fig-2) 이다.
 
-<img src="model-validation-considerations-ko_fig/fig3-learning-curves.svg" width="700" style="max-width: 100%;" alt="Fig 3">
+<img src="model-validation-considerations-ko_fig/fig2-learning-curves.svg" width="700" style="max-width: 100%;" alt="Fig 2">
 
-<a id="fig-3"></a>
-Fig 3. Learning curves of an overfitted and an underfitted model
+<a id="fig-2"></a>
+Fig 2. Learning curves of an overfitted and an underfitted model
 
 - (a) Overfitting: training 오차가 작고, validation 오차와의 차이 $G(n)$ 이 크다.
 - (b) Underfitting: 두 오차가 모두 크고, $G(n)$ 이 작다.
 
-Fig 3 은 곡선의 꼴만 보인 schematic 이며, 축의 값은 없다. scikit-learn 의 예에서 두 점수가 data 를 늘려도 낮은 값으로 모이면 data 를 더 모아도 얻을 것이 적고, data 가 적을 때 training 점수가 validation 점수보다 훨씬 높으면 data 를 더하면 일반화가 좋아질 가능성이 크다 [[14](#ref-14)]. 두 곡선으로는 overfitting 과 underfitting 의 가능성을 진단하며, 보고할 성능 추정값은 꼭지 4.3 의 nested cross-validation 이나 독립 holdout set 에서 얻는다.
+Fig 2 는 곡선의 꼴만 보인 schematic 이며, 축의 값은 없다. scikit-learn 의 예에서 두 점수가 data 를 늘려도 낮은 값으로 모이면 data 를 더 모아도 얻을 것이 적고, data 가 적을 때 training 점수가 validation 점수보다 훨씬 높으면 data 를 더하면 일반화가 좋아질 가능성이 크다 [[14](#ref-14)]. 두 곡선으로는 overfitting 과 underfitting 의 가능성을 진단하며, 보고할 성능 추정값은 꼭지 4.3 의 nested cross-validation 이나 독립 holdout set 에서 얻는다.
 
 ### 5.2 Extrapolation Capability
 
@@ -258,12 +251,12 @@ Extrapolation capability 의 확인은 training 입력 범위 밖의 입력에�
 2. Predictor 마다는 범위 안이지만 그 값의 조합이 training data 에 없음.
 3. 범위와 조합은 training data 안에 있지만 주변에 training 행이 드묾.
 
-세 경우는 아래 [Fig 4](#fig-4) 이다.
+세 경우는 아래 [Fig 3](#fig-3) 이다.
 
-<img src="model-validation-considerations-ko_fig/fig4-input-regions.svg" width="700" style="max-width: 100%;" alt="Fig 4">
+<img src="model-validation-considerations-ko_fig/fig3-input-regions.svg" width="700" style="max-width: 100%;" alt="Fig 3">
 
-<a id="fig-4"></a>
-Fig 4. Three cases of an input outside the training data
+<a id="fig-3"></a>
+Fig 3. Three cases of an input outside the training data
 
 세 panel 의 가로축 $x_1$ 과 세로축 $x_2$ 는 두 predictor 이다. 점선 상자는 predictor 마다의 training 범위이고, 회색 점은 training data, 빨간 점은 새 입력이다.
 
