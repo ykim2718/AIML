@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 28 | Created: 2026-12-06 | Updated: 2026-12-06 17:58 CST
+Version 29 | Created: 2026-12-06 | Updated: 2026-12-06 18:02 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -280,18 +280,19 @@ Table 3. Wafer profile model PSM table
 
 P3 는 학습 기간 이후 wafer 에서 성능이 떨어지는 문제를 바뀌는 대상에 따라 세 유형으로 나눈다. P(x) 는 입력 분포, P(y | x) 는 x 가 주어졌을 때 y 의 조건부 분포이며, 세 유형은 아래 Table 4 이다.
 
-Table 4. Distribution shift and extrapolation
+Table 4. Distribution shift type
 
-| Problem Type    | P(x) | P(y \| x) | Input Range  |
-| :-------------: | :--: | :--------: | :----------: |
-| Covariate Shift | 변함 | 유지       | 학습 범위 안 |
-| Concept Drift   | 무관 | 변함       | 학습 범위 안 |
-| Extrapolation   | 무관 | 무관       | 학습 범위 밖 |
+<table>
+<tr><th align="center" colspan="2">Problem Type</th><th align="center">P(x)</th><th align="center">P(y | x)</th><th align="center">Input Range</th></tr>
+<tr><td align="center" rowspan="2">Covariate Shift</td><td align="center">Interpolation</td><td align="center">변함</td><td align="center">유지</td><td align="center">학습 범위 안</td></tr>
+<tr><td align="center">Extrapolation</td><td align="center">변함</td><td align="center">유지</td><td align="center">학습 범위 밖</td></tr>
+<tr><td align="center" colspan="2">Concept Drift</td><td align="center">무관</td><td align="center">변함</td><td align="center">학습 범위 안</td></tr>
+</table>
 
-- Covariate shift 는 x-y 관계가 그대로이고 입력 분포만 바뀐 것이어서, 학습 데이터 안에서 새 입력 분포와 닮은 샘플에 가중을 주어 보정한다 (P3-1).
+- Interpolation 은 x-y 관계가 그대로이고 입력 분포가 학습 범위 안에서 바뀐 covariate shift 여서, 학습 데이터 안에서 새 입력 분포와 닮은 샘플에 가중을 주어 보정한다 (P3-1).
+- Extrapolation 은 입력 분포가 학습 데이터가 덮지 않은 범위로 바뀐 covariate shift 이다. 그 범위에는 가중을 줄 학습 샘플이 없어 interpolation 의 보정이 통하지 않으므로, 입력을 학습 범위로 되돌리거나 물리 관계로 외삽한다 (P3-6, P3-7).
 - Concept drift 는 같은 x 에서 y 의 분포가 바뀐 것이어서, 최근 관계, 장비 상태별 관계, 시간에 따라 변하는 계수, 기간 사이에 유지되는 관계로 대응한다 (P3-2, P3-3, P3-4, P3-5).
-- Extrapolation 은 분포 변화와 무관하게 학습 데이터가 덮지 않은 입력 범위에서 예측하는 문제이다. 그 범위에는 가중을 줄 학습 샘플이 없어 covariate shift 의 보정이 통하지 않으므로, 입력을 학습 범위로 되돌리거나 물리 관계로 외삽한다 (P3-6, P3-7).
-- 유형은 학습 기간 이후 wafer 의 x 와 잔차로 가린다. x 가 학습 범위 밖이면 extrapolation 이다. x 가 학습 범위 안이면, 같은 x 범위에서 학습 기간과 잔차가 같을 때 covariate shift, 달라질 때 concept drift 이다.
+- 유형은 학습 기간 이후 wafer 의 x 와 잔차로 가린다. x 가 학습 범위 밖이면 extrapolation 이다. x 가 학습 범위 안이면, 같은 x 범위에서 학습 기간과 잔차가 같을 때 interpolation, 달라질 때 concept drift 이다.
 
 분포 변화의 유형과 시간에 따른 변화 양상은 아래 [Fig 3](#fig-3) 이다.
 
