@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 30 | Created: 2026-12-06 | Updated: 2026-12-06 18:05 CST
+Version 31 | Created: 2026-12-06 | Updated: 2026-12-06 18:07 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -35,7 +35,7 @@ Version 30 | Created: 2026-12-06 | Updated: 2026-12-06 18:05 CST
 - 이 문서는 wafer profile model 의 R² score 가 목표에 못 미치는 원인 가설을 Data와 Model 측면의 Problem Statement 로 나누고, Problem 마다 해결 방법과 model 후보를 근거 수준 (evidence level) 과 출처와 함께 정리한 PSM 표를 제공한다.
 - P1, P2, P3 는 데이터 측면의 가설이고, P4 와 P5 는 model 측면의 가설이다.
 - P1 (Input Information Insufficiency) 은 새 센서나 공정 데이터를 더해야 풀리므로 Solution 을 두지 않는다.
-- P2 (Insufficient Input Information Utilization) 에는 입력에 남은 정보를 쓰는 Solution 5 개, P3 (Distribution Shift & Extrapolation) 에는 covariate shift, concept drift, extrapolation 에 나누어 대응하는 Solution 7 개를 둔다.
+- P2 (Insufficient Input Information Utilization) 에는 입력에 남은 정보를 쓰는 Solution 5 개, P3 (Distribution Shift) 에는 covariate shift, concept drift, extrapolation 에 나누어 대응하는 Solution 7 개를 둔다.
 - P4 (Inefficient Output Representation) 에는 M 개 위치를 적은 수의 공통 표현으로 묶는 Solution 6 개, P5 (Insufficient Output Dependency Modeling) 에는 y 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 학습하는 Solution 5 개를 둔다.
 - 예측 M 개의 합을 0 으로 맞추는 zero-sum projection 은 모든 model 에 공통으로 적용하는 output constraint 로 따로 둔다.
 - Solution 하나에는 model 후보를 하나 이상 둔다.
@@ -70,7 +70,7 @@ Table 2. Problem statement
 | :-: | :--------------------------: | :---------------: |
 | P1  | Input Information Insufficiency | 입력 x 자체에 y 를 설명할 정보가 없어, 어떤 feature 와 model 로도 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
 | P2  | Insufficient Input Information Utilization | 입력 x 에 정보가 있지만 상관 기준 feature 선택, 선형 model, 요약 통계 feature 로는 그 정보를 다 쓰지 못해, x 로 설명되는 신호가 작은 위치 (가장자리 위치 등) 의 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
-| P3  | Distribution Shift & Extrapolation | 학습 기간 이후 입력 분포 P(x) 가 바뀌거나 (covariate shift), x-y 관계 P(y \| x) 가 바뀌거나 (concept drift), 입력이 학습 데이터가 덮지 않은 범위로 나가 (extrapolation), 학습 기간 이후 wafer 의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
+| P3  | Distribution Shift | 학습 기간 이후 입력 분포 P(x) 가 바뀌거나 (covariate shift), x-y 관계 P(y \| x) 가 바뀌거나 (concept drift), 입력이 학습 데이터가 덮지 않은 범위로 나가 (extrapolation), 학습 기간 이후 wafer 의 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (데이터 측면) |
 | P4  | Inefficient Output Representation | M 개 위치를 정보를 나누지 않는 독립 회귀로 풀어 계수 Mp 개를 따로 추정해, 위치별 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
 | P5  | Insufficient Output Dependency Modeling | 학습 손실을 y 마다 독립으로 계산해 y 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 보지 않아, profile 단위 R² score &lt;현재값&gt; 이 목표 &lt;목표값&gt; 에 못 미친다 (model 측면) |
 
