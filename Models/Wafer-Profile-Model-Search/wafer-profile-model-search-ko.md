@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 39 | Created: 2026-12-06 | Updated: 2026-12-06 22:25 CST
+Version 40 | Created: 2026-12-06 | Updated: 2026-12-06 22:35 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -337,6 +337,8 @@ Fig 4. Shared output representation and output relationship modeling
 - (a) 의 순서는 Input x → Model → Shared latent factors → ŷ 이다. Model 이 x 로 score K 개를 예측하고, 그 K 개를 기저로 M 개 위치에 되돌린다 (Table 1 의 Kp). Model 을 shared latent factors 뒤에 두면 입력 x 를 먼저 압축하는 P2-1 이 된다.
 - (a) 에서 위치마다 score K 개에 그 위치의 기저 값을 곱해 더하면 그 위치의 예측 ŷ<sub>j</sub> 가 된다. 기저는 학습 때 정해 두고 예측 때는 바꾸지 않으므로, 새 wafer 에서는 model 이 x 로 score K 개만 예측하면 M 개 위치의 예측이 모두 나온다. 기저는 P4-1 PCA 에서 학습 데이터 y 의 주성분, P4-2 에서 Zernike 나 RBF 같은 원판 위 함수, P4-3 RRR 에서 B = UV<sup>T</sup> 의 V 이다.
 - (b) P5 는 측정 위치를 노드로, 위치 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 연결로 두고 학습한다. 노드의 배치는 개념도이며 실제 측정 위치가 아니다.
+- (b) 의 순서는 Input x → Model → 측정 위치 graph → ŷ 이다. Model 이 x 로 M 개 위치를 예측할 때, 위치 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 예측에 반영하거나 그 관계를 지키도록 학습한다. 위치 사이 관계를 model 앞 입력 쪽에 두면 센서를 노드로 두는 P2-5 가 된다.
+- (b) 에서 위치 사이 관계가 들어가는 곳은 후보마다 다르다. P5-1 은 위치 사이 공분산 kernel 로, P5-2 는 이웃 graph 의 정보 전달로, P5-3 은 앞 위치의 예측값을 다음 위치의 입력으로 넣어, 예측 때 이웃 위치의 정보가 ŷ<sub>j</sub> 에 들어간다. P5-4 와 P5-5 는 학습 손실에 L<sub>diff</sub> 와 L<sub>shape</sub> 를 더해 학습 때만 관계를 쓰므로, 예측 때는 model 이 x 로 M 개 위치를 바로 예측한다.
 
 ### 5.4 Output Constraint
 
