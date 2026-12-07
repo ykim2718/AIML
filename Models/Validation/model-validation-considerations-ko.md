@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 0 | Created: 2026-12-06 | Updated: 2026-12-06 21:48 CST
+Version 1 | Created: 2026-12-06 | Updated: 2026-12-06 21:56 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -97,17 +97,17 @@ Fig 2. Hierarchy of split methods by the assumption each level drops
 
 Table 1. Failure, check, and setting of each consideration
 
-| Consideration               | Failure it prevents                            | Check                                             | Setting                                                 |
-| :-------------------------: | :--------------------------------------------: | :-----------------------------------------------: | :-----------------------------------------------------: |
-| Data Leakage                | evaluation 정보가 training 에 들어감           | 모든 data 의존 단계를 fold 안에서 fit             | `Pipeline` 을 `cross_val_score` 에 넣음                 |
-| Sampling                    | split 이 data 구조와 어긋남                    | class, group, 시간 구조에 맞춘 split              | `StratifiedKFold`,<br>`GroupKFold`,<br>`TimeSeriesSplit` |
-| Overfitting                 | parameter 와 model selection 이 data 에 맞춰짐 | training 과 validation 오차의 차이, nested CV     | inner loop 에서 tuning, outer loop 에서 추정            |
-| Extrapolation Capability    | training 범위 밖 입력의 오차를 모름            | predictor-space block CV, AOA                     | training DI 의 0.95 quantile 을 문턱값으로 씀           |
-| Distribution Shift          | deploy 뒤 입력 분포가 바뀜                     | training 입력과 production 입력의 two-sample test | feature 별 KS test 와 Bonferroni 보정                   |
-| Calibration                 | 예측 확률이 실제 빈도와 다름                   | reliability diagram, ECE                          | temperature scaling, Platt scaling, isotonic regression |
-| Subgroup Performance        | 평균 점수가 subgroup 의 실패를 가림            | subgroup 별 지표                                  | subgroup 열을 정해 지표를 나누어 계산                   |
-| Uncertainty of the Estimate | 점수 차이가 우연인지 모름                      | 신뢰구간, 통계 검정                               | nested CV 신뢰구간, 5×2 cv test                         |
-| Test Set Reuse              | test set 이 선택에 쓰여 점수가 낙관적          | test set 은 마지막에 한 번만 씀                   | 새로 모은 test set 으로 다시 확인                       |
+| Consideration                   | Failure it prevents                            | Check                                             | Setting                                                  |
+| :-----------------------------: | :--------------------------------------------: | :-----------------------------------------------: | :------------------------------------------------------: |
+| 4. Data Leakage                 | evaluation 정보가 training 에 들어감           | 모든 data 의존 단계를 fold 안에서 fit             | `Pipeline` 을 `cross_val_score` 에 넣음                  |
+| 5. Sampling                     | split 이 data 구조와 어긋남                    | class, group, 시간 구조에 맞춘 split              | `StratifiedKFold`,<br>`GroupKFold`,<br>`TimeSeriesSplit` |
+| 6. Overfitting                  | parameter 와 model selection 이 data 에 맞춰짐 | training 과 validation 오차의 차이, nested CV     | inner loop 에서 tuning, outer loop 에서 추정             |
+| 7. Extrapolation Capability     | training 범위 밖 입력의 오차를 모름            | predictor-space block CV, AOA                     | training DI 의 0.95 quantile 을 문턱값으로 씀            |
+| 8.1 Distribution Shift          | deploy 뒤 입력 분포가 바뀜                     | training 입력과 production 입력의 two-sample test | feature 별 KS test 와 Bonferroni 보정                    |
+| 8.2 Calibration                 | 예측 확률이 실제 빈도와 다름                   | reliability diagram, ECE                          | temperature scaling, Platt scaling, isotonic regression  |
+| 8.3 Subgroup Performance        | 평균 점수가 subgroup 의 실패를 가림            | subgroup 별 지표                                  | subgroup 열을 정해 지표를 나누어 계산                    |
+| 8.4 Uncertainty of the Estimate | 점수 차이가 우연인지 모름                      | 신뢰구간, 통계 검정                               | nested CV 신뢰구간, 5×2 cv test                          |
+| 8.5 Test Set Reuse              | test set 이 선택에 쓰여 점수가 낙관적          | test set 은 마지막에 한 번만 씀                   | 새로 모은 test set 으로 다시 확인                        |
 
 Data Leakage 와 Sampling 이 Table 1 의 맨 위에 있다. 두 항목이 어긋난 채 얻은 점수는 그 아래 항목을 모두 통과해도 deploy 뒤에 재현되지 않는다.
 
