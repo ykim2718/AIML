@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 14 | Created: 2026-12-06 | Updated: 2026-12-07 07:04 CST
+Version 15 | Created: 2026-12-06 | Updated: 2026-12-07 07:05 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -46,9 +46,11 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 
 ## 2. Summary
 
-- Validation 점수는 evaluation data 가 학습과 model 선택에 쓰이지 않았고 split 이 data 의 class, group, 시간 구조를 따를 때 deploy 뒤 성능의 추정값이 되며, 이 조건은 data leakage, sampling and split design, model selection bias and test set reuse, baseline comparison, time-series checks 의 다섯 항목으로 확인한다.
-- Generalization Capability 는 learning curve 와 validation curve, predictor-space block cross-validation 과 area of applicability (AOA), shift 종류별 검정, corruption 을 준 입력의 평가로 확인한다.
-- Performance Reliability 는 subgroup 별 지표, residual 분석, random seed 와 split 을 바꾼 반복, 성능 추정값의 신뢰구간, calibration 과 prediction interval 의 coverage 로 확인한다.
+1. Deploy 전 validation guideline 은 Evaluation Integrity, Generalization Capability, Performance Reliability 세 범주의 열네 항목으로 이루어진다.
+    - Validation 점수는 evaluation data 가 학습과 model 선택에 쓰이지 않았고 split 이 data 의 class, group, 시간 구조를 따를 때 deploy 뒤 성능의 추정값이 되며, 이 조건은 data leakage, sampling and split design, model selection bias and test set reuse, baseline comparison, time-series checks 의 다섯 항목으로 확인한다.
+    - Generalization Capability 는 learning curve 와 validation curve, predictor-space block cross-validation 과 area of applicability (AOA), shift 종류별 검정, corruption 을 준 입력의 평가로 확인한다.
+    - Performance Reliability 는 subgroup 별 지표, residual 분석, random seed 와 split 을 바꾼 반복, 성능 추정값의 신뢰구간, calibration 과 prediction interval 의 coverage 로 확인한다.
+2. 열네 항목은 모두 가정, 설정값, 깨지는 조건, 만나는 자리의 같은 형식으로 적었고, 시계열 data 는 look-ahead bias 를 찾는 세 절차와 ADF test 와 KPSS test 를 함께 쓴 stationarity 판정으로 확인한다.
 
 ## 3. Taxonomy and its Hierarchy
 
