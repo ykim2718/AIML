@@ -1,5 +1,5 @@
 # Wafer Profile Model Search
-Version 36 | Created: 2026-12-06 | Updated: 2026-12-06 21:38 CST
+Version 37 | Created: 2026-12-06 | Updated: 2026-12-06 22:12 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -334,6 +334,7 @@ P4 와 P5 가 학습하는 대상은 아래 [Fig 4](#fig-4) 이다.
 Fig 4. Shared output representation and output relationship modeling
 
 - (a) P4 는 입력 x 에서 공통 표현 K 개 (shared latent factors) 를 구하고, 예측 ŷ ∈ R^M 의 M 개 위치를 그 K 개로 함께 예측한다.
+- (a) 의 순서는 Input x → Model → Shared latent factors → ŷ 이다. Model 이 x 로 score K 개를 예측하고, 그 K 개를 기저로 M 개 위치에 되돌린다 (Table 1 의 Kp). Model 을 shared latent factors 뒤에 두면 입력 x 를 먼저 압축하는 P2-1 이 된다.
 - (b) P5 는 측정 위치를 노드로, 위치 사이 관계 (이웃 차이, profile 모양, 합 = 0) 를 연결로 두고 학습한다. 노드의 배치는 개념도이며 실제 측정 위치가 아니다.
 
 ### 5.4 Output Constraint
