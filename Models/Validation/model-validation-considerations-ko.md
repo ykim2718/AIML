@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 24 | Created: 2026-12-06 | Updated: 2026-12-07 12:20 CST
+Version 25 | Created: 2026-12-06 | Updated: 2026-12-07 12:34 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -64,7 +64,7 @@ Validation 에서 고려할 항목은 evaluation integrity, adaptivity gap, trai
 
 식 (1) 에서 $L_A$ 는 학습한 model 의 loss 를 유한 집합 $A$ 에서 잰 평균이거나, 분포 $A$ 에서 새로 뽑은 입력에서 잰 기댓값이다. $S_{\mathrm{train}}$ 은 training data, $S$ 는 model 을 고르고 점수를 낸 validation data, $D$ 는 개발에 쓴 data 의 분포, $D'$ 는 deploy 뒤 입력의 분포, $S'$ 는 deploy 뒤 입력의 집합이다. Recht 등의 정의로 adaptivity gap 은 model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도, distribution gap 은 두 분포에서 population loss 의 차이, generalization gap 은 유한 표본 $S'$ 의 loss 가 population loss 에서 벗어난 정도이다 [[1](#ref-1)]. 이 generalization gap 은 흔히 같은 이름으로 부르는 training 오차와 validation 오차의 차이와 다른 양이며, 이 문서는 그 차이를 train-validation gap 이라 부른다.
 
-나머지 두 범주인 evaluation integrity 와 performance reliability 는 식 (1) 밖에 둔다. Evaluation integrity 는 $L_S$ 를 $L_D$ 의 추정값으로 읽을 수 있게 하는 평가 절차의 조건이다. Data leakage 와 data 구조에 맞지 않는 split 은 test set 에 맞춘 선택 없이도 $L_S$ 를 $L_D$ 에서 벗어나게 하므로, 그 크기는 값으로는 식 (1) 의 둘째 항에 들지만 Recht 등의 adaptivity gap 과 원인이 다르다. Performance reliability 는 평균 loss 가 같아도 subgroup, 입력, 예측 확률마다 달라지는 loss 이다. 식 (1) 의 모든 항은 평균 loss 의 차이이므로, 전체 표본에서 $L_{D'}$ 를 정확하게 추정해도 subgroup 하나의 loss 는 클 수 있으며, 이 경우는 어느 항에도 드러나지 않는다.
+식 (1) 의 네 범주와 나머지 두 범주는 확인하는 대상이 달라서 구분한다. 식 (1) 의 네 항은 모두 $L_A$ 두 개의 차이이고, $L_A$ 는 집합이나 분포 하나 전체에서 잰 평균 loss 이므로, 각 항은 두 집합이나 분포 사이에서 평균 loss 가 얼마나 다른지를 값 하나로 준다. Evaluation integrity 는 그 값을 재는 평가 절차가 $L_S$ 를 $L_D$ 의 추정값으로 읽을 수 있게 하는지를 확인한다. Data leakage 와 data 구조에 맞지 않는 split 이 $L_S$ 를 $L_D$ 에서 벗어나게 한 크기는 값으로는 식 (1) 의 둘째 항에 들지만, Recht 등의 adaptivity gap 은 test set 에 맞춘 선택에서 생긴 차이만 가리키므로 원인이 다르다 [[1](#ref-1)]. Baseline Comparison 과 Model Stability 는 두 loss 의 차이가 아니라 $L_S$ 와 견줄 기준 점수와 $L_S$ 의 퍼짐을 본다. Performance reliability 는 평균 loss 하나에 드러나지 않는, subgroup, 입력, 예측 확률마다 달라지는 loss 를 확인한다. 전체 표본에서 $L_{D'}$ 를 정확하게 추정해도 subgroup 하나의 loss 는 클 수 있으며, 평균 loss 의 차이인 네 항 어디에도 이 경우는 드러나지 않는다.
 
 아래 다섯 가지는 이 문서의 자체 제안이며, 문헌에 근거가 없다.
 
