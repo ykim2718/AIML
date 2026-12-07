@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 4 | Created: 2026-12-06 | Updated: 2026-12-06 23:26 CST
+Version 5 | Created: 2026-12-06 | Updated: 2026-12-06 23:30 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -217,7 +217,7 @@ Table 4. Method and purpose for overfitting and underfitting
 
 Validation curve 는 hyperparameter 하나의 값에 따라 두 점수를 그리며, 어느 값에서 underfitting 이나 overfitting 이 되는지 보인다. Learning curve 는 training data 의 크기에 따라 두 오차를 그린다. Learning curve 의 두 꼴은 아래 [Fig 3](#fig-3) 이다.
 
-<img src="model-validation-considerations-ko_fig/fig3-learning-curves.svg" width="800" style="max-width: 100%;" alt="Fig 3">
+<img src="model-validation-considerations-ko_fig/fig3-learning-curves.svg" width="700" style="max-width: 100%;" alt="Fig 3">
 
 <a id="fig-3"></a>
 Fig 3. Learning curves of an overfitted and an underfitted model
@@ -239,7 +239,7 @@ Extrapolation capability 의 확인은 training 입력 범위 밖의 입력에�
 
 세 경우는 아래 [Fig 4](#fig-4) 이다.
 
-<img src="model-validation-considerations-ko_fig/fig4-input-regions.svg" width="800" style="max-width: 100%;" alt="Fig 4">
+<img src="model-validation-considerations-ko_fig/fig4-input-regions.svg" width="700" style="max-width: 100%;" alt="Fig 4">
 
 <a id="fig-4"></a>
 Fig 4. Three cases of an input outside the training data
