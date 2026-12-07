@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 8 | Created: 2026-12-06 | Updated: 2026-12-06 23:54 CST
+Version 9 | Created: 2026-12-06 | Updated: 2026-12-07 06:08 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -35,11 +35,11 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 
 1. 개발을 마친 model 을 deploy 전에 확인할 검증 항목을 평가 절차 (Evaluation Integrity), 관측하지 않은 data 에서의 예측 (Generalization Capability), 점수와 예측의 신뢰도 (Performance Reliability) 의 세 범주로 나누어 정한다.
 2. 항목마다 가정, 설정값, 깨지는 조건, 만나는 자리를 같은 형식으로 적어, 확인 절차를 그대로 따라 할 수 있게 한다.
+    - 시계열 data 에만 해당하는 check (stationarity, look-ahead bias 의 세부 절차) 도 같은 형식으로 다룬다.
 3. 항목마다 합격 기준을 평가 전에 정하고 측정값과 판정을 기록하는 checklist 양식을 정해, deploy 여부를 그 기록으로 판정하게 한다.
 
 **Non-Goal**:
 
-- 시계열 data 에만 해당하는 check (stationarity, look-ahead bias 의 세부 절차) 는 다루지 않는다.
 - Model family 별 algorithm 선택과 hyperparameter 값은 다루지 않는다.
 - 평가 지표가 과제에 맞는지 (metric suitability) 는 다루지 않는다.
 - 예측값이 물리 제약을 지키는지 (physical consistency) 는 다루지 않는다.
