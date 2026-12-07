@@ -1,6 +1,6 @@
 """Draw the figures of model-validation-considerations-ko.md.
 
-Fig 1 shows the three categories of the considerations and the items under each.
+Fig 1 shows the four categories of the considerations and the items under each.
 Fig 2 shows schematic learning curves of an overfitted and an underfitted model.
 Fig 3 shows the three cases of an input outside the training data: range, combination, and density.
 Each figure is saved as svg or png, whichever file is smaller, and the other format is removed.
@@ -10,7 +10,7 @@ Changelog:
     0.2.0: removed the split design figure; its content moved to Table 3 of the document.
 """
 __author__ = 'yRocket'
-__version__ = "0.2.0+20261207"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.2.1+20261207"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 
 import argparse
 import pathlib
@@ -34,15 +34,13 @@ COLORS: dict = {'train': TABLEAU['tab:blue'], 'validation': TABLEAU['tab:red'],
 
 TREE_FIGSIZE: tuple = (10.0, 10.0)
 CATEGORIES: dict = {
-    '1. Evaluation Integrity': ['Data Leakage', 'Sampling and Split Design',
-                                'Model Selection Bias and Test Set Reuse', 'Baseline Comparison',
-                                'Time-Series Checks'],
-    '2. Generalization Capability': ['Overfitting and Underfitting', 'Extrapolation Capability',
-                                     'Distribution Shift', 'Robustness'],
-    '3. Performance Reliability': ['Subgroup Performance', 'Residual Analysis', 'Model Stability',
-                                   'Performance Uncertainty', 'Predictive Uncertainty and Calibration'],
+    '1. Adaptivity Gap': ['Data Leakage', 'Sampling and Split Design', 'Model Selection Bias and Test Set Reuse',
+                          'Baseline Comparison', 'Time-Series Checks', 'Model Stability', 'Performance Uncertainty'],
+    '2. Train-Validation Gap': ['Overfitting and Underfitting'],
+    '3. Distribution Gap': ['Extrapolation Capability', 'Distribution Shift', 'Robustness'],
+    '4. Generalization Gap': ['Subgroup Performance', 'Residual Analysis', 'Predictive Uncertainty and Calibration'],
 }
-CATEGORY_COLORS: tuple = (TABLEAU['tab:blue'], TABLEAU['tab:green'], TABLEAU['tab:purple'])
+CATEGORY_COLORS: tuple = (TABLEAU['tab:blue'], TABLEAU['tab:orange'], TABLEAU['tab:green'], TABLEAU['tab:purple'])
 BOX_FACE: str = '#f2f4f7'
 LINE_COLOR: str = '#5d6874'
 
@@ -99,7 +97,7 @@ def _apply_fonts(scale: float) -> float:
 
 
 def draw_category_tree(output_folder: pathlib.Path) -> pathlib.Path:
-    """Draw Fig 1: the three categories as boxes with their items listed under each.
+    """Draw Fig 1: the four categories as boxes with their items listed under each.
 
     Returns the path of the saved figure.
     """
