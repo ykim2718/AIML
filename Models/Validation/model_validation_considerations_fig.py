@@ -1,6 +1,6 @@
 """Draw the figures of model-validation-considerations-ko.md.
 
-Fig 1 shows the eight categories of the considerations and the items under each.
+Fig 1 shows the eight categories of the considerations, in the order of the model development flow, and the items under each.
 Fig 2 shows schematic learning curves of an overfitted and an underfitted model.
 Fig 3 shows the three cases of a row outside the training data: range, combination, and density.
 Each figure is saved as svg or png, whichever file is smaller, and the other format is removed.
@@ -13,7 +13,7 @@ Changelog:
     0.3.0: Fig 1 is cut at its drawn pixels, with a margin on all four sides equal to its largest text size.
 """
 __author__ = 'yRocket'
-__version__ = "0.3.0+20261208"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.3.1+20261208"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 
 import argparse
 import pathlib
@@ -41,18 +41,18 @@ TREE_FIGSIZE: tuple = (10.0, 10.0)
 TREE_HEADING_RATIO: float = 1.3  # category heading size over item size
 BODY_FONT_PX: float = 16.0  # body text size of the document on GitHub
 FIG1_SHOWN_WIDTH_PX: float = 700.0  # width attribute of the Fig 1 <img> in the document
-CATEGORIES: dict = {
-    '1. Baseline Comparison': ['Baseline Comparison'],
-    '2. Evaluation Gap': ['Data Leakage', 'Sampling and Split Design', 'Time-Series Checks'],
+CATEGORIES: dict = {  # in the order of the model development flow
+    '1. Evaluation Gap': ['Data Leakage', 'Sampling and Split Design', 'Time-Series Checks'],
+    '2. Train-Validation Gap': ['Overfitting and Underfitting'],
     '3. Adaptivity Gap': ['Model Selection Bias and Test Set Reuse'],
-    '4. Train-Validation Gap': ['Overfitting and Underfitting'],
-    '5. Distribution Gap': ['Extrapolation Capability', 'Distribution Shift', 'Robustness'],
+    '4. Baseline Comparison': ['Baseline Comparison'],
+    '5. Statistical Significance': ['Model Stability'],
     '6. Generalization Gap': ['Performance Uncertainty'],
     '7. Performance Reliability': ['Subgroup Performance', 'Residual Analysis', 'Predictive Uncertainty and Calibration'],
-    '8. Statistical Significance': ['Model Stability'],
+    '8. Distribution Gap': ['Extrapolation Capability', 'Distribution Shift', 'Robustness'],
 }
-CATEGORY_COLORS: tuple = (TABLEAU['tab:brown'], TABLEAU['tab:blue'], TABLEAU['tab:orange'], TABLEAU['tab:green'],
-                          TABLEAU['tab:purple'], TABLEAU['tab:red'], TABLEAU['tab:olive'], TABLEAU['tab:cyan'])
+CATEGORY_COLORS: tuple = (TABLEAU['tab:blue'], TABLEAU['tab:green'], TABLEAU['tab:orange'], TABLEAU['tab:brown'],
+                          TABLEAU['tab:cyan'], TABLEAU['tab:red'], TABLEAU['tab:olive'], TABLEAU['tab:purple'])
 BOX_FACE: str = '#f2f4f7'
 LINE_COLOR: str = '#5d6874'
 
@@ -154,7 +154,7 @@ def _build_category_tree(text_factor: float = 1.0) -> plt.Figure:
     axes.set_xlim(0.0, 10.0)
     axes.set_ylim(-rows, 0.6)
     axes.axis('off')
-    axes.text(0.1, 0.0, 'Model Validation Considerations', ha='left', va='center',
+    axes.text(0.1, 0.0, 'Train-to-Deploy Gap Taxonomy', ha='left', va='center',
               fontsize=FONT_SIZES['axis_label'] * text_scale, fontweight='bold')
     y = -1.2
     category_ys = []
