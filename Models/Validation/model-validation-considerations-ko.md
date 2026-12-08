@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 71 | Created: 2026-12-06 | Updated: 2026-12-08 08:50 CST
+Version 72 | Created: 2026-12-06 | Updated: 2026-12-08 11:36 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -91,7 +91,7 @@ Table 1. Notation
 | $H_k$                                 | test-to-deploy gap 을 나눈 k 번째 항                                                                   |
 | $\hat L_{S_{\mathrm{valid}}}$         | 실제로 쓴 평가 절차로 잰 $S_{\mathrm{valid}}$ 의 평균 loss                                             |
 | $L_{S_{\mathrm{valid}}}$              | leakage 없이 data 구조에 맞는 split 으로 잰 $S_{\mathrm{valid}}$ 의 평균 loss                          |
-| $L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ | model 과 같은 split 으로 잰 baseline model 의 $S_{\mathrm{valid}}$ 평균 loss                           |
+| $L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ | model 과 같은 $S_{\mathrm{valid}}$ 에서 잰 baseline model 의 평균 loss                                 |
 | $g$                                   | $S'$ 의 행을 subgroup, feature 값, 예측값, 측정 순서, 예측 확률 구간 가운데 하나로 나눈 행 묶음의 번호 |
 | $M$                                   | 행 묶음의 수                                                                                           |
 | $L_{S',g}$                            | $S'$ 에서 행 묶음 $g$ 에 든 행의 평균 loss                                                             |
