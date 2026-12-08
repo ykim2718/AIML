@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 57 | Created: 2026-12-06 | Updated: 2026-12-08 02:46 CST
+Version 58 | Created: 2026-12-06 | Updated: 2026-12-08 02:48 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -100,7 +100,7 @@ Table 1. Notation
 | $n$                                   | training data 의 행 수                                                                                 |
 | $E_{\mathrm{train}}(n)$               | 행 $n$ 개로 학습한 model 을 training data 에서 잰 오차                                                 |
 | $E_{\mathrm{val}}(n)$                 | 같은 model 을 training 에 쓰지 않은 validation data 에서 잰 오차                                       |
-| $\Delta(n)$                           | validation 오차에서 training 오차를 뺀 값                                                              |
+| $E_{\mathrm{gap}}(n)$                 | validation 오차에서 training 오차를 뺀 값                                                              |
 | $J$                                   | 예측 확률 구간의 수                                                                                    |
 | $B_{j}$                               | 예측 확률이 j 번째 구간에 든 표본의 집합                                                               |
 | $N$                                   | 전체 표본 수                                                                                           |
@@ -300,10 +300,10 @@ Augmented Dickey-Fuller (ADF) test 의 귀무가설은 series 에 unit root 가 
 
 #### What
 
-Training 오차와 validation 오차를 함께 보아 overfitting 과 underfitting 을 확인한다. Training data 의 행 수가 $n$ 일 때 validation 오차에서 training 오차를 뺀 값이 $\Delta(n)$ 이며, $\Delta(n)$ 은 Fig 1 의 train-validation gap 의 부호를 바꾼 값이다.
+Training 오차와 validation 오차를 함께 보아 overfitting 과 underfitting 을 확인한다. Training data 의 행 수가 $n$ 일 때 validation 오차에서 training 오차를 뺀 값이 $E_{\mathrm{gap}}(n)$ 이며, $E_{\mathrm{gap}}(n)$ 은 Fig 1 의 train-validation gap 의 부호를 바꾼 값이다.
 
 ```math
-\Delta(n) = E_{\mathrm{val}}(n) - E_{\mathrm{train}}(n) \hspace{19em} (2)
+E_{\mathrm{gap}}(n) = E_{\mathrm{val}}(n) - E_{\mathrm{train}}(n) \hspace{19em} (2)
 ```
 
 식 (2) 에서 $E_{\mathrm{train}}(n)$ 은 행 $n$ 개로 학습한 model 을 training data 에서 잰 오차이고, $E_{\mathrm{val}}(n)$ 은 같은 model 을 training 에 쓰지 않은 validation data 에서 잰 오차이다. 이 확인은 training data 와 validation data 가 leakage 없이, data 구조를 따른 split 으로 나뉜다는 전제에서 하며, training 과 model selection 단계에서 한다.
@@ -328,25 +328,25 @@ Validation curve 는 hyperparameter 하나의 값에 따라 두 점수를 그리
 <a id="fig-3"></a>
 Fig 3. Learning curves of an overfitted and an underfitted model
 
-- (a) Overfitting: training 오차가 작고, validation 오차와의 차이 $\Delta(n)$ 이 크다.
-- (b) Underfitting: 두 오차가 모두 크고, $\Delta(n)$ 이 작다.
+- (a) Overfitting: training 오차가 작고, validation 오차와의 차이 $E_{\mathrm{gap}}(n)$ 이 크다.
+- (b) Underfitting: 두 오차가 모두 크고, $E_{\mathrm{gap}}(n)$ 이 작다.
 
 Fig 3 는 곡선의 꼴만 보인 schematic 이며, 축의 값은 없다.
 
 #### Interpretation
 
-scikit-learn 의 기준으로, 두 점수가 모두 낮으면 underfitting 이고 training 점수가 높고 validation 점수가 낮으면 overfitting 이다 [[12](#ref-12)]. 오차로 적으면 두 오차가 모두 크면 underfitting, training 오차는 작고 validation 오차가 크면 overfitting 이다. $\Delta(n)$ 이 커지는 원인은 overfitting 말고도 여럿이며, 원인과 확인 방법은 아래 Table 5 이다.
+scikit-learn 의 기준으로, 두 점수가 모두 낮으면 underfitting 이고 training 점수가 높고 validation 점수가 낮으면 overfitting 이다 [[12](#ref-12)]. 오차로 적으면 두 오차가 모두 크면 underfitting, training 오차는 작고 validation 오차가 크면 overfitting 이다. $E_{\mathrm{gap}}(n)$ 이 커지는 원인은 overfitting 말고도 여럿이며, 원인과 확인 방법은 아래 Table 5 이다.
 
 Table 5. Cause of a large difference between validation and training error and its check
 
-| Cause                               | Check                                                                   |
-| :---------------------------------: | :---------------------------------------------------------------------: |
-| Overfitting                         | validation curve 에서 hyperparameter 에 따라 $\Delta(n)$ 이 커지는지 봄 |
-| Training 과 validation 의 분포 차이 | 두 data feature 의 two-sample test                                      |
-| Sampling bias                       | split 방법을 바꾸어 점수를 견줌                                         |
-| 부족한 training data                | learning curve 에서 $n$ 이 늘 때 $\Delta(n)$ 이 줄어드는지 봄           |
+| Cause                               | Check                                                                             |
+| :---------------------------------: | :-------------------------------------------------------------------------------: |
+| Overfitting                         | validation curve 에서 hyperparameter 에 따라 $E_{\mathrm{gap}}(n)$ 이 커지는지 봄 |
+| Training 과 validation 의 분포 차이 | 두 data feature 의 two-sample test                                                |
+| Sampling bias                       | split 방법을 바꾸어 점수를 견줌                                                   |
+| 부족한 training data                | learning curve 에서 $n$ 이 늘 때 $E_{\mathrm{gap}}(n)$ 이 줄어드는지 봄           |
 
-$\Delta(n)$ 이 크다는 것만으로 overfitting 이라 판정하지 않으며, $E_{\mathrm{train}}(n)$ 의 크기와 Table 5 의 다른 원인을 함께 본다. Data leakage 는 validation 오차를 실제보다 낮추어 $\Delta(n)$ 을 작게 만들므로, $\Delta(n)$ 으로는 드러나지 않고 꼭지 5.1 의 절차로 확인한다. scikit-learn 의 예에서 두 점수가 data 를 늘려도 낮은 값으로 모이면 data 를 더 모아도 얻을 것이 적고, data 가 적을 때 training 점수가 validation 점수보다 훨씬 높으면 data 를 더하면 일반화가 좋아질 가능성이 크다 [[12](#ref-12)]. 두 곡선으로는 overfitting 과 underfitting 의 가능성을 진단하며, 보고할 성능 추정값은 model 선택에 쓰지 않은 data 로 재는 nested cross-validation 이나 독립 holdout set 에서 얻는다. Training 과 validation 의 feature 분포가 다르거나 split 이 data 구조와 어긋나면 $\Delta(n)$ 을 믿을 수 없다.
+$E_{\mathrm{gap}}(n)$ 이 크다는 것만으로 overfitting 이라 판정하지 않으며, $E_{\mathrm{train}}(n)$ 의 크기와 Table 5 의 다른 원인을 함께 본다. Data leakage 는 validation 오차를 실제보다 낮추어 $E_{\mathrm{gap}}(n)$ 을 작게 만들므로, $E_{\mathrm{gap}}(n)$ 으로는 드러나지 않고 꼭지 5.1 의 절차로 확인한다. scikit-learn 의 예에서 두 점수가 data 를 늘려도 낮은 값으로 모이면 data 를 더 모아도 얻을 것이 적고, data 가 적을 때 training 점수가 validation 점수보다 훨씬 높으면 data 를 더하면 일반화가 좋아질 가능성이 크다 [[12](#ref-12)]. 두 곡선으로는 overfitting 과 underfitting 의 가능성을 진단하며, 보고할 성능 추정값은 model 선택에 쓰지 않은 data 로 재는 nested cross-validation 이나 독립 holdout set 에서 얻는다. Training 과 validation 의 feature 분포가 다르거나 split 이 data 구조와 어긋나면 $E_{\mathrm{gap}}(n)$ 을 믿을 수 없다.
 
 ## 7. Adaptivity Gap
 
