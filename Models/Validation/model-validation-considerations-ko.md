@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 54 | Created: 2026-12-06 | Updated: 2026-12-08 02:40 CST
+Version 55 | Created: 2026-12-06 | Updated: 2026-12-08 02:41 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -55,7 +55,8 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 ## 2. Summary
 
 1. Deploy 전 validation guideline 은 evaluation gap, train-validation gap, adaptivity gap, statistical significance, generalization gap, baseline comparison, performance reliability, distribution gap 의 여덟 범주, 열네 항목으로 이루어진다.
-2. 열네 항목은 모두 What, How, Interpretation 의 세 칸으로 적어, 읽은 사람이 문서만 보고 같은 확인을 되풀이할 수 있다.
+2. 여덟 범주는 training data 에서 잰 loss 와 deploy 뒤 data 의 loss 사이의 차이를 여덟 항의 합으로 나눈 항등식의 각 항이다. 다섯 항은 이웃한 두 평균 loss 의 차이이고 세 항은 합이 0 이어서 이 항등식은 어떤 값에서도 성립하므로, 두 평균 loss 사이에 평균 loss 를 하나 더 두거나 합이 0 인 항을 더해 검증 항목을 추가할 수 있다.
+3. 열네 항목은 모두 What, How, Interpretation 의 세 칸으로 적어, 읽은 사람이 문서만 보고 같은 확인을 되풀이할 수 있다.
     - 시계열 data 의 look-ahead bias 와 stationarity 도 같은 형식으로 확인한다.
 
 ## 3. Notation
