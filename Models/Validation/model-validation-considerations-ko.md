@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 74 | Created: 2026-12-06 | Updated: 2026-12-08 12:30 CST
+Version 75 | Created: 2026-12-06 | Updated: 2026-12-08 12:31 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -158,7 +158,7 @@ L_{\mathrm{test}} - L_{\mathrm{train}} = \sum_{k=1}^{5} G_k \hspace{19em} (2)
 - **SS (Statistical Significance)**: $\sum_{r=1}^{R} \frac{1}{R} (L_{S_{\mathrm{valid}},r} - L_{S_{\mathrm{valid}}}^{(3)}(\mathrm{model}))$. 합은 0 이지만 반복마다의 차이는 0 이 아닐 수 있는, split 과 random seed 에 따른 validation loss 의 퍼짐. 평균 loss 의 차이가 이 퍼짐보다 큰지를 확인.
 - **BC (Baseline Comparison)**: $\frac{1}{2} (L_{S_{\mathrm{valid}}}^{(3)}(\mathrm{model}) - L_{S_{\mathrm{valid}}}(\mathrm{baseline})) + \frac{1}{2} (L_{S_{\mathrm{valid}}}(\mathrm{baseline}) - L_{S_{\mathrm{valid}}}^{(3)}(\mathrm{model}))$. 합은 0 이지만 두 부분은 각각 같은 split 에서 model 과 baseline model 의 두 평균 loss 차이의 절반인, model 이 baseline model 보다 나은 정도.
 
-위 식의 기호는 Table 1 이다. Statistical significance 에서 $L_{S_{\mathrm{valid}}}^{(3)}(\mathrm{model})$ 는 $R$ 개의 $L_{S_{\mathrm{valid}},r}$ 를 평균한 값이다. Evaluation gap 의 항목은 평가 절차가 $L_{S_{\mathrm{valid}}}^{(0)}(\mathrm{model})$ 를 $L_D$ 의 추정값으로 읽을 수 있게 하는지를 확인한다. Data leakage 와 deploy 를 재현하지 않은 split 이 점수를 틀리게 잰 크기는 evaluation gap 이고, adaptivity gap 은 validation data 에 맞춘 선택에서 생긴 차이만 가리킨다. BC 의 $L_{S_{\mathrm{valid}}}^{(3)}(\mathrm{model}) - L_{S_{\mathrm{valid}}}(\mathrm{baseline})$ 는 Baseline Comparison 이, SS 의 반복마다의 퍼짐은 Model Stability 가 확인한다.
+위 식의 기호는 Table 1 이다. Statistical significance 에서 $L_{S_{\mathrm{valid}}}^{(3)}(\mathrm{model})$ 는 $R$ 개의 $L_{S_{\mathrm{valid}},r}$ 를 평균한 값이다. Evaluation gap 의 항목은 $L_{S_{\mathrm{valid}}}^{(0)}(\mathrm{model})$ 이 $L_{S_{\mathrm{valid}}}^{(3)}(\mathrm{model})$ 과 다른지를 확인한다. 실제로 쓴 평가 절차가 점수를 틀리게 잰 크기는 evaluation gap 이고, adaptivity gap 은 validation data 에 맞춘 선택에서 생긴 차이만 가리킨다. BC 의 $L_{S_{\mathrm{valid}}}^{(3)}(\mathrm{model}) - L_{S_{\mathrm{valid}}}(\mathrm{baseline})$ 는 Baseline Comparison 이, SS 의 반복마다의 퍼짐은 Model Stability 가 확인한다.
 
 Test-to-deploy gap 은 세 항 $H_k$ 의 합이다.
 
@@ -207,7 +207,7 @@ Table 2. Failure mode and validation method of each consideration
 | #   | Consideration                               | Failure Mode                                                  | Validation Method                               |
 | :-: | :-----------------------------------------: | :-----------------------------------------------------------: | :---------------------------------------------: |
 | 1   | 5.1 Data Leakage                            | 예측 시점에 쓸 수 없는 정보가 training 에 들어감              | fold 안에서만 fit 하는지, feature 의 조회 시점  |
-| 2   | 5.2 Sampling and Split Design               | split 이 deploy 를 재현하지 않음                              | deploy 를 재현한 split                          |
+| 2   | 5.2 Sampling and Split Design               | 행이 group 이나 시간으로 묶였는데 random split 을 씀          | group 이나 시간을 따른 split                    |
 | 3   | 5.3 Time-Series Checks                      | 예측 시점 뒤의 값을 씀, series 가 stationary 하지 않음        | feature 계산 시점 확인, ADF test 와 KPSS test   |
 | 4   | 6.1 Overfitting and Underfitting            | 두 오차가 어긋나거나 둘 다 큼                                 | validation curve, learning curve                |
 | 5   | 7.1 Model Selection Bias and Test Set Reuse | 성능을 보고하는 data 가 model 선택에 쓰임                     | nested CV, test set 사용 기록                   |
@@ -253,7 +253,7 @@ Scaler, imputer, PCA, feature selection 을 모두 `Pipeline` 의 단계로 두�
 
 #### What
 
-Split 이 data 의 생성 구조와 맞는지 확인한다. Random split 은 행이 독립이고 같은 분포에서 나왔다는 i.i.d. 가정을 두며, 행이 group 이나 시간으로 묶이면 이 가정이 깨진다 [[4](#ref-4)]. 이 확인은 각 fold 의 evaluation data 를 deploy 뒤 model 이 받을 data 와 같은 구조로 뽑는다는 전제에서 하며, data split 단계에서 한다.
+Split 이 data 의 생성 구조와 맞는지 확인한다. Random split 은 행이 독립이고 같은 분포에서 나왔다는 i.i.d. 가정을 두며, 행이 group 이나 시간으로 묶이면 이 가정이 깨진다 [[4](#ref-4)]. 이 확인은 data split 단계에서 한다.
 
 #### How
 
@@ -314,7 +314,7 @@ Training 오차와 validation 오차를 함께 보아 overfitting 과 underfitti
 E_{\mathrm{gap}}(n) = E_{\mathrm{val}}(n) - E_{\mathrm{train}}(n) \hspace{19em} (6)
 ```
 
-식 (6) 에서 $E_{\mathrm{train}}(n)$ 은 행 $n$ 개로 학습한 model 을 training data 에서 잰 오차이고, $E_{\mathrm{val}}(n)$ 은 같은 model 을 training 에 쓰지 않은 validation data 에서 잰 오차이다. 이 확인은 training data 와 validation data 가 leakage 없이, deploy 를 재현한 split 으로 나뉜다는 전제에서 하며, training 과 model selection 단계에서 한다.
+식 (6) 에서 $E_{\mathrm{train}}(n)$ 은 행 $n$ 개로 학습한 model 을 training data 에서 잰 오차이고, $E_{\mathrm{val}}(n)$ 은 같은 model 을 training 에 쓰지 않은 validation data 에서 잰 오차이다. 이 확인은 training 과 model selection 단계에서 한다.
 
 #### How
 
@@ -686,12 +686,11 @@ Clean data 의 오차가 줄어도 corruption 에서 늘어나는 오차는 거�
 - **coverage**: Prediction interval 이 실제 값을 담은 행의 비율.
 - **data leakage**: 예측 시점에 정당하게 쓸 수 없는 정보가 학습에 들어가는 것.
 - **dataset shift**: Training data 와 test data 의 feature 와 target 의 joint distribution 이 다른 현상.
-- **deploy 를 재현한 split**: 각 fold 의 evaluation data 와 training data 의 관계가 deploy 뒤 data 와 training data 의 관계와 같도록 나눈 split. 그 관계는 같은 group 의 행이 training data 에 있는지, 시간 순서, training data 의 feature 범위 안에 있는지이다.
 - **dissimilarity index (DI)**: 새 행에서 가장 가까운 training 행까지의 거리를 training 행 사이 거리의 평균으로 나눈 값. 거리는 표준화하고 importance 로 가중한 feature space 에서 잰다.
 - **distribution gap**: Recht 등의 정의로, 두 분포에서 population loss 의 차이.
 - **domain classifier**: Training data 와 production data 를 가르도록 학습한 classifier.
 - **dummy estimator**: feature 를 쓰지 않고 training target 의 통계량이나 정한 값을 예측하는 estimator.
-- **evaluation gap**: 이 문서에서, 실제로 쓴 평가 절차로 잰 validation loss 와 leakage 없이 deploy 를 재현한 split 으로 잰 validation loss 의 차이.
+- **evaluation gap**: 이 문서에서, data leakage, sampling and split design, time-series check 의 세 항목이 하나씩 만든 validation 평균 loss 의 차이를 더한 값.
 - **expected calibration error (ECE)**: 예측 확률 구간마다 정확도와 평균 확률의 차이의 절댓값을 표본 수로 가중해 더한 값.
 - **extrapolation**: Training data 의 feature 범위 밖에 있는 행에 대한 예측.
 - **generalization gap**: 이 문서에서, test data 와 deploy 뒤 data 의 두 유한 표본에서 잰 loss 가 각자를 뽑은 분포의 population loss 에서 벗어난 정도의 합. Recht 등은 유한 표본 하나에 대해 정의했다.
