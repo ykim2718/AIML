@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 78 | Created: 2026-12-06 | Updated: 2026-12-08 12:42 CST
+Version 79 | Created: 2026-12-06 | Updated: 2026-12-08 15:41 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -31,6 +31,8 @@ Version 78 | Created: 2026-12-06 | Updated: 2026-12-08 12:42 CST
 - [References](#references)
 - [Appendix A. Terminology](#appendix-a-terminology)
 - [Appendix B. Experimental Results in the Literature](#appendix-b-experimental-results-in-the-literature)
+- [Appendix C. Q&A](#appendix-c-qa)
+    - [C.1 Why separate the loss of one row from the average loss over all rows?](#c1-why-separate-the-loss-of-one-row-from-the-average-loss-over-all-rows)
 
 ## 1. Purpose
 
@@ -66,6 +68,8 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 
 > **Definition: Average loss**<br>
 > 평균 loss (average loss) $L_A$ 는 행마다 하나씩 잰 loss 를 data $A$ 의 모든 행에 걸쳐 평균한 값 하나이다. $A$ 의 열은 feature $X$ 와 target $Y$ 이며, 행마다 $X$ 로 구한 예측값을 $Y$ 와 견주어 loss 를 잰다. $A$ 가 분포이면 그 분포에서 뽑은 행의 loss 기댓값이다. 평균 loss 는 값 하나이므로, 행마다 다른 loss 는 드러나지 않는다.
+
+행 하나의 loss 와 data 하나의 평균 loss 를 나누어 쓰는 까닭은 [Appendix C](#appendix-c-qa) 에 있다.
 
 이 문서에서 쓰는 기호와 그 뜻은 아래 Table 1 이다.
 
@@ -767,3 +771,12 @@ Clean data 의 오차가 줄어도 corruption 에서 늘어나는 오차는 거�
 - Subgroup Performance: Oakden-Rayner 등은 임상에서 중요한 subset 에서 20 % 넘는 성능 차이를 보고했다 [[19](#ref-19)].
 - Predictive Uncertainty and Calibration: Kuleshov 등은 Bayesian model 의 90 % credible interval 이 실제 값을 90 % 담지 못하는 경우를 분위수 recalibration 의 동기로 들었다 [[23](#ref-23)].
 - Model Stability: Bouthillier 등은 variation source 를 하나만 바꾸는 추정보다 여러 source 를 함께 randomize 한 추정이 이상적인 추정에 더 가깝고, 그 계산 비용은 51 배 적다고 보였다 [[15](#ref-15)].
+
+## Appendix C. Q&A
+
+### C.1 Why separate the loss of one row from the average loss over all rows?
+
+이 문서의 gap 은 모두 서로 다른 data 의 평균 loss 의 차이이므로, 행 하나의 loss 와 data 하나의 모든 행에 걸친 평균 loss 를 나누어 쓴다.
+
+- 예측한 모든 행의 loss 를 하나로 평균하면 $S_{\mathrm{train}}$, $S_{\mathrm{test}}$, $S'$ 의 행이 한 값에 섞인다. 그러면 식 (1) 의 $L_{\mathrm{train}}$, $L_{\mathrm{test}}$, $L_{\mathrm{deploy}}$ 를 따로 구할 수 없고, train-to-test gap 과 test-to-deploy gap 도 구할 수 없다.
+- Performance reliability 는 $S'$ 의 행 묶음 $g$ 하나에 든 행의 평균 loss $L_{S',g}$ 를 쓴다. [Fig 5](#fig-5) 처럼 $L_{S'}$ 하나에는 행 묶음 하나의 큰 loss 가 드러나지 않으므로, 평균을 구하는 행의 범위를 data 마다, 행 묶음마다 정해야 한다.
