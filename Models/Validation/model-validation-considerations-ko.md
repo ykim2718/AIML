@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 31 | Created: 2026-12-06 | Updated: 2026-12-07 21:05 CST
+Version 32 | Created: 2026-12-06 | Updated: 2026-12-07 21:08 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -57,9 +57,9 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 ## 3. Taxonomy and its Hierarchy
 
 > **Definition: Average loss**<br>
-> 평균 loss (average loss) $L_A$ 는 data $A$ 의 행마다 잰 loss 를 평균한 값이다. 평균 loss 는 data $A$ 의 전체 행에서 한 개이다. 행마다 한 개씩 있는 것은 loss 이고, 그 loss 를 $A$ 의 모든 행에 걸쳐 평균한 값 하나가 $L_A$ 이다. $A$ 의 열은 feature $X$ 와 target $Y$ 이며, 행마다 $X$ 로 구한 예측값을 $Y$ 와 견주어 loss 를 잰다. $A$ 가 분포이면 그 분포에서 뽑은 행의 loss 기댓값이다. 평균 loss 는 값 하나이므로, 행마다 다른 loss 는 드러나지 않는다.
+> 평균 loss (average loss) $L_A$ 는 행마다 하나씩 잰 loss 를 data $A$ 의 모든 행에 걸쳐 평균한 값 하나이다. $A$ 의 열은 feature $X$ 와 target $Y$ 이며, 행마다 $X$ 로 구한 예측값을 $Y$ 와 견주어 loss 를 잰다. $A$ 가 분포이면 그 분포에서 뽑은 행의 loss 기댓값이다. 평균 loss 는 값 하나이므로, 행마다 다른 loss 는 드러나지 않는다.
 
-평균 loss 는 이 문서의 taxonomy 를 나누는 기준이다. 여섯 범주는 평균 loss 에 대해 무엇을 확인하느냐로 나뉜다. Adaptivity gap, train-validation gap, distribution gap, generalization gap 의 네 범주는 두 평균 loss 의 차이를, evaluation integrity 는 평균 loss 를 재는 평가 절차를, performance reliability 는 평균 loss 하나에 드러나지 않는 loss 를 확인한다. Validation 점수는 평균 loss 하나로 보고되므로, 그 값이 deploy 뒤 평균 loss 와 얼마나 다른지, 그 값을 옳게 재었는지, 그 값이 가린 loss 가 있는지를 각각 따로 확인해야 deploy 전 검증이 빠짐없이 된다.
+평균 loss 는 이 문서의 taxonomy 를 나누는 기준이다. 여섯 범주는 평균 loss 에 대해 무엇을 확인하느냐로 나뉜다. Adaptivity gap, train-validation gap, distribution gap, generalization gap 의 네 범주는 data 나 분포 두 곳에서 구한 두 평균 loss 의 차이를, evaluation integrity 는 평균 loss 를 재는 평가 절차를, performance reliability 는 평균 loss 하나에 드러나지 않는 loss 를 확인한다. Validation 점수는 평균 loss 하나로 보고되므로, 그 값이 deploy 뒤 평균 loss 와 얼마나 다른지, 그 값을 옳게 재었는지, 그 값이 가린 loss 가 있는지를 각각 따로 확인해야 deploy 전 검증이 빠짐없이 된다.
 
 Validation 에서 고려할 항목은 evaluation integrity, adaptivity gap, train-validation gap, distribution gap, generalization gap, performance reliability 의 여섯 범주로 나뉜다. 이 문서는 training data 에서 잰 loss 와 deploy 뒤 data 의 loss 사이의 차이를 train-to-deploy gap 이라 부르며, 가운데 네 범주는 train-to-deploy gap 을 네 항으로 나눈 아래 식 (1) 의 항이다. 식 (1) 의 뒤 세 항과 그 이름은 Recht 등이 ImageNet 의 새 test set 에서 정확도가 떨어진 원인을 나눌 때 쓴 분해이다 [[1](#ref-1)].
 
