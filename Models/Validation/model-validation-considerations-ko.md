@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 37 | Created: 2026-12-06 | Updated: 2026-12-07 22:28 CST
+Version 38 | Created: 2026-12-06 | Updated: 2026-12-07 22:46 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -65,18 +65,18 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 Validation 에서 고려할 항목은 evaluation gap, adaptivity gap, train-validation gap, distribution gap, generalization gap, performance reliability, statistical significance 의 일곱 범주로 나뉜다. 이 문서는 training data 에서 잰 loss 와 deploy 뒤 data 의 loss 사이의 차이를 train-to-deploy gap 이라 부르며, statistical significance 를 뺀 여섯 범주는 train-to-deploy gap 을 나눈 아래 식 (1) 의 여섯 항이며, performance reliability 는 합이 0 인 항이다. 식 (1) 의 뒤 세 항과 그 이름은 Recht 등이 ImageNet 의 새 test set 에서 정확도가 떨어진 원인을 나눌 때 쓴 분해이다 [[1](#ref-1)].
 
 ```math
-\text{train-to-deploy gap} = \text{train-validation gap} + \text{evaluation gap} + \text{adaptivity gap} + \text{distribution gap} + \text{generalization gap} + \text{performance reliability} \hspace{19em} (1)
+\mathrm{TDG} = \mathrm{TVG} + \mathrm{EG} + \mathrm{AG} + \mathrm{DG} + \mathrm{GG} + \mathrm{PR} \hspace{19em} (1)
 ```
 
 식 (1) 의 각 항의 식과 의미는 아래이다.
 
-- **Train-to-deploy gap**: $L_{S_{\mathrm{train}}} - L_{S'}$. Training data 에서 잰 loss 와 deploy 뒤 data 의 loss 차이.
-- **Train-validation gap**: $L_{S_{\mathrm{train}}} - \hat L_{S_{\mathrm{valid}}}$. 학습에 쓴 행과 쓰지 않은 행의 loss 차이.
-- **Evaluation gap**: $\hat L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}$. 평가 절차가 validation loss 를 틀리게 잰 크기.
-- **Adaptivity gap**: $L_{S_{\mathrm{valid}}} - L_D$. Model 을 validation data 에 맞추어 고른 탓에 validation loss 가 population loss 보다 작게 나온 정도.
-- **Distribution gap**: $L_D - L_{D'}$. 개발 data 와 deploy 뒤 data 의 분포 차이에서 생긴 loss 차이.
-- **Generalization gap**: $L_{D'} - L_{S'}$. 유한 표본에서 잰 loss 가 population loss 에서 벗어난 정도.
-- **Performance reliability**: $\sum_{g=1}^{G} w_g (L_{S',g} - L_{S'})$. 합은 0 이지만 subgroup 마다의 차이는 0 이 아닐 수 있는, 평균 loss 하나에 드러나지 않는 loss.
+- **TDG (Train-to-Deploy Gap)**: $L_{S_{\mathrm{train}}} - L_{S'}$. Training data 에서 잰 loss 와 deploy 뒤 data 의 loss 차이.
+- **TVG (Train-Validation Gap)**: $L_{S_{\mathrm{train}}} - \hat L_{S_{\mathrm{valid}}}$. 학습에 쓴 행과 쓰지 않은 행의 loss 차이.
+- **EG (Evaluation Gap)**: $\hat L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}$. 평가 절차가 validation loss 를 틀리게 잰 크기.
+- **AG (Adaptivity Gap)**: $L_{S_{\mathrm{valid}}} - L_D$. Model 을 validation data 에 맞추어 고른 탓에 validation loss 가 population loss 보다 작게 나온 정도.
+- **DG (Distribution Gap)**: $L_D - L_{D'}$. 개발 data 와 deploy 뒤 data 의 분포 차이에서 생긴 loss 차이.
+- **GG (Generalization Gap)**: $L_{D'} - L_{S'}$. 유한 표본에서 잰 loss 가 population loss 에서 벗어난 정도.
+- **PR (Performance Reliability)**: $\sum_{g=1}^{G} w_g (L_{S',g} - L_{S'})$. 합은 0 이지만 subgroup 마다의 차이는 0 이 아닐 수 있는, 평균 loss 하나에 드러나지 않는 loss.
 
 위 식에서 $S_{\mathrm{train}}$ 은 training data, $S_{\mathrm{valid}}$ 는 model 을 고르고 점수를 낸 validation data, $\hat L_{S_{\mathrm{valid}}}$ 는 실제로 쓴 평가 절차로 잰 $S_{\mathrm{valid}}$ 의 평균 loss, $L_{S_{\mathrm{valid}}}$ 는 leakage 없이 data 구조에 맞는 split 으로 잰 $S_{\mathrm{valid}}$ 의 평균 loss, $D$ 는 개발에 쓴 data 의 분포, $D'$ 는 deploy 뒤 data 의 분포, $S'$ 는 deploy 뒤 target 값을 얻은 data 이다. Performance reliability 에서 $g = 1, \dots, G$ 는 subgroup, $L_{S',g}$ 는 $S'$ 에서 subgroup $g$ 에 든 행의 평균 loss, $w_g$ 는 $S'$ 의 행 가운데 subgroup $g$ 에 든 행의 비율이다. 그 합은 언제나 0 이지만, subgroup 마다의 차이 $L_{S',g} - L_{S'}$ 는 0 이 아닐 수 있다. Recht 등의 정의로 adaptivity gap 은 model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도, distribution gap 은 두 분포에서 population loss 의 차이, generalization gap 은 유한 표본 $S'$ 의 loss 가 population loss 에서 벗어난 정도이다 [[1](#ref-1)]. 이 generalization gap 은 흔히 같은 이름으로 부르는 training 오차와 validation 오차의 차이와 다른 양이며, 이 문서는 그 차이를 train-validation gap 이라 부른다.
 
