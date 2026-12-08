@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 81 | Created: 2026-12-06 | Updated: 2026-12-08 15:48 CST
+Version 82 | Created: 2026-12-06 | Updated: 2026-12-08 15:50 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -806,7 +806,7 @@ MAPE (mean absolute percentage error) 는 행 하나의 loss 를 $Y$ 에 대한 
 
 ### C.4 Why is RMSE not an average loss?
 
-RMSE (root mean squared error) 는 평균 loss 인 MSE (mean squared error) 에 제곱근을 취한 값이어서, 행마다의 loss 를 평균한 값이 아니다. MSE 와 RMSE 의 정의는 아래이다.
+RMSE (root mean squared error) 는 평균 loss 인 MSE (mean squared error) 에 제곱근을 취한 값이어서, 행마다의 loss 를 평균한 값이 아니다. MSE, RMSE, MAE (mean absolute error) 의 정의는 아래이다.
 
 ```math
 \mathrm{MSE} := \frac{1}{|A|} \sum_{i \in A} (y_i - \hat{y}_i)^2 \hspace{19em} (11)
@@ -816,6 +816,11 @@ RMSE (root mean squared error) 는 평균 loss 인 MSE (mean squared error) 에 
 \mathrm{RMSE} := \sqrt{\mathrm{MSE}} \hspace{19em} (12)
 ```
 
+```math
+\mathrm{MAE} := \frac{1}{|A|} \sum_{i \in A} |y_i - \hat{y}_i| \hspace{19em} (13)
+```
+
 - 식 (11) 의 MSE 는 행 하나의 loss 를 squared error 로 잡은 평균 loss 이다.
+- 식 (13) 의 MAE 는 행 하나의 loss 를 오차의 절댓값으로 잡은 평균 loss 이다.
 - 식 (12) 의 제곱근은 평균의 바깥에 있으므로, 행 하나의 loss 를 어떻게 잡아도 그 평균이 모든 data 에서 RMSE 와 같지 않다. 두 행의 오차가 0 과 2 이면 MSE 는 2, RMSE 는 $\sqrt{2} \approx 1.414$ 이고, 행 하나의 loss 를 오차의 절댓값으로 잡아 평균하면 1 이다.
 - 그러므로 $L_{S'}$ 를 $w_g$ 로 가중한 $L_{S',g}$ 의 합으로 나누는 performance reliability 의 식은 RMSE 로는 성립하지 않는다. 위의 두 행을 행 묶음 하나씩으로 나누면 두 묶음의 RMSE 는 0 과 2, $w_g$ 는 0.5 씩이어서 가중합은 1 이지만, 전체 RMSE 는 1.414 이다.
