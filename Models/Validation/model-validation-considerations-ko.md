@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 80 | Created: 2026-12-06 | Updated: 2026-12-08 15:43 CST
+Version 81 | Created: 2026-12-06 | Updated: 2026-12-08 15:48 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -34,6 +34,8 @@ Version 80 | Created: 2026-12-06 | Updated: 2026-12-08 15:43 CST
 - [Appendix C. Q&A](#appendix-c-qa)
     - [C.1 Why separate the loss of one row from the average loss over all rows?](#c1-why-separate-the-loss-of-one-row-from-the-average-loss-over-all-rows)
     - [C.2 Why use the average loss instead of the total loss?](#c2-why-use-the-average-loss-instead-of-the-total-loss)
+    - [C.3 Is MAPE an average loss?](#c3-is-mape-an-average-loss)
+    - [C.4 Why is RMSE not an average loss?](#c4-why-is-rmse-not-an-average-loss)
 
 ## 1. Purpose
 
@@ -789,3 +791,31 @@ Clean data 의 오차가 줄어도 corruption 에서 늘어나는 오차는 거�
 - Total loss 는 행 수에 평균 loss 를 곱한 값이다. $S_{\mathrm{train}}$, $S_{\mathrm{test}}$, $S'$ 의 행 수가 다르면 식 (1) 의 차이를 total loss 로 구할 때 행 수의 차이가 loss 의 차이에 섞인다.
 - $L_D$ 와 $L_{D'}$ 은 분포에서 뽑은 행의 loss 기댓값이어서 행 수가 없으므로, total loss 를 정할 수 없다.
 - Data 하나로 model 을 학습할 때는 행 수가 고정되므로, total loss 를 가장 작게 하는 model 과 평균 loss 를 가장 작게 하는 model 이 같다.
+
+### C.3 Is MAPE an average loss?
+
+MAPE (mean absolute percentage error) 는 행 하나의 loss 를 $Y$ 에 대한 예측값의 오차 비율로 잡은 평균 loss 이다. Data $A$ 의 행 수를 $|A|$, $i$ 번째 행의 측정값을 $y_i$, 예측값을 $\hat{y}_i$ 라 하면 MAPE 의 정의는 아래이다.
+
+```math
+\mathrm{MAPE} := \frac{1}{|A|} \sum_{i \in A} 100 \frac{|y_i - \hat{y}_i|}{|y_i|} \hspace{19em} (10)
+```
+
+- 식 (10) 의 합 안의 $100 |y_i - \hat{y}_i| / |y_i|$ 가 행 하나의 loss 이며, 0 이상이고 $\hat{y}_i$ 가 $y_i$ 에 가까울수록 작으므로 [꼭지 3](#3-notation) 의 loss 정의를 만족한다.
+- MAPE 는 그 loss 를 $A$ 의 모든 행에 걸쳐 평균한 값이므로 평균 loss $L_A$ 이다.
+- $y_i = 0$ 인 행에서는 0 으로 나누게 되어 그 행의 loss 를 구할 수 없다.
+
+### C.4 Why is RMSE not an average loss?
+
+RMSE (root mean squared error) 는 평균 loss 인 MSE (mean squared error) 에 제곱근을 취한 값이어서, 행마다의 loss 를 평균한 값이 아니다. MSE 와 RMSE 의 정의는 아래이다.
+
+```math
+\mathrm{MSE} := \frac{1}{|A|} \sum_{i \in A} (y_i - \hat{y}_i)^2 \hspace{19em} (11)
+```
+
+```math
+\mathrm{RMSE} := \sqrt{\mathrm{MSE}} \hspace{19em} (12)
+```
+
+- 식 (11) 의 MSE 는 행 하나의 loss 를 squared error 로 잡은 평균 loss 이다.
+- 식 (12) 의 제곱근은 평균의 바깥에 있으므로, 행 하나의 loss 를 어떻게 잡아도 그 평균이 모든 data 에서 RMSE 와 같지 않다. 두 행의 오차가 0 과 2 이면 MSE 는 2, RMSE 는 $\sqrt{2} \approx 1.414$ 이고, 행 하나의 loss 를 오차의 절댓값으로 잡아 평균하면 1 이다.
+- 그러므로 $L_{S'}$ 를 $w_g$ 로 가중한 $L_{S',g}$ 의 합으로 나누는 performance reliability 의 식은 RMSE 로는 성립하지 않는다. 위의 두 행을 행 묶음 하나씩으로 나누면 두 묶음의 RMSE 는 0 과 2, $w_g$ 는 0.5 씩이어서 가중합은 1 이지만, 전체 RMSE 는 1.414 이다.
