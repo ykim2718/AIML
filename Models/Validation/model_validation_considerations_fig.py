@@ -13,7 +13,7 @@ Changelog:
     0.3.0: Fig 1 is cut at its drawn pixels, with a margin on all four sides equal to its largest text size.
 """
 __author__ = 'yRocket'
-__version__ = "0.3.1+20261208"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.3.2+20261208"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 
 import argparse
 import pathlib
@@ -45,14 +45,14 @@ CATEGORIES: dict = {  # in the order of the model development flow
     '1. Evaluation Gap': ['Data Leakage', 'Sampling and Split Design', 'Time-Series Checks'],
     '2. Train-Validation Gap': ['Overfitting and Underfitting'],
     '3. Adaptivity Gap': ['Model Selection Bias and Test Set Reuse'],
-    '4. Baseline Comparison': ['Baseline Comparison'],
-    '5. Statistical Significance': ['Model Stability'],
-    '6. Generalization Gap': ['Performance Uncertainty'],
+    '4. Statistical Significance': ['Model Stability'],
+    '5. Generalization Gap': ['Performance Uncertainty'],
+    '6. Baseline Comparison': ['Baseline Comparison'],
     '7. Performance Reliability': ['Subgroup Performance', 'Residual Analysis', 'Predictive Uncertainty and Calibration'],
     '8. Distribution Gap': ['Extrapolation Capability', 'Distribution Shift', 'Robustness'],
 }
-CATEGORY_COLORS: tuple = (TABLEAU['tab:blue'], TABLEAU['tab:green'], TABLEAU['tab:orange'], TABLEAU['tab:brown'],
-                          TABLEAU['tab:cyan'], TABLEAU['tab:red'], TABLEAU['tab:olive'], TABLEAU['tab:purple'])
+CATEGORY_COLORS: tuple = (TABLEAU['tab:blue'], TABLEAU['tab:green'], TABLEAU['tab:orange'], TABLEAU['tab:cyan'],
+                          TABLEAU['tab:red'], TABLEAU['tab:brown'], TABLEAU['tab:olive'], TABLEAU['tab:purple'])
 BOX_FACE: str = '#f2f4f7'
 LINE_COLOR: str = '#5d6874'
 
