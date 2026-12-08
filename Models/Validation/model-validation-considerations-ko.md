@@ -1,32 +1,33 @@
 # Model Validation Considerations
-Version 48 | Created: 2026-12-06 | Updated: 2026-12-08 00:58 CST
+Version 49 | Created: 2026-12-06 | Updated: 2026-12-08 01:01 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
-- [3. Taxonomy and its Hierarchy](#3-taxonomy-and-its-hierarchy)
-    - [3.1 Comparison](#31-comparison)
-- [4. Evaluation Gap](#4-evaluation-gap)
-    - [4.1 Data Leakage](#41-data-leakage)
-    - [4.2 Sampling and Split Design](#42-sampling-and-split-design)
-    - [4.3 Time-Series Checks](#43-time-series-checks)
-- [5. Train-Validation Gap](#5-train-validation-gap)
-    - [5.1 Overfitting and Underfitting](#51-overfitting-and-underfitting)
-- [6. Adaptivity Gap](#6-adaptivity-gap)
-    - [6.1 Model Selection Bias and Test Set Reuse](#61-model-selection-bias-and-test-set-reuse)
-- [7. Statistical Significance](#7-statistical-significance)
-    - [7.1 Model Stability](#71-model-stability)
-- [8. Generalization Gap](#8-generalization-gap)
-    - [8.1 Performance Uncertainty](#81-performance-uncertainty)
-- [9. Baseline Comparison](#9-baseline-comparison)
-    - [9.1 Baseline Comparison](#91-baseline-comparison)
-- [10. Performance Reliability](#10-performance-reliability)
-    - [10.1 Subgroup Performance](#101-subgroup-performance)
-    - [10.2 Residual Analysis](#102-residual-analysis)
-    - [10.3 Predictive Uncertainty and Calibration](#103-predictive-uncertainty-and-calibration)
-- [11. Distribution Gap](#11-distribution-gap)
-    - [11.1 Extrapolation Capability](#111-extrapolation-capability)
-    - [11.2 Distribution Shift](#112-distribution-shift)
-    - [11.3 Robustness](#113-robustness)
+- [3. Notation](#3-notation)
+- [4. Taxonomy and its Hierarchy](#4-taxonomy-and-its-hierarchy)
+    - [4.1 Comparison](#41-comparison)
+- [5. Evaluation Gap](#5-evaluation-gap)
+    - [5.1 Data Leakage](#51-data-leakage)
+    - [5.2 Sampling and Split Design](#52-sampling-and-split-design)
+    - [5.3 Time-Series Checks](#53-time-series-checks)
+- [6. Train-Validation Gap](#6-train-validation-gap)
+    - [6.1 Overfitting and Underfitting](#61-overfitting-and-underfitting)
+- [7. Adaptivity Gap](#7-adaptivity-gap)
+    - [7.1 Model Selection Bias and Test Set Reuse](#71-model-selection-bias-and-test-set-reuse)
+- [8. Statistical Significance](#8-statistical-significance)
+    - [8.1 Model Stability](#81-model-stability)
+- [9. Generalization Gap](#9-generalization-gap)
+    - [9.1 Performance Uncertainty](#91-performance-uncertainty)
+- [10. Baseline Comparison](#10-baseline-comparison)
+    - [10.1 Baseline Comparison](#101-baseline-comparison)
+- [11. Performance Reliability](#11-performance-reliability)
+    - [11.1 Subgroup Performance](#111-subgroup-performance)
+    - [11.2 Residual Analysis](#112-residual-analysis)
+    - [11.3 Predictive Uncertainty and Calibration](#113-predictive-uncertainty-and-calibration)
+- [12. Distribution Gap](#12-distribution-gap)
+    - [12.1 Extrapolation Capability](#121-extrapolation-capability)
+    - [12.2 Distribution Shift](#122-distribution-shift)
+    - [12.3 Robustness](#123-robustness)
 - [References](#references)
 - [Appendix A. Terminology](#appendix-a-terminology)
 - [Appendix B. Experimental Results in the Literature](#appendix-b-experimental-results-in-the-literature)
@@ -56,7 +57,54 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 2. 열네 항목은 모두 What, How, Interpretation 의 세 칸으로 적어, 읽은 사람이 문서만 보고 같은 확인을 되풀이할 수 있다.
     - 시계열 data 의 look-ahead bias 와 stationarity 도 같은 형식으로 확인한다.
 
-## 3. Taxonomy and its Hierarchy
+## 3. Notation
+
+이 문서에서 쓰는 기호와 그 뜻은 아래 Table 1 이다.
+
+Table 1. Notation
+
+| Symbol                                | Meaning                                                                                                |
+| :-----------------------------------: | :----------------------------------------------------------------------------------------------------: |
+| $A$                                   | 평균 loss 를 구하는 data 나 분포                                                                       |
+| $X$                                   | feature                                                                                                |
+| $Y$                                   | target                                                                                                 |
+| $L_A$                                 | $A$ 의 행마다 잰 loss 의 평균, $A$ 가 분포이면 loss 의 기댓값                                          |
+| $S_{\mathrm{train}}$                  | training data                                                                                          |
+| $S_{\mathrm{valid}}$                  | model 을 고르고 점수를 낸 validation data                                                              |
+| $S'$                                  | deploy 뒤 target 값을 얻은 data                                                                        |
+| $D$                                   | 개발에 쓴 data 의 분포                                                                                 |
+| $D'$                                  | deploy 뒤 data 의 분포                                                                                 |
+| $\hat L_{S_{\mathrm{valid}}}$         | 실제로 쓴 평가 절차로 잰 $S_{\mathrm{valid}}$ 의 평균 loss                                             |
+| $L_{S_{\mathrm{valid}}}$              | leakage 없이 data 구조에 맞는 split 으로 잰 $S_{\mathrm{valid}}$ 의 평균 loss                          |
+| $L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ | model 과 같은 split 으로 잰 baseline 의 $S_{\mathrm{valid}}$ 평균 loss                                 |
+| $g$                                   | $S'$ 의 행을 subgroup, feature 값, 예측값, 측정 순서, 예측 확률 구간 가운데 하나로 나눈 행 묶음의 번호 |
+| $G$                                   | 행 묶음의 수                                                                                           |
+| $L_{S',g}$                            | $S'$ 에서 행 묶음 $g$ 에 든 행의 평균 loss                                                             |
+| $w_g$                                 | $S'$ 의 행 가운데 행 묶음 $g$ 에 든 행의 비율                                                          |
+| $r$                                   | split 과 random seed 를 바꾼 반복의 번호                                                               |
+| $R$                                   | 반복의 수                                                                                              |
+| $L_{S_{\mathrm{valid}},r}$            | $r$ 번째 반복에서 잰 $S_{\mathrm{valid}}$ 의 평균 loss                                                 |
+| $n$                                   | training data 의 행 수                                                                                 |
+| $E_{\mathrm{train}}(n)$               | 행 $n$ 개로 학습한 model 을 training data 에서 잰 오차                                                 |
+| $E_{\mathrm{val}}(n)$                 | 같은 model 을 training 에 쓰지 않은 validation data 에서 잰 오차                                       |
+| $G(n)$                                | validation 오차에서 training 오차를 뺀 값                                                              |
+| $J$                                   | 예측 확률 구간의 수                                                                                    |
+| $B_{j}$                               | 예측 확률이 j 번째 구간에 든 표본의 집합                                                               |
+| $N$                                   | 전체 표본 수                                                                                           |
+| $\mathrm{acc}(B_{j})$                 | $B_{j}$ 의 정확도                                                                                      |
+| $\mathrm{conf}(B_{j})$                | $B_{j}$ 의 평균 예측 확률                                                                              |
+| $n_{\mathrm{cal}}$                    | calibration set 의 행 수                                                                               |
+| $y_{i}$                               | i 번째 행의 target 값                                                                                  |
+| $\hat{y}_{i}$                         | i 번째 행의 예측값                                                                                     |
+| $s_{i}$                               | calibration set 의 i 번째 행의 nonconformity score                                                     |
+| $\alpha$                              | interval 이 실제 값을 놓쳐도 되는 비율                                                                 |
+| $\hat{q}$                             | nonconformity score 의 분위수, 예측값에 빼고 더해 prediction interval 을 만듦                          |
+| $\mathbf{x}$                          | 새 행의 feature vector, 원소 수는 feature 수                                                           |
+| $d_{\min}(\mathbf{x})$                | $\mathbf{x}$ 에서 가장 가까운 training 행까지의 거리                                                   |
+| $\bar{d}_{\mathrm{train}}$            | training 행 두 개씩의 거리를 모두 평균한 값                                                            |
+| $\mathrm{DI}(\mathbf{x})$             | $\mathbf{x}$ 의 dissimilarity index                                                                    |
+
+## 4. Taxonomy and its Hierarchy
 
 > **Definition: Average loss**<br>
 > 평균 loss (average loss) $L_A$ 는 행마다 하나씩 잰 loss 를 data $A$ 의 모든 행에 걸쳐 평균한 값 하나이다. $A$ 의 열은 feature $X$ 와 target $Y$ 이며, 행마다 $X$ 로 구한 예측값을 $Y$ 와 견주어 loss 를 잰다. $A$ 가 분포이면 그 분포에서 뽑은 행의 loss 기댓값이다. 평균 loss 는 값 하나이므로, 행마다 다른 loss 는 드러나지 않는다.
@@ -124,34 +172,34 @@ Fig 2. Train-to-Deploy Gap Taxonomy
 
 Evaluation gap 의 항목이 어긋나면 $L_{S_{\mathrm{valid}}}$ 가 $L_D$ 의 추정값이 아니므로, 나머지 일곱 범주의 항목은 evaluation gap 의 항목을 통과한 split 과 점수 위에서 확인한다. Fig 2 와 아래 꼭지는 범주와 항목을 modeling framework 의 흐름 순서, 곧 항목마다 What 에 적은 확인 단계의 차례로 놓는다. Evaluation gap 은 preprocessing, feature engineering, data split 단계, train-validation gap 은 training 단계, adaptivity gap, statistical significance, generalization gap 은 model selection 단계, baseline comparison, performance reliability, distribution gap 은 evaluation 단계에서 확인한다. 항목마다 What 에는 확인 대상과 그 전제와 확인하는 단계를, How 에는 설정값과 절차를, Interpretation 에는 판정과 결과를 믿을 수 없게 되는 조건을 적는다.
 
-### 3.1 Comparison
+### 4.1 Comparison
 
-열네 항목을 막는 실패와 확인 방법으로 견주면 아래 Table 1 이다.
+열네 항목을 막는 실패와 확인 방법으로 견주면 아래 Table 2 이다.
 
-Table 1. Failure mode and validation method of each consideration
+Table 2. Failure mode and validation method of each consideration
 
 | #   | Consideration                               | Failure Mode                                                  | Validation Method                               |
 | :-: | :-----------------------------------------: | :-----------------------------------------------------------: | :---------------------------------------------: |
-| 1   | 4.1 Data Leakage                            | 예측 시점에 쓸 수 없는 정보가 training 에 들어감              | fold 안에서만 fit 하는지, feature 의 조회 시점  |
-| 2   | 4.2 Sampling and Split Design               | split 이 data 구조와 어긋남                                   | class, group, 시간 구조에 맞춘 split            |
-| 3   | 4.3 Time-Series Checks                      | 예측 시점 뒤의 값을 씀, series 가 stationary 하지 않음        | feature 계산 시점 확인, ADF test 와 KPSS test   |
-| 4   | 5.1 Overfitting and Underfitting            | 두 오차가 어긋나거나 둘 다 큼                                 | validation curve, learning curve                |
-| 5   | 6.1 Model Selection Bias and Test Set Reuse | 성능을 보고하는 data 가 model 선택에 쓰임                     | nested CV, test set 사용 기록                   |
-| 6   | 7.1 Model Stability                         | seed 하나의 점수를 성능으로 봄                                | seed 와 split 을 바꾼 반복                      |
-| 7   | 8.1 Performance Uncertainty                 | 점수가 유한 표본의 우연에 따라 달라짐                         | 신뢰구간, 통계 검정                             |
-| 8   | 9.1 Baseline Comparison                     | feature 를 쓰지 않는 규칙보다 나은지 모름                     | 같은 split 에서 baseline 점수와 견줌            |
-| 9   | 10.1 Subgroup Performance                   | 평균 점수가 subgroup 의 실패를 가림                           | subgroup 별 지표                                |
-| 10  | 10.2 Residual Analysis                      | 지표 하나가 model 가정의 어긋남을 가림                        | feature, 예측값, 측정 순서에 대한 residual 그림 |
-| 11  | 10.3 Predictive Uncertainty and Calibration | 예측 확률이 실제 빈도와 다르거나 예측 하나의 오차 범위를 모름 | reliability diagram, ECE, coverage              |
-| 12  | 11.1 Extrapolation Capability               | training 범위 밖 행의 오차를 모름                             | feature-space block CV, AOA                     |
-| 13  | 11.2 Distribution Shift                     | deploy 뒤 joint distribution 이 바뀜                          | shift 종류별 검정                               |
-| 14  | 11.3 Robustness                             | noise 와 결측이 든 data 에서 성능 저하                        | corruption 정도별 평가                          |
+| 1   | 5.1 Data Leakage                            | 예측 시점에 쓸 수 없는 정보가 training 에 들어감              | fold 안에서만 fit 하는지, feature 의 조회 시점  |
+| 2   | 5.2 Sampling and Split Design               | split 이 data 구조와 어긋남                                   | class, group, 시간 구조에 맞춘 split            |
+| 3   | 5.3 Time-Series Checks                      | 예측 시점 뒤의 값을 씀, series 가 stationary 하지 않음        | feature 계산 시점 확인, ADF test 와 KPSS test   |
+| 4   | 6.1 Overfitting and Underfitting            | 두 오차가 어긋나거나 둘 다 큼                                 | validation curve, learning curve                |
+| 5   | 7.1 Model Selection Bias and Test Set Reuse | 성능을 보고하는 data 가 model 선택에 쓰임                     | nested CV, test set 사용 기록                   |
+| 6   | 8.1 Model Stability                         | seed 하나의 점수를 성능으로 봄                                | seed 와 split 을 바꾼 반복                      |
+| 7   | 9.1 Performance Uncertainty                 | 점수가 유한 표본의 우연에 따라 달라짐                         | 신뢰구간, 통계 검정                             |
+| 8   | 10.1 Baseline Comparison                    | feature 를 쓰지 않는 규칙보다 나은지 모름                     | 같은 split 에서 baseline 점수와 견줌            |
+| 9   | 11.1 Subgroup Performance                   | 평균 점수가 subgroup 의 실패를 가림                           | subgroup 별 지표                                |
+| 10  | 11.2 Residual Analysis                      | 지표 하나가 model 가정의 어긋남을 가림                        | feature, 예측값, 측정 순서에 대한 residual 그림 |
+| 11  | 11.3 Predictive Uncertainty and Calibration | 예측 확률이 실제 빈도와 다르거나 예측 하나의 오차 범위를 모름 | reliability diagram, ECE, coverage              |
+| 12  | 12.1 Extrapolation Capability               | training 범위 밖 행의 오차를 모름                             | feature-space block CV, AOA                     |
+| 13  | 12.2 Distribution Shift                     | deploy 뒤 joint distribution 이 바뀜                          | shift 종류별 검정                               |
+| 14  | 12.3 Robustness                             | noise 와 결측이 든 data 에서 성능 저하                        | corruption 정도별 평가                          |
 
-## 4. Evaluation Gap
+## 5. Evaluation Gap
 
 이 꼭지의 세 항목은 Fig 1 의 evaluation gap $\hat L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}$ 를 확인한다.
 
-### 4.1 Data Leakage
+### 5.1 Data Leakage
 
 #### What
 
@@ -161,7 +209,7 @@ Table 1. Failure mode and validation method of each consideration
 2. Model 이 정당하지 않은 feature 를 씀: target 에서 만든 feature, 예측 시점에 아직 없는 값.
 3. Test set 이 관심 대상 분포에서 뽑히지 않음: 시간 순서를 어긴 split, training 과 test 사이의 비독립, test set 의 sampling bias.
 
-셋째 갈래는 split 이 data 의 group 과 시간 구조를 따르지 않을 때 생기며, 꼭지 4.2 의 split 으로 막는다. 이 확인은 예측 시점에 model 이 받는 feature 를 training 에 쓴 feature 와 같은 시점, 같은 경로로 얻는다는 전제에서 하며, preprocessing 과 feature engineering 단계에서 한다.
+셋째 갈래는 split 이 data 의 group 과 시간 구조를 따르지 않을 때 생기며, 꼭지 5.2 의 split 으로 막는다. 이 확인은 예측 시점에 model 이 받는 feature 를 training 에 쓴 feature 와 같은 시점, 같은 경로로 얻는다는 전제에서 하며, preprocessing 과 feature engineering 단계에서 한다.
 
 #### How
 
@@ -175,7 +223,7 @@ Scaler, imputer, PCA, feature selection 을 모두 `Pipeline` 의 단계로 두�
 
 세 절차 가운데 하나라도 걸리면 그 split 의 점수는 오차를 실제보다 낮게 추정한 값이다. Feature selection 과 oversampling 을 cross-validation 밖에서 해도 오차를 실제보다 낮게 추정하며 [[5](#ref-5)] [[6](#ref-6)], leakage 를 고치면 발표된 결론이 뒤집힌 사례가 있다 [[3](#ref-3)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). 전체 data 로 fit 한 변환, target 에서 만든 feature, training 과 test 에 함께 든 중복 행, 예측 시점에 아직 없는 값이 있으면 점수를 믿을 수 없다.
 
-### 4.2 Sampling and Split Design
+### 5.2 Sampling and Split Design
 
 #### What
 
@@ -183,9 +231,9 @@ Split 이 data 의 생성 구조와 맞는지 확인한다. Random split 은 행
 
 #### How
 
-Data 구조에 따라 아래 Table 2 의 split 을 쓴다.
+Data 구조에 따라 아래 Table 3 의 split 을 쓴다.
 
-Table 2. Split method for each data structure
+Table 3. Split method for each data structure
 
 | Data structure                         | Split                                | Reason                                    |
 | :------------------------------------: | :----------------------------------: | :---------------------------------------: |
@@ -198,7 +246,7 @@ Table 2. Split method for each data structure
 | 공간, 계층 구조가 있음                 | block cross-validation               | block 을 통째로 hold out                  |
 | deploy 뒤 행이 training 범위 밖에 있음 | feature-space block cross-validation | feature space 의 block 을 통째로 hold out |
 
-`KFold`, `StratifiedKFold`, `GroupKFold`, `StratifiedGroupKFold`, `LeaveOneGroupOut`, `TimeSeriesSplit` 은 scikit-learn 이 주는 split 이다 [[4](#ref-4)]. 한 data 에 구조가 여럿이면 Table 2 의 행을 함께 따른다.
+`KFold`, `StratifiedKFold`, `GroupKFold`, `StratifiedGroupKFold`, `LeaveOneGroupOut`, `TimeSeriesSplit` 은 scikit-learn 이 주는 split 이다 [[4](#ref-4)]. 한 data 에 구조가 여럿이면 Table 3 의 행을 함께 따른다.
 
 #### Interpretation
 
@@ -208,11 +256,11 @@ Roberts 등은 시간, 공간, 계층, 계통 구조가 있는 data 에서 rando
 
 드문 class 가 어느 fold 에 하나도 없거나, 한 group 의 행이 training fold 와 evaluation fold 에 나뉘거나, 미래 행으로 학습하고 과거 행을 예측하면 점수를 믿을 수 없다.
 
-### 4.3 Time-Series Checks
+### 5.3 Time-Series Checks
 
 #### What
 
-시계열 data 에서 look-ahead bias 가 없는지와 series 가 stationary 한지 확인한다. Look-ahead bias 는 예측 시점 뒤의 값이 training 이나 feature 계산에 들어가 생기는 bias 이며, 꼭지 4.1 의 data leakage 가운데 시간에 관한 것이다. scikit-learn 은 시간 순서가 있는 data 에 다른 cross-validation 을 쓰면 미래 data 로 학습하고 과거 data 로 평가하게 된다고 보고 `TimeSeriesSplit` 을 준다 [[9](#ref-9)]. 이 확인은 행마다 시점이 있고 예측 시점에 쓸 수 있는 data 의 범위를 시점으로 정할 수 있다는 전제에서 하며, feature engineering 과 data split 단계에서 한다.
+시계열 data 에서 look-ahead bias 가 없는지와 series 가 stationary 한지 확인한다. Look-ahead bias 는 예측 시점 뒤의 값이 training 이나 feature 계산에 들어가 생기는 bias 이며, 꼭지 5.1 의 data leakage 가운데 시간에 관한 것이다. scikit-learn 은 시간 순서가 있는 data 에 다른 cross-validation 을 쓰면 미래 data 로 학습하고 과거 data 로 평가하게 된다고 보고 `TimeSeriesSplit` 을 준다 [[9](#ref-9)]. 이 확인은 행마다 시점이 있고 예측 시점에 쓸 수 있는 data 의 범위를 시점으로 정할 수 있다는 전제에서 하며, feature engineering 과 data split 단계에서 한다.
 
 #### How
 
@@ -226,11 +274,11 @@ Roberts 등은 시간, 공간, 계층, 계통 구조가 있는 data 에서 rando
 
 Augmented Dickey-Fuller (ADF) test 의 귀무가설은 series 에 unit root 가 있다는 것이고, Kwiatkowski-Phillips-Schmidt-Shin (KPSS) test 의 귀무가설은 series 가 level 또는 trend 주위에서 stationary 하다는 것이다 [[10](#ref-10)] [[11](#ref-11)]. 두 귀무가설이 반대이므로, ADF test 가 unit root 를 기각하고 KPSS test 가 stationarity 를 기각하지 않을 때 stationary 로 판정하고, 두 p 값을 함께 보고한다. Series 가 stationary 하지 않으면 과거 fold 의 점수가 deploy 뒤 기간의 점수와 다를 수 있으므로, `TimeSeriesSplit` 의 fold 점수를 시간 순서로 나열해 추세가 있는지 함께 본다. 가운데 정렬 rolling window, 전체 series 로 fit 한 scaler 나 결측 보간, 나중에 수정된 값을 예측 시점의 값으로 쓴 경우, trend 나 level 변화가 있는 series 에서는 점수를 믿을 수 없다.
 
-## 5. Train-Validation Gap
+## 6. Train-Validation Gap
 
 이 꼭지의 항목은 Fig 1 의 train-validation gap $L_{S_{\mathrm{train}}} - L_{S_{\mathrm{valid}}}$ 를 확인한다.
 
-### 5.1 Overfitting and Underfitting
+### 6.1 Overfitting and Underfitting
 
 #### What
 
@@ -244,9 +292,9 @@ G(n) = E_{\mathrm{val}}(n) - E_{\mathrm{train}}(n) \hspace{19em} (1)
 
 #### How
 
-Validation curve 는 hyperparameter 하나의 후보 값마다, learning curve 는 training data 의 크기를 여러 단계로 나누어 (scikit-learn `learning_curve` 의 `train_sizes`) 두 오차를 cross-validation 으로 잰다. 진단과 성능 추정에 쓰는 방법과 그 목적은 아래 Table 3 이다.
+Validation curve 는 hyperparameter 하나의 후보 값마다, learning curve 는 training data 의 크기를 여러 단계로 나누어 (scikit-learn `learning_curve` 의 `train_sizes`) 두 오차를 cross-validation 으로 잰다. 진단과 성능 추정에 쓰는 방법과 그 목적은 아래 Table 4 이다.
 
-Table 3. Method and purpose for overfitting and underfitting
+Table 4. Method and purpose for overfitting and underfitting
 
 | Method              | Purpose                                                   |
 | :-----------------: | :-------------------------------------------------------: |
@@ -269,9 +317,9 @@ Fig 3 는 곡선의 꼴만 보인 schematic 이며, 축의 값은 없다.
 
 #### Interpretation
 
-scikit-learn 의 기준으로, 두 점수가 모두 낮으면 underfitting 이고 training 점수가 높고 validation 점수가 낮으면 overfitting 이다 [[12](#ref-12)]. 오차로 적으면 두 오차가 모두 크면 underfitting, training 오차는 작고 validation 오차가 크면 overfitting 이다. $G(n)$ 이 커지는 원인은 overfitting 말고도 여럿이며, 원인과 확인 방법은 아래 Table 4 이다.
+scikit-learn 의 기준으로, 두 점수가 모두 낮으면 underfitting 이고 training 점수가 높고 validation 점수가 낮으면 overfitting 이다 [[12](#ref-12)]. 오차로 적으면 두 오차가 모두 크면 underfitting, training 오차는 작고 validation 오차가 크면 overfitting 이다. $G(n)$ 이 커지는 원인은 overfitting 말고도 여럿이며, 원인과 확인 방법은 아래 Table 5 이다.
 
-Table 4. Cause of a large difference between validation and training error and its check
+Table 5. Cause of a large difference between validation and training error and its check
 
 | Cause                               | Check                                                              |
 | :---------------------------------: | :----------------------------------------------------------------: |
@@ -280,13 +328,13 @@ Table 4. Cause of a large difference between validation and training error and i
 | Sampling bias                       | split 방법을 바꾸어 점수를 견줌                                    |
 | 부족한 training data                | learning curve 에서 $n$ 이 늘 때 $G(n)$ 이 줄어드는지 봄           |
 
-$G(n)$ 이 크다는 것만으로 overfitting 이라 판정하지 않으며, $E_{\mathrm{train}}(n)$ 의 크기와 Table 4 의 다른 원인을 함께 본다. Data leakage 는 validation 오차를 실제보다 낮추어 $G(n)$ 을 작게 만들므로, $G(n)$ 으로는 드러나지 않고 꼭지 4.1 의 절차로 확인한다. scikit-learn 의 예에서 두 점수가 data 를 늘려도 낮은 값으로 모이면 data 를 더 모아도 얻을 것이 적고, data 가 적을 때 training 점수가 validation 점수보다 훨씬 높으면 data 를 더하면 일반화가 좋아질 가능성이 크다 [[12](#ref-12)]. 두 곡선으로는 overfitting 과 underfitting 의 가능성을 진단하며, 보고할 성능 추정값은 model 선택에 쓰지 않은 data 로 재는 nested cross-validation 이나 독립 holdout set 에서 얻는다. Training 과 validation 의 feature 분포가 다르거나 split 이 data 구조와 어긋나면 $G(n)$ 을 믿을 수 없다.
+$G(n)$ 이 크다는 것만으로 overfitting 이라 판정하지 않으며, $E_{\mathrm{train}}(n)$ 의 크기와 Table 5 의 다른 원인을 함께 본다. Data leakage 는 validation 오차를 실제보다 낮추어 $G(n)$ 을 작게 만들므로, $G(n)$ 으로는 드러나지 않고 꼭지 5.1 의 절차로 확인한다. scikit-learn 의 예에서 두 점수가 data 를 늘려도 낮은 값으로 모이면 data 를 더 모아도 얻을 것이 적고, data 가 적을 때 training 점수가 validation 점수보다 훨씬 높으면 data 를 더하면 일반화가 좋아질 가능성이 크다 [[12](#ref-12)]. 두 곡선으로는 overfitting 과 underfitting 의 가능성을 진단하며, 보고할 성능 추정값은 model 선택에 쓰지 않은 data 로 재는 nested cross-validation 이나 독립 holdout set 에서 얻는다. Training 과 validation 의 feature 분포가 다르거나 split 이 data 구조와 어긋나면 $G(n)$ 을 믿을 수 없다.
 
-## 6. Adaptivity Gap
+## 7. Adaptivity Gap
 
 이 꼭지의 항목은 Fig 1 의 adaptivity gap $L_{S_{\mathrm{valid}}} - L_D$ 를 확인한다.
 
-### 6.1 Model Selection Bias and Test Set Reuse
+### 7.1 Model Selection Bias and Test Set Reuse
 
 #### What
 
@@ -300,11 +348,11 @@ $G(n)$ 이 크다는 것만으로 overfitting 이라 판정하지 않으며, $E_
 
 Cross-validation 으로 tuning 과 오차 추정을 함께 하면 오차를 낮게 추정하고, nested cross-validation 은 독립 test set 에서 얻은 오차에 가까운 추정값을 준다 [[13](#ref-13)] [[14](#ref-14)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). Selection 의 bias 는 validation 점수 자체에 들어 있어 training 오차와 validation 오차의 차이로는 드러나지 않는다. Nested cross-validation 은 selection 의 bias 를 뺀 성능 추정값을 줄 뿐, model parameter 의 overfitting 자체를 막지는 않는다. 같은 cross-validation 점수로 hyperparameter 를 고르고 그 점수를 성능으로 보고하거나, test 점수를 보고 feature, model, threshold 를 바꾸거나, 후보 model 수가 많고 data 가 적으면 점수를 믿을 수 없다.
 
-## 7. Statistical Significance
+## 8. Statistical Significance
 
 이 꼭지의 항목은 Fig 1 의 SS 로, data 분할과 random seed 에 따른 $L_{S_{\mathrm{valid}}}$ 의 퍼짐을 확인한다. Bouthillier 등은 benchmark 의 variance 를 고려해 model 의 개선을 검출하는 비교 방법의 오류율을 연구했다 [[15](#ref-15)].
 
-### 7.1 Model Stability
+### 8.1 Model Stability
 
 #### What
 
@@ -318,11 +366,11 @@ Randomize 할 variation source 와 반복 횟수는 계산 예산으로 정한�
 
 여러 variation source 를 함께 randomize 한 추정은 source 하나만 바꾼 추정보다 이상적인 추정에 더 가깝다 [[15](#ref-15)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). Seed 하나로 얻은 점수로 두 model 을 견주거나, split 을 고정한 채 초기값만 바꾸면 점수의 퍼짐을 믿을 수 없다.
 
-## 8. Generalization Gap
+## 9. Generalization Gap
 
 이 꼭지의 항목은 Fig 1 의 generalization gap $L_{D'} - L_{S'}$ 의 크기를 확인한다.
 
-### 8.1 Performance Uncertainty
+### 9.1 Performance Uncertainty
 
 #### What
 
@@ -330,9 +378,9 @@ Randomize 할 variation source 와 반복 횟수는 계산 예산으로 정한�
 
 #### How
 
-신뢰구간은 Bates 등의 nested cross-validation 으로 cross-validation 추정값의 mean squared error 를 추정해 구한다 [[16](#ref-16)]. 두 classifier 를 견줄 때는 2-fold cross-validation 을 다섯 번 반복하는 5×2 cv paired t test 를 쓰며, 이 test 의 Type I error 는 허용 범위 안이다 [[17](#ref-17)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). Nested cross-validation 은 목적에 따라 추정하는 양이 다르며, 두 목적은 아래 Table 5 이다.
+신뢰구간은 Bates 등의 nested cross-validation 으로 cross-validation 추정값의 mean squared error 를 추정해 구한다 [[16](#ref-16)]. 두 classifier 를 견줄 때는 2-fold cross-validation 을 다섯 번 반복하는 5×2 cv paired t test 를 쓰며, 이 test 의 Type I error 는 허용 범위 안이다 [[17](#ref-17)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). Nested cross-validation 은 목적에 따라 추정하는 양이 다르며, 두 목적은 아래 Table 6 이다.
 
-Table 5. Purpose of nested cross-validation and the quantity it estimates
+Table 6. Purpose of nested cross-validation and the quantity it estimates
 
 | Purpose                    | Estimated quantity                          |
 | :------------------------: | :-----------------------------------------: |
@@ -341,13 +389,13 @@ Table 5. Purpose of nested cross-validation and the quantity it estimates
 
 #### Interpretation
 
-Cross-validation 은 지금 가진 data 로 학습한 model 의 오차가 아니라 같은 모집단의 다른 training set 으로 학습한 model 의 평균 오차를 추정한다 [[16](#ref-16)]. Fold 점수는 training data 를 서로 공유해 독립이 아니므로, fold 점수를 독립 표본으로 보고 구한 흔한 신뢰구간은 variance 를 작게 추정해 coverage 가 목표보다 낮다. Bates 등의 nested cross-validation 은 신뢰구간의 폭을 넓히고 목표에 가까운 coverage 를 준다 [[16](#ref-16)]. 꼭지 6.1 의 tuning 용 nested cross-validation 은 선택 절차의 성능 추정값 하나를 주며, 그 추정값의 신뢰구간은 주지 않는다.
+Cross-validation 은 지금 가진 data 로 학습한 model 의 오차가 아니라 같은 모집단의 다른 training set 으로 학습한 model 의 평균 오차를 추정한다 [[16](#ref-16)]. Fold 점수는 training data 를 서로 공유해 독립이 아니므로, fold 점수를 독립 표본으로 보고 구한 흔한 신뢰구간은 variance 를 작게 추정해 coverage 가 목표보다 낮다. Bates 등의 nested cross-validation 은 신뢰구간의 폭을 넓히고 목표에 가까운 coverage 를 준다 [[16](#ref-16)]. 꼭지 7.1 의 tuning 용 nested cross-validation 은 선택 절차의 성능 추정값 하나를 주며, 그 추정값의 신뢰구간은 주지 않는다.
 
-## 9. Baseline Comparison
+## 10. Baseline Comparison
 
 이 꼭지의 항목은 Fig 1 의 BC 로, 같은 split 에서 model 과 baseline 의 validation 평균 loss 차이 $L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ 를 확인한다.
 
-### 9.1 Baseline Comparison
+### 10.1 Baseline Comparison
 
 #### What
 
@@ -361,11 +409,11 @@ Model 과 같은 split, 같은 지표로 feature 를 쓰지 않는 규칙의 점
 
 Model 의 점수는 baseline 점수와의 차이로 보고하며, 그 차이가 data 분할에서 생긴 우연인지는 점수 차이의 신뢰구간으로 판정한다. 드문 class 가 있는 분류에서 accuracy 만 보고하면 비교를 믿을 수 없다. `most_frequent` 는 다수 class 만 예측하므로 accuracy 는 다수 class 의 비율과 같으며, scikit-learn 은 positive class 가 드물 때의 F1 을 dummy estimator 를 둔 주된 동기로 들었다 [[18](#ref-18)].
 
-## 10. Performance Reliability
+## 11. Performance Reliability
 
 이 꼭지의 세 항목은 평균 loss 하나에 드러나지 않는, subgroup, feature 값, 예측 확률마다 다른 loss 를 확인한다.
 
-### 10.1 Subgroup Performance
+### 11.1 Subgroup Performance
 
 #### What
 
@@ -379,7 +427,7 @@ Subgroup 열마다 같은 지표를 계산하고, subgroup 의 표본 수를 함
 
 Subgroup 마다의 지표를 전체 지표와 견주어, 전체 평균이 가린 subgroup 을 찾는다. Label 이 subgroup 을 구별하지 않거나 subgroup 의 표본 수가 적으면 subgroup 의 지표를 믿을 수 없다.
 
-### 10.2 Residual Analysis
+### 11.2 Residual Analysis
 
 #### What
 
@@ -387,9 +435,9 @@ Evaluation data 의 residual 을 feature, 예측값, 측정 순서에 대해 그
 
 #### How
 
-아래 Table 6 의 그림을 모두 그린다.
+아래 Table 7 의 그림을 모두 그린다.
 
-Table 6. Residual plot and the model assumption it checks
+Table 7. Residual plot and the model assumption it checks
 
 | Plot                                 | Assumption checked              |
 | :----------------------------------: | :-----------------------------: |
@@ -402,9 +450,9 @@ Table 6. Residual plot and the model assumption it checks
 
 #### Interpretation
 
-Table 6 의 그림에서 residual 이 0 주위에 무작위로 흩어지지 않고 곡선, 깔때기 꼴, 시간에 따른 추세를 보이면 그 가정이 어긋난 것이다. NIST 는 lack-of-fit test 같은 numerical method 를 그림의 판정을 뒷받침하는 데 쓴다 [[21](#ref-21)]. 추정할 parameter 수가 data 크기에 가깝거나 binary data 의 logistic regression 이면, NIST 는 residual 그림을 읽기 어렵다고 본다 [[21](#ref-21)].
+Table 7 의 그림에서 residual 이 0 주위에 무작위로 흩어지지 않고 곡선, 깔때기 꼴, 시간에 따른 추세를 보이면 그 가정이 어긋난 것이다. NIST 는 lack-of-fit test 같은 numerical method 를 그림의 판정을 뒷받침하는 데 쓴다 [[21](#ref-21)]. 추정할 parameter 수가 data 크기에 가깝거나 binary data 의 logistic regression 이면, NIST 는 residual 그림을 읽기 어렵다고 본다 [[21](#ref-21)].
 
-### 10.3 Predictive Uncertainty and Calibration
+### 11.3 Predictive Uncertainty and Calibration
 
 #### What
 
@@ -434,11 +482,11 @@ Predictive uncertainty 는 예측마다 prediction interval 을 두고 coverage 
 
 분류에서는 ECE 가 0 에 가까울수록, regression 에서는 p 분위수 아래에 실제 값이 드는 비율이 p 에 가까울수록 calibration 이 맞는다. Prediction interval 은 evaluation data 에서 coverage 가 목표 $1 - \alpha$ 에 닿는지로 판정한다. Calibration set 과 새 행이 exchangeable 하면 이 interval 의 coverage 는 $1 - \alpha$ 이상이지만, 이 coverage 는 모든 행에 대한 평균 (marginal coverage) 이며 행 하나하나에서 $1 - \alpha$ 를 보장하지 않는다 [[24](#ref-24)]. 그러므로 coverage 를 subgroup 마다 따로 계산해, 어느 subgroup 에서 coverage 가 목표에 못 미치는지 확인한다. 깊은 neural network, boosting, SVM 처럼 확률이 한쪽으로 치우치는 model 이거나, distribution shift 가 있거나, 시간 순서가 있는 data 에서 과거 행으로만 calibration 에 쓸 data 를 만들면 calibration 과 coverage 를 믿을 수 없다.
 
-## 11. Distribution Gap
+## 12. Distribution Gap
 
 이 꼭지의 세 항목은 Fig 1 의 distribution gap $L_D - L_{D'}$ 를 확인한다.
 
-### 11.1 Extrapolation Capability
+### 12.1 Extrapolation Capability
 
 #### What
 
@@ -483,13 +531,13 @@ Random split 의 evaluation fold 에도 세 경우의 행이 들 수 있지만, 
 
 범위 밖 성능은 3 단계에서 얻은 AOA 밖 오차로 판정한다. Block 점수와 random K-fold 점수의 차이에는 행 사이의 의존과 extrapolation 이 함께 들어 있으므로, 그 차이를 범위 밖 성능 저하로 읽지 않는다. AOA 안이라는 판정은 cross-validation 오차가 그 행에도 성립하리라는 추정이며, 그 행의 예측 오차를 보장하지 않는다. 문턱값에 따른 AOA 안과 밖의 오차는 [Appendix B](#appendix-b-experimental-results-in-the-literature) 에 있다. 새 공정 조건, 새 장비, training 에 없던 값의 조합으로 AOA 밖 행이 들어오면, 그 행에서는 cross-validation 오차를 믿을 수 없다.
 
-### 11.2 Distribution Shift
+### 12.2 Distribution Shift
 
 #### What
 
-Feature $X$ 와 target $Y$ 의 joint distribution 이 deploy 뒤에 바뀌었는지 확인한다. Moreno-Torres 등은 dataset shift 를 training 과 test 의 joint distribution 이 다른 경우로 두고, 바뀌는 부분에 따라 아래 Table 7 의 세 갈래로 나누었다 [[26](#ref-26)].
+Feature $X$ 와 target $Y$ 의 joint distribution 이 deploy 뒤에 바뀌었는지 확인한다. Moreno-Torres 등은 dataset shift 를 training 과 test 의 joint distribution 이 다른 경우로 두고, 바뀌는 부분에 따라 아래 Table 8 의 세 갈래로 나누었다 [[26](#ref-26)].
 
-Table 7. Type of dataset shift and its check
+Table 8. Type of dataset shift and its check
 
 | Shift type      | Changes       | Unchanged        | Check                                                                        |
 | :-------------: | :-----------: | :--------------: | :--------------------------------------------------------------------------: |
@@ -501,9 +549,9 @@ Concept shift 는 $P(Y \mid X)$ 가 바뀌는 것만 정하고 다른 분포가 
 
 #### How
 
-Shift 검출 방법마다 확인하는 대상은 아래 Table 8 이다.
+Shift 검출 방법마다 확인하는 대상은 아래 Table 9 이다.
 
-Table 8. Shift detection method and its target
+Table 9. Shift detection method and its target
 
 | Method            | Target of the check                                                 |
 | :---------------: | :-----------------------------------------------------------------: |
@@ -517,7 +565,7 @@ Table 8. Shift detection method and its target
 
 Covariate shift 와 label shift 는 $X$ 나 model 의 예측값만으로 검정할 수 있으므로, 검정이 귀무가설을 기각하면 그 shift 가 있다고 판정한다. $P(X)$ 가 그대로인 concept shift 는 feature 만으로 드러나지 않으므로, 검정이 기각하지 않았다고 concept shift 가 없다고 판정하지 않는다. 공정 변경, 장비 교체, 계측 방법 변경, 시장 변화가 있으면 evaluation 점수를 믿을 수 없다.
 
-### 11.3 Robustness
+### 12.3 Robustness
 
 #### What
 
