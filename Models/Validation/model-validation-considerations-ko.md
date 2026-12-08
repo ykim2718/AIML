@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 49 | Created: 2026-12-06 | Updated: 2026-12-08 01:01 CST
+Version 50 | Created: 2026-12-06 | Updated: 2026-12-08 01:02 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -87,7 +87,7 @@ Table 1. Notation
 | $n$                                   | training data 의 행 수                                                                                 |
 | $E_{\mathrm{train}}(n)$               | 행 $n$ 개로 학습한 model 을 training data 에서 잰 오차                                                 |
 | $E_{\mathrm{val}}(n)$                 | 같은 model 을 training 에 쓰지 않은 validation data 에서 잰 오차                                       |
-| $G(n)$                                | validation 오차에서 training 오차를 뺀 값                                                              |
+| $\Delta(n)$                           | validation 오차에서 training 오차를 뺀 값                                                              |
 | $J$                                   | 예측 확률 구간의 수                                                                                    |
 | $B_{j}$                               | 예측 확률이 j 번째 구간에 든 표본의 집합                                                               |
 | $N$                                   | 전체 표본 수                                                                                           |
@@ -116,19 +116,19 @@ Validation 에서 고려할 항목은 evaluation gap, train-validation gap, adap
 ```text
 ┌──────────────────────────┐   ┌──────────────────────────┐   ┌──────────────────────────┐
 │   Train-to-Deploy Gap    │ = │      Evaluation Gap      │ + │   Train-Validation Gap   │
-│           TDG            │   │            EG            │   │           TVG            │
+│          (TDG)           │   │           (EG)           │   │          (TVG)           │
 └──────────────────────────┘   └──────────────────────────┘   └──────────────────────────┘
                                ┌──────────────────────────┐   ┌──────────────────────────┐
                              + │      Adaptivity Gap      │ + │ Statistical Significance │
-                               │            AG            │   │            SS            │
+                               │           (AG)           │   │           (SS)           │
                                └──────────────────────────┘   └──────────────────────────┘
                                ┌──────────────────────────┐   ┌──────────────────────────┐
                              + │    Generalization Gap    │ + │   Baseline Comparison    │
-                               │            GG            │   │            BC            │
+                               │           (GG)           │   │           (BC)           │
                                └──────────────────────────┘   └──────────────────────────┘
                                ┌──────────────────────────┐   ┌──────────────────────────┐
                              + │ Performance Reliability  │ + │     Distribution Gap     │
-                               │            PR            │   │            DG            │
+                               │           (PR)           │   │           (DG)           │
                                └──────────────────────────┘   └──────────────────────────┘
 ```
 
@@ -147,7 +147,7 @@ Fig 1 의 각 항의 식과 의미는 아래이다.
 - **PR (Performance Reliability)**: $\sum_{g=1}^{G} w_g (L_{S',g} - L_{S'})$. 합은 0 이지만 행 묶음마다의 차이는 0 이 아닐 수 있는, 평균 loss 하나에 드러나지 않는 loss.
 - **DG (Distribution Gap)**: $L_D - L_{D'}$. 개발 data 와 deploy 뒤 data 의 분포 차이에서 생긴 loss 차이.
 
-위 식에서 $S_{\mathrm{train}}$ 은 training data, $S_{\mathrm{valid}}$ 는 model 을 고르고 점수를 낸 validation data, $\hat L_{S_{\mathrm{valid}}}$ 는 실제로 쓴 평가 절차로 잰 $S_{\mathrm{valid}}$ 의 평균 loss, $L_{S_{\mathrm{valid}}}$ 는 leakage 없이 data 구조에 맞는 split 으로 잰 $S_{\mathrm{valid}}$ 의 평균 loss, $D$ 는 개발에 쓴 data 의 분포, $D'$ 는 deploy 뒤 data 의 분포, $S'$ 는 deploy 뒤 target 값을 얻은 data 이다. Performance reliability 에서 $g = 1, \dots, G$ 는 $S'$ 의 행을 subgroup, feature 값, 예측값, 측정 순서, 예측 확률 구간 가운데 하나로 나눈 행 묶음, $L_{S',g}$ 는 $S'$ 에서 행 묶음 $g$ 에 든 행의 평균 loss, $w_g$ 는 $S'$ 의 행 가운데 행 묶음 $g$ 에 든 행의 비율이다. 그 합은 언제나 0 이지만, 행 묶음마다의 차이 $L_{S',g} - L_{S'}$ 는 0 이 아닐 수 있다. Statistical significance 에서 $r = 1, \dots, R$ 은 split 과 random seed 를 바꾼 반복, $L_{S_{\mathrm{valid}},r}$ 는 $r$ 번째 반복에서 잰 $S_{\mathrm{valid}}$ 의 평균 loss 이며, $L_{S_{\mathrm{valid}}}$ 는 그 $R$ 개의 평균이다. 그 합도 언제나 0 이지만, 반복마다의 차이 $L_{S_{\mathrm{valid}},r} - L_{S_{\mathrm{valid}}}$ 는 0 이 아닐 수 있다. Baseline comparison 에서 $L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ 는 model 과 같은 split 으로 잰 baseline 의 $S_{\mathrm{valid}}$ 평균 loss 이다. Recht 등의 정의로 adaptivity gap 은 model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도, distribution gap 은 두 분포에서 population loss 의 차이, generalization gap 은 유한 표본 $S'$ 의 loss 가 population loss 에서 벗어난 정도이다 [[1](#ref-1)]. 이 generalization gap 은 흔히 같은 이름으로 부르는 training 오차와 validation 오차의 차이와 다른 양이며, 이 문서는 그 차이를 train-validation gap 이라 부른다.
+위 식의 기호는 Table 1 이다. Statistical significance 에서 $L_{S_{\mathrm{valid}}}$ 는 $R$ 개의 $L_{S_{\mathrm{valid}},r}$ 를 평균한 값이다. Recht 등의 정의로 adaptivity gap 은 model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도, distribution gap 은 두 분포에서 population loss 의 차이, generalization gap 은 유한 표본 $S'$ 의 loss 가 population loss 에서 벗어난 정도이다 [[1](#ref-1)]. 이 generalization gap 은 흔히 같은 이름으로 부르는 training 오차와 validation 오차의 차이와 다른 양이며, 이 문서는 그 차이를 train-validation gap 이라 부른다.
 
 Fig 1 의 EG, TVG, AG, GG, DG 다섯 항은 모두 두 평균 loss 의 차이이며, 두 집합이나 분포 사이에서 평균 loss 가 얼마나 다른지를 값 하나로 준다. Evaluation gap 의 항목은 그 값을 재는 평가 절차가 $L_{S_{\mathrm{valid}}}$ 를 $L_D$ 의 추정값으로 읽을 수 있게 하는지를 확인한다. Data leakage 와 data 구조에 맞지 않는 split 이 점수를 틀리게 잰 크기는 Fig 1 의 evaluation gap $\hat L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}$ 이고, adaptivity gap 은 Recht 등의 정의대로 test set 에 맞춘 선택에서 생긴 차이만 가리킨다 [[1](#ref-1)]. BC 의 $L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ 는 Baseline Comparison 이, SS 의 반복마다의 퍼짐은 Model Stability 가 확인한다. Performance reliability 는 평균 loss 하나에 드러나지 않는, subgroup, feature 값, 예측 확률마다 달라지는 loss 를 확인한다. 전체 표본에서 $L_{D'}$ 를 정확하게 추정해도 subgroup 하나의 loss 는 클 수 있으며, EG, TVG, AG, GG, DG 다섯 항 어디에도 이 경우는 드러나지 않고, 합이 0 인 performance reliability 의 행 묶음마다의 차이에서 드러난다.
 
@@ -282,10 +282,10 @@ Augmented Dickey-Fuller (ADF) test 의 귀무가설은 series 에 unit root 가 
 
 #### What
 
-Training 오차와 validation 오차를 함께 보아 overfitting 과 underfitting 을 확인한다. Training data 의 행 수가 $n$ 일 때 validation 오차에서 training 오차를 뺀 값이 $G(n)$ 이며, $G(n)$ 은 Fig 1 의 train-validation gap 의 부호를 바꾼 값이다.
+Training 오차와 validation 오차를 함께 보아 overfitting 과 underfitting 을 확인한다. Training data 의 행 수가 $n$ 일 때 validation 오차에서 training 오차를 뺀 값이 $\Delta(n)$ 이며, $\Delta(n)$ 은 Fig 1 의 train-validation gap 의 부호를 바꾼 값이다.
 
 ```math
-G(n) = E_{\mathrm{val}}(n) - E_{\mathrm{train}}(n) \hspace{19em} (1)
+\Delta(n) = E_{\mathrm{val}}(n) - E_{\mathrm{train}}(n) \hspace{19em} (1)
 ```
 
 식 (1) 에서 $E_{\mathrm{train}}(n)$ 은 행 $n$ 개로 학습한 model 을 training data 에서 잰 오차이고, $E_{\mathrm{val}}(n)$ 은 같은 model 을 training 에 쓰지 않은 validation data 에서 잰 오차이다. 이 확인은 training data 와 validation data 가 leakage 없이, data 구조를 따른 split 으로 나뉜다는 전제에서 하며, training 과 model selection 단계에서 한다.
@@ -310,25 +310,25 @@ Validation curve 는 hyperparameter 하나의 값에 따라 두 점수를 그리
 <a id="fig-3"></a>
 Fig 3. Learning curves of an overfitted and an underfitted model
 
-- (a) Overfitting: training 오차가 작고, validation 오차와의 차이 $G(n)$ 이 크다.
-- (b) Underfitting: 두 오차가 모두 크고, $G(n)$ 이 작다.
+- (a) Overfitting: training 오차가 작고, validation 오차와의 차이 $\Delta(n)$ 이 크다.
+- (b) Underfitting: 두 오차가 모두 크고, $\Delta(n)$ 이 작다.
 
 Fig 3 는 곡선의 꼴만 보인 schematic 이며, 축의 값은 없다.
 
 #### Interpretation
 
-scikit-learn 의 기준으로, 두 점수가 모두 낮으면 underfitting 이고 training 점수가 높고 validation 점수가 낮으면 overfitting 이다 [[12](#ref-12)]. 오차로 적으면 두 오차가 모두 크면 underfitting, training 오차는 작고 validation 오차가 크면 overfitting 이다. $G(n)$ 이 커지는 원인은 overfitting 말고도 여럿이며, 원인과 확인 방법은 아래 Table 5 이다.
+scikit-learn 의 기준으로, 두 점수가 모두 낮으면 underfitting 이고 training 점수가 높고 validation 점수가 낮으면 overfitting 이다 [[12](#ref-12)]. 오차로 적으면 두 오차가 모두 크면 underfitting, training 오차는 작고 validation 오차가 크면 overfitting 이다. $\Delta(n)$ 이 커지는 원인은 overfitting 말고도 여럿이며, 원인과 확인 방법은 아래 Table 5 이다.
 
 Table 5. Cause of a large difference between validation and training error and its check
 
-| Cause                               | Check                                                              |
-| :---------------------------------: | :----------------------------------------------------------------: |
-| Overfitting                         | validation curve 에서 hyperparameter 에 따라 $G(n)$ 이 커지는지 봄 |
-| Training 과 validation 의 분포 차이 | 두 data feature 의 two-sample test                                 |
-| Sampling bias                       | split 방법을 바꾸어 점수를 견줌                                    |
-| 부족한 training data                | learning curve 에서 $n$ 이 늘 때 $G(n)$ 이 줄어드는지 봄           |
+| Cause                               | Check                                                                   |
+| :---------------------------------: | :---------------------------------------------------------------------: |
+| Overfitting                         | validation curve 에서 hyperparameter 에 따라 $\Delta(n)$ 이 커지는지 봄 |
+| Training 과 validation 의 분포 차이 | 두 data feature 의 two-sample test                                      |
+| Sampling bias                       | split 방법을 바꾸어 점수를 견줌                                         |
+| 부족한 training data                | learning curve 에서 $n$ 이 늘 때 $\Delta(n)$ 이 줄어드는지 봄           |
 
-$G(n)$ 이 크다는 것만으로 overfitting 이라 판정하지 않으며, $E_{\mathrm{train}}(n)$ 의 크기와 Table 5 의 다른 원인을 함께 본다. Data leakage 는 validation 오차를 실제보다 낮추어 $G(n)$ 을 작게 만들므로, $G(n)$ 으로는 드러나지 않고 꼭지 5.1 의 절차로 확인한다. scikit-learn 의 예에서 두 점수가 data 를 늘려도 낮은 값으로 모이면 data 를 더 모아도 얻을 것이 적고, data 가 적을 때 training 점수가 validation 점수보다 훨씬 높으면 data 를 더하면 일반화가 좋아질 가능성이 크다 [[12](#ref-12)]. 두 곡선으로는 overfitting 과 underfitting 의 가능성을 진단하며, 보고할 성능 추정값은 model 선택에 쓰지 않은 data 로 재는 nested cross-validation 이나 독립 holdout set 에서 얻는다. Training 과 validation 의 feature 분포가 다르거나 split 이 data 구조와 어긋나면 $G(n)$ 을 믿을 수 없다.
+$\Delta(n)$ 이 크다는 것만으로 overfitting 이라 판정하지 않으며, $E_{\mathrm{train}}(n)$ 의 크기와 Table 5 의 다른 원인을 함께 본다. Data leakage 는 validation 오차를 실제보다 낮추어 $\Delta(n)$ 을 작게 만들므로, $\Delta(n)$ 으로는 드러나지 않고 꼭지 5.1 의 절차로 확인한다. scikit-learn 의 예에서 두 점수가 data 를 늘려도 낮은 값으로 모이면 data 를 더 모아도 얻을 것이 적고, data 가 적을 때 training 점수가 validation 점수보다 훨씬 높으면 data 를 더하면 일반화가 좋아질 가능성이 크다 [[12](#ref-12)]. 두 곡선으로는 overfitting 과 underfitting 의 가능성을 진단하며, 보고할 성능 추정값은 model 선택에 쓰지 않은 data 로 재는 nested cross-validation 이나 독립 holdout set 에서 얻는다. Training 과 validation 의 feature 분포가 다르거나 split 이 data 구조와 어긋나면 $\Delta(n)$ 을 믿을 수 없다.
 
 ## 7. Adaptivity Gap
 
