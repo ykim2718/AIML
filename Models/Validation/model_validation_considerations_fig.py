@@ -2,7 +2,7 @@
 
 Fig 1 shows the six categories of the considerations and the items under each.
 Fig 2 shows schematic learning curves of an overfitted and an underfitted model.
-Fig 3 shows the three cases of an input outside the training data: range, combination, and density.
+Fig 3 shows the three cases of a row outside the training data: range, combination, and density.
 Each figure is saved as svg or png, whichever file is smaller, and the other format is removed.
 The fonts of Fig 2 and Fig 3 are scaled so that, shown at the same width as Fig 1, their text has the size of Fig 1.
 
@@ -10,7 +10,7 @@ Changelog:
     0.2.0: removed the split design figure; its content moved to Table 3 of the document.
 """
 __author__ = 'yRocket'
-__version__ = "0.2.2+20261207"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.2.3+20261207"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 
 import argparse
 import pathlib
@@ -55,7 +55,7 @@ CURVES: dict = {
         'validation': (0.80, 0.15, 0.30), 'train': (0.74, -0.22, 0.35)},
 }
 
-# Training inputs (x1, x2) and one new input per panel, chosen to show each case
+# Training rows (x1, x2) and one new row per panel, chosen to show each case
 RANGE_POINTS: np.ndarray = np.array([[0.15, 0.80], [0.30, 0.65], [0.60, 0.78], [0.45, 0.50],
                                      [0.22, 0.38], [0.62, 0.30], [0.18, 0.15], [0.55, 0.10]])
 RANGE_NEW: tuple = (0.88, 0.55)
@@ -207,7 +207,7 @@ def _build_learning_curves(scale: float) -> plt.Figure:
 
 
 def draw_input_regions(output_folder: pathlib.Path) -> pathlib.Path:
-    """Draw Fig 3: an input outside the training data by range, combination, and density.
+    """Draw Fig 3: a row outside the training data by range, combination, and density.
 
     Returns the path of the saved figure.
     """
@@ -249,8 +249,8 @@ def _build_input_regions(scale: float) -> plt.Figure:
         pane.text(0.5, -0.16, caption, transform=pane.transAxes, ha='center', va='top',
                   fontsize=FONT_SIZES['pane_caption'] * scale)
     handles = [plt.Line2D([], [], marker='o', linestyle='none', color=COLORS['point'], label='Training data'),
-               plt.Line2D([], [], marker='o', linestyle='none', color=COLORS['new'], label='New input'),
-               plt.Line2D([], [], linestyle='--', color=COLORS['frame'], label='Range of each predictor')]
+               plt.Line2D([], [], marker='o', linestyle='none', color=COLORS['new'], label='New row'),
+               plt.Line2D([], [], linestyle='--', color=COLORS['frame'], label='Range of each feature')]
     figure.legend(handles=handles, loc='lower center', ncol=len(handles), frameon=False)
     figure.subplots_adjust(bottom=0.28, wspace=0.15)
     return figure
