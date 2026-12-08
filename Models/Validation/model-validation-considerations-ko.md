@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 45 | Created: 2026-12-06 | Updated: 2026-12-08 00:44 CST
+Version 46 | Created: 2026-12-06 | Updated: 2026-12-08 00:48 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -13,12 +13,12 @@ Version 45 | Created: 2026-12-06 | Updated: 2026-12-08 00:44 CST
     - [5.1 Overfitting and Underfitting](#51-overfitting-and-underfitting)
 - [6. Adaptivity Gap](#6-adaptivity-gap)
     - [6.1 Model Selection Bias and Test Set Reuse](#61-model-selection-bias-and-test-set-reuse)
-- [7. Baseline Comparison](#7-baseline-comparison)
-    - [7.1 Baseline Comparison](#71-baseline-comparison)
-- [8. Statistical Significance](#8-statistical-significance)
-    - [8.1 Model Stability](#81-model-stability)
-- [9. Generalization Gap](#9-generalization-gap)
-    - [9.1 Performance Uncertainty](#91-performance-uncertainty)
+- [7. Statistical Significance](#7-statistical-significance)
+    - [7.1 Model Stability](#71-model-stability)
+- [8. Generalization Gap](#8-generalization-gap)
+    - [8.1 Performance Uncertainty](#81-performance-uncertainty)
+- [9. Baseline Comparison](#9-baseline-comparison)
+    - [9.1 Baseline Comparison](#91-baseline-comparison)
 - [10. Performance Reliability](#10-performance-reliability)
     - [10.1 Subgroup Performance](#101-subgroup-performance)
     - [10.2 Residual Analysis](#102-residual-analysis)
@@ -52,7 +52,7 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 
 ## 2. Summary
 
-1. Deploy 전 validation guideline 은 evaluation gap, train-validation gap, adaptivity gap, baseline comparison, statistical significance, generalization gap, performance reliability, distribution gap 의 여덟 범주, 열네 항목으로 이루어진다.
+1. Deploy 전 validation guideline 은 evaluation gap, train-validation gap, adaptivity gap, statistical significance, generalization gap, baseline comparison, performance reliability, distribution gap 의 여덟 범주, 열네 항목으로 이루어진다.
 2. 열네 항목은 모두 What, How, Interpretation 의 세 칸으로 적어, 읽은 사람이 문서만 보고 같은 확인을 되풀이할 수 있다.
     - 시계열 data 의 look-ahead bias 와 stationarity 도 같은 형식으로 확인한다.
 
@@ -63,10 +63,10 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 
 평균 loss 는 이 문서의 taxonomy 를 나누는 기준이다. 여덟 범주는 평균 loss 에 대해 무엇을 확인하느냐로 나뉜다. Baseline comparison 은 같은 split 에서 model 과 baseline 의 두 평균 loss 의 차이를, adaptivity gap, train-validation gap, distribution gap, generalization gap 의 네 범주는 data 나 분포 두 곳에서 구한 두 평균 loss 의 차이를, evaluation gap 은 같은 data 를 두 평가 절차로 잰 두 평균 loss 의 차이를, performance reliability 는 평균 loss 하나에 드러나지 않는 loss 를, statistical significance 는 평균 loss 의 차이가 split 과 random seed 에 따른 퍼짐보다 큰지를 확인한다. Validation 점수는 평균 loss 하나로 보고되므로, 그 값이 baseline 의 값보다 작은지, 그 값이 deploy 뒤 평균 loss 와 얼마나 다른지, 그 값을 옳게 재었는지, 그 값이 가린 loss 가 있는지, 그 값의 차이가 퍼짐보다 큰지를 각각 따로 확인해야 deploy 전 검증이 빠짐없이 된다.
 
-Validation 에서 고려할 항목은 evaluation gap, train-validation gap, adaptivity gap, baseline comparison, statistical significance, generalization gap, performance reliability, distribution gap 의 여덟 범주로 나뉜다. 이 문서는 training data 에서 잰 loss 와 deploy 뒤 data 의 loss 사이의 차이를 train-to-deploy gap 이라 부르며, 여덟 범주는 train-to-deploy gap 을 나눈 아래 식 (1) 의 여덟 항이며, baseline comparison, statistical significance, performance reliability 는 합이 0 인 항이다. 식 (1) 의 AG, DG, GG 세 항과 그 이름은 Recht 등이 ImageNet 의 새 test set 에서 정확도가 떨어진 원인을 나눌 때 쓴 분해이다 [[1](#ref-1)].
+Validation 에서 고려할 항목은 evaluation gap, train-validation gap, adaptivity gap, statistical significance, generalization gap, baseline comparison, performance reliability, distribution gap 의 여덟 범주로 나뉜다. 이 문서는 training data 에서 잰 loss 와 deploy 뒤 data 의 loss 사이의 차이를 train-to-deploy gap 이라 부르며, 여덟 범주는 train-to-deploy gap 을 나눈 아래 식 (1) 의 여덟 항이며, statistical significance, baseline comparison, performance reliability 는 합이 0 인 항이다. 식 (1) 의 AG, DG, GG 세 항과 그 이름은 Recht 등이 ImageNet 의 새 test set 에서 정확도가 떨어진 원인을 나눌 때 쓴 분해이다 [[1](#ref-1)].
 
 ```math
-\mathrm{TDG} = \mathrm{EG} + \mathrm{TVG} + \mathrm{AG} + \mathrm{BC} + \mathrm{SS} + \mathrm{GG} + \mathrm{PR} + \mathrm{DG} \hspace{19em} (1)
+\mathrm{TDG} = \mathrm{EG} + \mathrm{TVG} + \mathrm{AG} + \mathrm{SS} + \mathrm{GG} + \mathrm{BC} + \mathrm{PR} + \mathrm{DG} \hspace{19em} (1)
 ```
 
 식 (1) 의 각 항의 식과 의미는 아래이다.
@@ -75,9 +75,9 @@ Validation 에서 고려할 항목은 evaluation gap, train-validation gap, adap
 - **EG (Evaluation Gap)**: $\hat L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}$. 평가 절차가 validation loss 를 틀리게 잰 크기.
 - **TVG (Train-Validation Gap)**: $L_{S_{\mathrm{train}}} - \hat L_{S_{\mathrm{valid}}}$. 학습에 쓴 행과 쓰지 않은 행의 loss 차이.
 - **AG (Adaptivity Gap)**: $L_{S_{\mathrm{valid}}} - L_D$. Model 을 validation data 에 맞추어 고른 탓에 validation loss 가 population loss 보다 작게 나온 정도.
-- **BC (Baseline Comparison)**: $\frac{1}{2} (L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}) + \frac{1}{2} (L_{S_{\mathrm{valid}}}^{\mathrm{b}} - L_{S_{\mathrm{valid}}})$. 합은 0 이지만 두 부분은 각각 model 과 baseline 의 validation loss 차이의 절반인, model 이 baseline 보다 나은 정도.
 - **SS (Statistical Significance)**: $\sum_{r=1}^{R} \frac{1}{R} (L_{S_{\mathrm{valid}},r} - L_{S_{\mathrm{valid}}})$. 합은 0 이지만 반복마다의 차이는 0 이 아닐 수 있는, split 과 random seed 에 따른 validation loss 의 퍼짐.
 - **GG (Generalization Gap)**: $L_{D'} - L_{S'}$. 유한 표본에서 잰 loss 가 population loss 에서 벗어난 정도.
+- **BC (Baseline Comparison)**: $\frac{1}{2} (L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}) + \frac{1}{2} (L_{S_{\mathrm{valid}}}^{\mathrm{b}} - L_{S_{\mathrm{valid}}})$. 합은 0 이지만 두 부분은 각각 model 과 baseline 의 validation loss 차이의 절반인, model 이 baseline 보다 나은 정도.
 - **PR (Performance Reliability)**: $\sum_{g=1}^{G} w_g (L_{S',g} - L_{S'})$. 합은 0 이지만 행 묶음마다의 차이는 0 이 아닐 수 있는, 평균 loss 하나에 드러나지 않는 loss.
 - **DG (Distribution Gap)**: $L_D - L_{D'}$. 개발 data 와 deploy 뒤 data 의 분포 차이에서 생긴 loss 차이.
 
@@ -104,7 +104,7 @@ Validation 에서 고려할 항목은 evaluation gap, train-validation gap, adap
 <a id="fig-1"></a>
 Fig 1. Train-to-Deploy Gap Taxonomy
 
-Evaluation gap 의 항목이 어긋나면 $L_{S_{\mathrm{valid}}}$ 가 $L_D$ 의 추정값이 아니므로, 나머지 일곱 범주의 항목은 evaluation gap 의 항목을 통과한 split 과 점수 위에서 확인한다. 아래 꼭지는 항목을 확인하는 model 개발 흐름을 따라 evaluation gap, train-validation gap, adaptivity gap, baseline comparison, statistical significance, generalization gap, performance reliability, distribution gap 의 차례로 이어진다. 항목마다 What 에는 확인 대상과 그 전제와 확인하는 단계를, How 에는 설정값과 절차를, Interpretation 에는 판정과 결과를 믿을 수 없게 되는 조건을 적는다.
+Evaluation gap 의 항목이 어긋나면 $L_{S_{\mathrm{valid}}}$ 가 $L_D$ 의 추정값이 아니므로, 나머지 일곱 범주의 항목은 evaluation gap 의 항목을 통과한 split 과 점수 위에서 확인한다. Fig 1 과 아래 꼭지는 범주와 항목을 modeling framework 의 흐름 순서, 곧 항목마다 What 에 적은 확인 단계의 차례로 놓는다. Evaluation gap 은 preprocessing, feature engineering, data split 단계, train-validation gap 은 training 단계, adaptivity gap, statistical significance, generalization gap 은 model selection 단계, baseline comparison, performance reliability, distribution gap 은 evaluation 단계에서 확인한다. 항목마다 What 에는 확인 대상과 그 전제와 확인하는 단계를, How 에는 설정값과 절차를, Interpretation 에는 판정과 결과를 믿을 수 없게 되는 조건을 적는다.
 
 ### 3.1 Comparison
 
@@ -119,9 +119,9 @@ Table 1. Failure mode and validation method of each consideration
 | 3   | 4.3 Time-Series Checks                      | 예측 시점 뒤의 값을 씀, series 가 stationary 하지 않음        | feature 계산 시점 확인, ADF test 와 KPSS test   |
 | 4   | 5.1 Overfitting and Underfitting            | 두 오차가 어긋나거나 둘 다 큼                                 | validation curve, learning curve                |
 | 5   | 6.1 Model Selection Bias and Test Set Reuse | 성능을 보고하는 data 가 model 선택에 쓰임                     | nested CV, test set 사용 기록                   |
-| 6   | 7.1 Baseline Comparison                     | feature 를 쓰지 않는 규칙보다 나은지 모름                     | 같은 split 에서 baseline 점수와 견줌            |
-| 7   | 8.1 Model Stability                         | seed 하나의 점수를 성능으로 봄                                | seed 와 split 을 바꾼 반복                      |
-| 8   | 9.1 Performance Uncertainty                 | 점수가 유한 표본의 우연에 따라 달라짐                         | 신뢰구간, 통계 검정                             |
+| 6   | 7.1 Model Stability                         | seed 하나의 점수를 성능으로 봄                                | seed 와 split 을 바꾼 반복                      |
+| 7   | 8.1 Performance Uncertainty                 | 점수가 유한 표본의 우연에 따라 달라짐                         | 신뢰구간, 통계 검정                             |
+| 8   | 9.1 Baseline Comparison                     | feature 를 쓰지 않는 규칙보다 나은지 모름                     | 같은 split 에서 baseline 점수와 견줌            |
 | 9   | 10.1 Subgroup Performance                   | 평균 점수가 subgroup 의 실패를 가림                           | subgroup 별 지표                                |
 | 10  | 10.2 Residual Analysis                      | 지표 하나가 model 가정의 어긋남을 가림                        | feature, 예측값, 측정 순서에 대한 residual 그림 |
 | 11  | 10.3 Predictive Uncertainty and Calibration | 예측 확률이 실제 빈도와 다르거나 예측 하나의 오차 범위를 모름 | reliability diagram, ECE, coverage              |
@@ -282,33 +282,15 @@ $G(n)$ 이 크다는 것만으로 overfitting 이라 판정하지 않으며, $E_
 
 Cross-validation 으로 tuning 과 오차 추정을 함께 하면 오차를 낮게 추정하고, nested cross-validation 은 독립 test set 에서 얻은 오차에 가까운 추정값을 준다 [[13](#ref-13)] [[14](#ref-14)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). Selection 의 bias 는 validation 점수 자체에 들어 있어 training 오차와 validation 오차의 차이로는 드러나지 않는다. Nested cross-validation 은 selection 의 bias 를 뺀 성능 추정값을 줄 뿐, model parameter 의 overfitting 자체를 막지는 않는다. 같은 cross-validation 점수로 hyperparameter 를 고르고 그 점수를 성능으로 보고하거나, test 점수를 보고 feature, model, threshold 를 바꾸거나, 후보 model 수가 많고 data 가 적으면 점수를 믿을 수 없다.
 
-## 7. Baseline Comparison
+## 7. Statistical Significance
 
-이 꼭지의 항목은 식 (1) 의 BC 로, 같은 split 에서 model 과 baseline 의 validation 평균 loss 차이 $L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ 를 확인한다.
+이 꼭지의 항목은 식 (1) 의 SS 로, data 분할과 random seed 에 따른 $L_{S_{\mathrm{valid}}}$ 의 퍼짐을 확인한다. Bouthillier 등은 benchmark 의 variance 를 고려해 model 의 개선을 검출하는 비교 방법의 오류율을 연구했다 [[15](#ref-15)].
 
-### 7.1 Baseline Comparison
-
-#### What
-
-Model 과 같은 split, 같은 지표로 feature 를 쓰지 않는 규칙의 점수를 구해, model 의 점수가 그보다 나은지 확인한다. scikit-learn 은 이 규칙을 dummy estimator 로 주며, dummy estimator 의 `predict` 는 feature 를 쓰지 않는다 [[15](#ref-15)]. 이 확인은 baseline 과 model 을 같은 split, 같은 지표로 평가한다는 전제에서 하며, evaluation 단계에서 한다.
-
-#### How
-
-분류는 `DummyClassifier` 의 `most_frequent` 나 `prior`, 회귀는 `DummyRegressor` 의 `mean` 이나 `median` 을 쓴다 [[15](#ref-15)]. 현장에서 지금 쓰는 판정 방법이나 기존 model 이 있으면 그것도 baseline 으로 둔다.
-
-#### Interpretation
-
-Model 의 점수는 baseline 점수와의 차이로 보고하며, 그 차이가 data 분할에서 생긴 우연인지는 점수 차이의 신뢰구간으로 판정한다. 드문 class 가 있는 분류에서 accuracy 만 보고하면 비교를 믿을 수 없다. `most_frequent` 는 다수 class 만 예측하므로 accuracy 는 다수 class 의 비율과 같으며, scikit-learn 은 positive class 가 드물 때의 F1 을 dummy estimator 를 둔 주된 동기로 들었다 [[15](#ref-15)].
-
-## 8. Statistical Significance
-
-이 꼭지의 항목은 식 (1) 의 SS 로, data 분할과 random seed 에 따른 $L_{S_{\mathrm{valid}}}$ 의 퍼짐을 확인한다. Bouthillier 등은 benchmark 의 variance 를 고려해 model 의 개선을 검출하는 비교 방법의 오류율을 연구했다 [[16](#ref-16)].
-
-### 8.1 Model Stability
+### 7.1 Model Stability
 
 #### What
 
-Data split, parameter 초기값, hyperparameter 탐색의 random seed 에 따른 점수의 퍼짐을 확인한다. Bouthillier 등은 data sampling, parameter initialization, hyperparameter 선택에서 생기는 variance 가 benchmark 결과를 뚜렷하게 바꾼다고 보고했다 [[16](#ref-16)]. 이 확인은 학습 과정에 random 요소가 있다는 전제에서 하며, model selection 단계에서 한다.
+Data split, parameter 초기값, hyperparameter 탐색의 random seed 에 따른 점수의 퍼짐을 확인한다. Bouthillier 등은 data sampling, parameter initialization, hyperparameter 선택에서 생기는 variance 가 benchmark 결과를 뚜렷하게 바꾼다고 보고했다 [[15](#ref-15)]. 이 확인은 학습 과정에 random 요소가 있다는 전제에서 하며, model selection 단계에서 한다.
 
 #### How
 
@@ -316,13 +298,13 @@ Randomize 할 variation source 와 반복 횟수는 계산 예산으로 정한�
 
 #### Interpretation
 
-여러 variation source 를 함께 randomize 한 추정은 source 하나만 바꾼 추정보다 이상적인 추정에 더 가깝다 [[16](#ref-16)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). Seed 하나로 얻은 점수로 두 model 을 견주거나, split 을 고정한 채 초기값만 바꾸면 점수의 퍼짐을 믿을 수 없다.
+여러 variation source 를 함께 randomize 한 추정은 source 하나만 바꾼 추정보다 이상적인 추정에 더 가깝다 [[15](#ref-15)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). Seed 하나로 얻은 점수로 두 model 을 견주거나, split 을 고정한 채 초기값만 바꾸면 점수의 퍼짐을 믿을 수 없다.
 
-## 9. Generalization Gap
+## 8. Generalization Gap
 
 이 꼭지의 항목은 식 (1) 의 generalization gap $L_{D'} - L_{S'}$ 의 크기를 확인한다.
 
-### 9.1 Performance Uncertainty
+### 8.1 Performance Uncertainty
 
 #### What
 
@@ -330,7 +312,7 @@ Randomize 할 variation source 와 반복 횟수는 계산 예산으로 정한�
 
 #### How
 
-신뢰구간은 Bates 등의 nested cross-validation 으로 cross-validation 추정값의 mean squared error 를 추정해 구한다 [[17](#ref-17)]. 두 classifier 를 견줄 때는 2-fold cross-validation 을 다섯 번 반복하는 5×2 cv paired t test 를 쓰며, 이 test 의 Type I error 는 허용 범위 안이다 [[18](#ref-18)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). Nested cross-validation 은 목적에 따라 추정하는 양이 다르며, 두 목적은 아래 Table 5 이다.
+신뢰구간은 Bates 등의 nested cross-validation 으로 cross-validation 추정값의 mean squared error 를 추정해 구한다 [[16](#ref-16)]. 두 classifier 를 견줄 때는 2-fold cross-validation 을 다섯 번 반복하는 5×2 cv paired t test 를 쓰며, 이 test 의 Type I error 는 허용 범위 안이다 [[17](#ref-17)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). Nested cross-validation 은 목적에 따라 추정하는 양이 다르며, 두 목적은 아래 Table 5 이다.
 
 Table 5. Purpose of nested cross-validation and the quantity it estimates
 
@@ -341,7 +323,25 @@ Table 5. Purpose of nested cross-validation and the quantity it estimates
 
 #### Interpretation
 
-Cross-validation 은 지금 가진 data 로 학습한 model 의 오차가 아니라 같은 모집단의 다른 training set 으로 학습한 model 의 평균 오차를 추정한다 [[17](#ref-17)]. Fold 점수는 training data 를 서로 공유해 독립이 아니므로, fold 점수를 독립 표본으로 보고 구한 흔한 신뢰구간은 variance 를 작게 추정해 coverage 가 목표보다 낮다. Bates 등의 nested cross-validation 은 신뢰구간의 폭을 넓히고 목표에 가까운 coverage 를 준다 [[17](#ref-17)]. 꼭지 6.1 의 tuning 용 nested cross-validation 은 선택 절차의 성능 추정값 하나를 주며, 그 추정값의 신뢰구간은 주지 않는다.
+Cross-validation 은 지금 가진 data 로 학습한 model 의 오차가 아니라 같은 모집단의 다른 training set 으로 학습한 model 의 평균 오차를 추정한다 [[16](#ref-16)]. Fold 점수는 training data 를 서로 공유해 독립이 아니므로, fold 점수를 독립 표본으로 보고 구한 흔한 신뢰구간은 variance 를 작게 추정해 coverage 가 목표보다 낮다. Bates 등의 nested cross-validation 은 신뢰구간의 폭을 넓히고 목표에 가까운 coverage 를 준다 [[16](#ref-16)]. 꼭지 6.1 의 tuning 용 nested cross-validation 은 선택 절차의 성능 추정값 하나를 주며, 그 추정값의 신뢰구간은 주지 않는다.
+
+## 9. Baseline Comparison
+
+이 꼭지의 항목은 식 (1) 의 BC 로, 같은 split 에서 model 과 baseline 의 validation 평균 loss 차이 $L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ 를 확인한다.
+
+### 9.1 Baseline Comparison
+
+#### What
+
+Model 과 같은 split, 같은 지표로 feature 를 쓰지 않는 규칙의 점수를 구해, model 의 점수가 그보다 나은지 확인한다. scikit-learn 은 이 규칙을 dummy estimator 로 주며, dummy estimator 의 `predict` 는 feature 를 쓰지 않는다 [[18](#ref-18)]. 이 확인은 baseline 과 model 을 같은 split, 같은 지표로 평가한다는 전제에서 하며, evaluation 단계에서 한다.
+
+#### How
+
+분류는 `DummyClassifier` 의 `most_frequent` 나 `prior`, 회귀는 `DummyRegressor` 의 `mean` 이나 `median` 을 쓴다 [[18](#ref-18)]. 현장에서 지금 쓰는 판정 방법이나 기존 model 이 있으면 그것도 baseline 으로 둔다.
+
+#### Interpretation
+
+Model 의 점수는 baseline 점수와의 차이로 보고하며, 그 차이가 data 분할에서 생긴 우연인지는 점수 차이의 신뢰구간으로 판정한다. 드문 class 가 있는 분류에서 accuracy 만 보고하면 비교를 믿을 수 없다. `most_frequent` 는 다수 class 만 예측하므로 accuracy 는 다수 class 의 비율과 같으며, scikit-learn 은 positive class 가 드물 때의 F1 을 dummy estimator 를 둔 주된 동기로 들었다 [[18](#ref-18)].
 
 ## 10. Performance Reliability
 
@@ -544,13 +544,13 @@ Clean data 의 오차가 줄어도 corruption 에서 늘어나는 오차는 거�
 <a id="ref-14"></a>
 [14] Cawley, G. C., & Talbot, N. L. C. (2010). [On over-fitting in model selection and subsequent selection bias in performance evaluation](https://www.jmlr.org/papers/v11/cawley10a.html). *Journal of Machine Learning Research*, 11, 2079–2107.<br>
 <a id="ref-15"></a>
-[15] scikit-learn developers. [Metrics and scoring: quantifying the quality of predictions, Dummy estimators](https://scikit-learn.org/stable/modules/model_evaluation.html). *scikit-learn User Guide*.<br>
+[15] Bouthillier, X., et al. (2021). [Accounting for variance in machine learning benchmarks](https://arxiv.org/abs/2103.03098). *Proceedings of Machine Learning and Systems*, 3.<br>
 <a id="ref-16"></a>
-[16] Bouthillier, X., et al. (2021). [Accounting for variance in machine learning benchmarks](https://arxiv.org/abs/2103.03098). *Proceedings of Machine Learning and Systems*, 3.<br>
+[16] Bates, S., Hastie, T., & Tibshirani, R. (2024). [Cross-validation: What does it estimate and how well does it do it?](https://doi.org/10.1080/01621459.2023.2197686) *Journal of the American Statistical Association*, 119(546), 1434–1445.<br>
 <a id="ref-17"></a>
-[17] Bates, S., Hastie, T., & Tibshirani, R. (2024). [Cross-validation: What does it estimate and how well does it do it?](https://doi.org/10.1080/01621459.2023.2197686) *Journal of the American Statistical Association*, 119(546), 1434–1445.<br>
+[17] Dietterich, T. G. (1998). [Approximate statistical tests for comparing supervised classification learning algorithms](https://doi.org/10.1162/089976698300017197). *Neural Computation*, 10(7), 1895–1923.<br>
 <a id="ref-18"></a>
-[18] Dietterich, T. G. (1998). [Approximate statistical tests for comparing supervised classification learning algorithms](https://doi.org/10.1162/089976698300017197). *Neural Computation*, 10(7), 1895–1923.<br>
+[18] scikit-learn developers. [Metrics and scoring: quantifying the quality of predictions, Dummy estimators](https://scikit-learn.org/stable/modules/model_evaluation.html). *scikit-learn User Guide*.<br>
 <a id="ref-19"></a>
 [19] Oakden-Rayner, L., Dunnmon, J., Carneiro, G., & Ré, C. (2020). [Hidden stratification causes clinically meaningful failures in machine learning for medical imaging](https://doi.org/10.1145/3368555.3384468). *Proceedings of the ACM Conference on Health, Inference, and Learning*.<br>
 <a id="ref-20"></a>
@@ -642,7 +642,7 @@ Clean data 의 오차가 줄어도 corruption 에서 늘어나는 오차는 거�
 - Extrapolation Capability: Meyer 와 Pebesma 의 simulation 에서는 training data 의 DI 분포의 0.95 quantile 을 AOA 의 문턱값으로 두었을 때 AOA 안의 예측 오차가 cross-validation RMSE 와 비슷했고, AOA 밖에서는 cross-validation 오차가 성립하지 않았다 [[25](#ref-25)].
 - Distribution Shift: Rabanser 등은 shift 검출 방법을 견주어, 사전 학습한 classifier 의 softmax 출력으로 차원을 줄이고 출력마다 KS test 를 한 뒤 Bonferroni 보정으로 합치는 방법이 가장 나았고, 여러 차원을 함께 보는 maximum mean discrepancy (MMD) test 와 training data 와 production data 를 가르는 domain classifier 도 시험했다 [[29](#ref-29)].
 - Robustness: Hendrycks 와 Dietterich 는 image classifier 의 robustness 를 일상적인 corruption 을 준 ImageNet-C 와 perturbation 을 준 ImageNet-P 로 평가했고, AlexNet 에서 ResNet 까지 clean data 의 오차에 견준 corruption 오차의 증가분 (relative corruption robustness) 이 거의 바뀌지 않았다고 보고했다 [[28](#ref-28)].
-- Performance Uncertainty: Dietterich 는 5×2 cv test 의 Type I error 가 허용 범위 안이고, 몇 번만 돌릴 수 있는 algorithm 에서는 McNemar test 보다 검정력이 조금 높다고 보고했다 [[18](#ref-18)].
+- Performance Uncertainty: Dietterich 는 5×2 cv test 의 Type I error 가 허용 범위 안이고, 몇 번만 돌릴 수 있는 algorithm 에서는 McNemar test 보다 검정력이 조금 높다고 보고했다 [[17](#ref-17)].
 - Subgroup Performance: Oakden-Rayner 등은 임상에서 중요한 subset 에서 20 % 넘는 성능 차이를 보고했다 [[19](#ref-19)].
 - Predictive Uncertainty and Calibration: Kuleshov 등은 Bayesian model 의 90 % credible interval 이 실제 값을 90 % 담지 못하는 경우를 분위수 recalibration 의 동기로 들었다 [[23](#ref-23)].
-- Model Stability: Bouthillier 등은 variation source 를 하나만 바꾸는 추정보다 여러 source 를 함께 randomize 한 추정이 이상적인 추정에 더 가깝고, 그 계산 비용은 51 배 적다고 보였다 [[16](#ref-16)].
+- Model Stability: Bouthillier 등은 variation source 를 하나만 바꾸는 추정보다 여러 source 를 함께 randomize 한 추정이 이상적인 추정에 더 가깝고, 그 계산 비용은 51 배 적다고 보였다 [[15](#ref-15)].
