@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 32 | Created: 2026-12-06 | Updated: 2026-12-07 21:08 CST
+Version 33 | Created: 2026-12-06 | Updated: 2026-12-07 21:44 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -90,7 +90,7 @@ Table 1. Category and the quantity it checks
 <tr><td align="center">Train-validation gap</td><td align="center"><i>L</i><sub><i>S</i><sub>train</sub></sub> − <i>L</i><sub><i>S</i><sub>valid</sub></sub></td><td align="center">학습에 쓴 행과 쓰지 않은 행의 loss 차이</td></tr>
 <tr><td align="center">Distribution gap</td><td align="center"><i>L</i><sub><i>D</i></sub> − <i>L</i><sub><i>D</i>′</sub></td><td align="center">개발 data 와 deploy 뒤 data 의 분포 차이에서 생긴 loss 차이</td></tr>
 <tr><td align="center">Generalization gap</td><td align="center"><i>L</i><sub><i>D</i>′</sub> − <i>L</i><sub><i>S</i>′</sub></td><td align="center">유한 표본에서 잰 loss 가 population loss 에서 벗어난 정도</td></tr>
-<tr><td align="center">Performance reliability</td><td align="center">식 (1) 밖</td><td align="center">평균 loss 가 같아도 subgroup, feature 값, 예측 확률마다 달라지는 loss</td></tr>
+<tr><td align="center">Performance reliability</td><td align="center">식 (1) 밖</td><td align="center">평균 loss 하나에 드러나지 않는, subgroup, feature 값, 예측 확률마다 다른 loss</td></tr>
 </table>
 
 식 (1) 의 네 항은 이웃한 두 양의 차이여서, 오른쪽을 더하면 가운데 양이 모두 지워지고 왼쪽만 남는다. 그러므로 식 (1) 은 어떤 값에서도 성립하고, train-to-deploy gap 은 모두 네 항 가운데 하나에 들며, 한 차이가 두 항에 함께 들지 않는다. 이 성질은 차이를 빠짐없이 나눈다는 것을 보장할 뿐, 사이에 둔 $L_{S_{\mathrm{valid}}}$, $L_D$, $L_{D'}$ 이 유일하게 의미 있는 나눔이라는 것을 보장하지 않는다. Generalization gap 은 표본이 유한해서 생기므로, 유한 표본의 점수가 population loss 에서 벗어나는 크기를 신뢰구간으로 재는 Performance Uncertainty 가 맡는다.
@@ -432,7 +432,7 @@ Cross-validation 은 지금 가진 data 로 학습한 model 의 오차가 아니
 
 ## 9. Performance Reliability
 
-이 꼭지의 세 항목은 식 (1) 의 네 항에 드러나지 않는, 평균 loss 가 같아도 subgroup, feature 값, 예측 확률마다 달라지는 loss 를 확인한다.
+이 꼭지의 세 항목은 평균 loss 하나에 드러나지 않는, subgroup, feature 값, 예측 확률마다 다른 loss 를 확인한다.
 
 ### 9.1 Subgroup Performance
 
@@ -604,7 +604,7 @@ Predictive uncertainty 는 예측마다 prediction interval 을 두고 coverage 
 - **nested cross-validation**: Inner loop 에서 hyperparameter 를 고르고 outer loop 에서 그 선택 과정 전체의 성능을 추정하는 cross-validation.
 - **nonconformity score**: 실제 값이 예측값에서 얼마나 벗어났는지를 재는 점수. 이 문서에서는 residual 의 절댓값.
 - **overfitting**: Training 점수는 높고 validation 점수는 낮은 상태.
-- **performance reliability**: 이 문서에서, 평균 loss 가 같아도 subgroup, feature 값, 예측 확률마다 달라지는 loss.
+- **performance reliability**: 이 문서에서, 평균 loss 하나에 드러나지 않는, subgroup, feature 값, 예측 확률마다 다른 loss.
 - **perturbation**: feature 값에 준 작은 변화.
 - **Platt scaling**: 예측 점수에 logistic regression 을 fit 하여 확률로 바꾸는 calibration 방법.
 - **prediction interval**: 새 행 하나의 실제 값이 정한 확률로 들어 있을 구간.
