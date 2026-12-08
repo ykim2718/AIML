@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 46 | Created: 2026-12-06 | Updated: 2026-12-08 00:48 CST
+Version 47 | Created: 2026-12-06 | Updated: 2026-12-08 00:54 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -65,8 +65,23 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 
 Validation 에서 고려할 항목은 evaluation gap, train-validation gap, adaptivity gap, statistical significance, generalization gap, baseline comparison, performance reliability, distribution gap 의 여덟 범주로 나뉜다. 이 문서는 training data 에서 잰 loss 와 deploy 뒤 data 의 loss 사이의 차이를 train-to-deploy gap 이라 부르며, 여덟 범주는 train-to-deploy gap 을 나눈 아래 식 (1) 의 여덟 항이며, statistical significance, baseline comparison, performance reliability 는 합이 0 인 항이다. 식 (1) 의 AG, DG, GG 세 항과 그 이름은 Recht 등이 ImageNet 의 새 test set 에서 정확도가 떨어진 원인을 나눌 때 쓴 분해이다 [[1](#ref-1)].
 
-```math
-\mathrm{TDG} = \mathrm{EG} + \mathrm{TVG} + \mathrm{AG} + \mathrm{SS} + \mathrm{GG} + \mathrm{BC} + \mathrm{PR} + \mathrm{DG} \hspace{19em} (1)
+```text
+┌──────────────────────────┐   ┌──────────────────────────┐   ┌──────────────────────────┐
+│           TDG            │ = │            EG            │ + │           TVG            │   (1)
+│   Train-to-Deploy Gap    │   │      Evaluation Gap      │   │   Train-Validation Gap   │
+└──────────────────────────┘   └──────────────────────────┘   └──────────────────────────┘
+                               ┌──────────────────────────┐   ┌──────────────────────────┐
+                             + │            AG            │ + │            SS            │
+                               │      Adaptivity Gap      │   │ Statistical Significance │
+                               └──────────────────────────┘   └──────────────────────────┘
+                               ┌──────────────────────────┐   ┌──────────────────────────┐
+                             + │            GG            │ + │            BC            │
+                               │    Generalization Gap    │   │   Baseline Comparison    │
+                               └──────────────────────────┘   └──────────────────────────┘
+                               ┌──────────────────────────┐   ┌──────────────────────────┐
+                             + │            PR            │ + │            DG            │
+                               │ Performance Reliability  │   │     Distribution Gap     │
+                               └──────────────────────────┘   └──────────────────────────┘
 ```
 
 식 (1) 의 각 항의 식과 의미는 아래이다.
