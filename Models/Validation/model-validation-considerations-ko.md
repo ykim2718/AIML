@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 39 | Created: 2026-12-06 | Updated: 2026-12-07 22:54 CST
+Version 40 | Created: 2026-12-06 | Updated: 2026-12-07 22:56 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -62,7 +62,7 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 
 평균 loss 는 이 문서의 taxonomy 를 나누는 기준이다. 일곱 범주는 평균 loss 에 대해 무엇을 확인하느냐로 나뉜다. Adaptivity gap, train-validation gap, distribution gap, generalization gap 의 네 범주는 data 나 분포 두 곳에서 구한 두 평균 loss 의 차이를, evaluation gap 은 같은 data 를 두 평가 절차로 잰 두 평균 loss 의 차이를, performance reliability 는 평균 loss 하나에 드러나지 않는 loss 를, statistical significance 는 평균 loss 의 차이가 split 과 random seed 에 따른 퍼짐보다 큰지를 확인한다. Validation 점수는 평균 loss 하나로 보고되므로, 그 값이 deploy 뒤 평균 loss 와 얼마나 다른지, 그 값을 옳게 재었는지, 그 값이 가린 loss 가 있는지, 그 값의 차이가 퍼짐보다 큰지를 각각 따로 확인해야 deploy 전 검증이 빠짐없이 된다.
 
-Validation 에서 고려할 항목은 evaluation gap, adaptivity gap, train-validation gap, distribution gap, generalization gap, performance reliability, statistical significance 의 일곱 범주로 나뉜다. 이 문서는 training data 에서 잰 loss 와 deploy 뒤 data 의 loss 사이의 차이를 train-to-deploy gap 이라 부르며, 일곱 범주는 train-to-deploy gap 을 나눈 아래 식 (1) 의 일곱 항이며, performance reliability 와 statistical significance 는 합이 0 인 항이다. 식 (1) 의 뒤 세 항과 그 이름은 Recht 등이 ImageNet 의 새 test set 에서 정확도가 떨어진 원인을 나눌 때 쓴 분해이다 [[1](#ref-1)].
+Validation 에서 고려할 항목은 evaluation gap, adaptivity gap, train-validation gap, distribution gap, generalization gap, performance reliability, statistical significance 의 일곱 범주로 나뉜다. 이 문서는 training data 에서 잰 loss 와 deploy 뒤 data 의 loss 사이의 차이를 train-to-deploy gap 이라 부르며, 일곱 범주는 train-to-deploy gap 을 나눈 아래 식 (1) 의 일곱 항이며, performance reliability 와 statistical significance 는 합이 0 인 항이다. 식 (1) 의 AG, DG, GG 세 항과 그 이름은 Recht 등이 ImageNet 의 새 test set 에서 정확도가 떨어진 원인을 나눌 때 쓴 분해이다 [[1](#ref-1)].
 
 ```math
 \mathrm{TDG} = \mathrm{TVG} + \mathrm{EG} + \mathrm{AG} + \mathrm{DG} + \mathrm{GG} + \mathrm{PR} + \mathrm{SS} \hspace{19em} (1)
