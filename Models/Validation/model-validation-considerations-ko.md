@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 51 | Created: 2026-12-06 | Updated: 2026-12-08 01:12 CST
+Version 52 | Created: 2026-12-06 | Updated: 2026-12-08 01:19 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -59,6 +59,12 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 
 ## 3. Notation
 
+> **Definition: Loss**<br>
+> Loss 는 행 하나에서 model 이 feature $X$ 로 구한 예측값이 target $Y$ 와 얼마나 다른지를 0 이상의 값 하나로 잰 것이며, 예측값이 $Y$ 에 가까울수록 작다. 회귀에서는 예측값과 $Y$ 의 차이를 제곱한 squared error 를, 분류에서는 $Y$ 의 class 에 model 이 준 예측 확률에 log 를 취해 부호를 바꾼 log loss 를 흔히 쓴다.
+
+> **Definition: Average loss**<br>
+> 평균 loss (average loss) $L_A$ 는 행마다 하나씩 잰 loss 를 data $A$ 의 모든 행에 걸쳐 평균한 값 하나이다. $A$ 의 열은 feature $X$ 와 target $Y$ 이며, 행마다 $X$ 로 구한 예측값을 $Y$ 와 견주어 loss 를 잰다. $A$ 가 분포이면 그 분포에서 뽑은 행의 loss 기댓값이다. 평균 loss 는 값 하나이므로, 행마다 다른 loss 는 드러나지 않는다.
+
 이 문서에서 쓰는 기호와 그 뜻은 아래 Table 1 이다.
 
 Table 1. Notation
@@ -104,13 +110,7 @@ Table 1. Notation
 | $\bar{d}_{\mathrm{train}}$            | training 행 두 개씩의 거리를 모두 평균한 값                                                            |
 | $\mathrm{DI}(\mathbf{x})$             | $\mathbf{x}$ 의 dissimilarity index                                                                    |
 
-> **Definition: Loss**<br>
-> Loss 는 행 하나에서 model 이 feature $X$ 로 구한 예측값이 target $Y$ 와 얼마나 다른지를 0 이상의 값 하나로 잰 것이며, 예측값이 $Y$ 에 가까울수록 작다. 회귀에서는 예측값과 $Y$ 의 차이를 제곱한 squared error 를, 분류에서는 $Y$ 의 class 에 model 이 준 예측 확률에 log 를 취해 부호를 바꾼 log loss 를 흔히 쓴다.
-
 ## 4. Taxonomy and its Hierarchy
-
-> **Definition: Average loss**<br>
-> 평균 loss (average loss) $L_A$ 는 행마다 하나씩 잰 loss 를 data $A$ 의 모든 행에 걸쳐 평균한 값 하나이다. $A$ 의 열은 feature $X$ 와 target $Y$ 이며, 행마다 $X$ 로 구한 예측값을 $Y$ 와 견주어 loss 를 잰다. $A$ 가 분포이면 그 분포에서 뽑은 행의 loss 기댓값이다. 평균 loss 는 값 하나이므로, 행마다 다른 loss 는 드러나지 않는다.
 
 평균 loss 는 이 문서의 taxonomy 를 나누는 기준이다. 여덟 범주는 평균 loss 에 대해 무엇을 확인하느냐로 나뉜다. Baseline comparison 은 같은 split 에서 model 과 baseline 의 두 평균 loss 의 차이를, adaptivity gap, train-validation gap, distribution gap, generalization gap 의 네 범주는 data 나 분포 두 곳에서 구한 두 평균 loss 의 차이를, evaluation gap 은 같은 data 를 두 평가 절차로 잰 두 평균 loss 의 차이를, performance reliability 는 평균 loss 하나에 드러나지 않는 loss 를, statistical significance 는 평균 loss 의 차이가 split 과 random seed 에 따른 퍼짐보다 큰지를 확인한다. Validation 점수는 평균 loss 하나로 보고되므로, 그 값이 baseline 의 값보다 작은지, 그 값이 deploy 뒤 평균 loss 와 얼마나 다른지, 그 값을 옳게 재었는지, 그 값이 가린 loss 가 있는지, 그 값의 차이가 퍼짐보다 큰지를 각각 따로 확인해야 deploy 전 검증이 빠짐없이 된다.
 
@@ -678,6 +678,7 @@ Clean data 의 오차가 줄어도 corruption 에서 늘어나는 오차는 거�
 - **label shift**: 각 class 안의 feature 분포 $P(X \mid Y)$ 는 그대로인 채 class 비율 $P(Y)$ 만 바뀌는 현상. Prior probability shift 라고도 한다.
 - **learning curve**: Training data 크기에 따른 training 점수와 validation 점수의 곡선.
 - **look-ahead bias**: 예측 시점 뒤의 값이 training 이나 feature 계산에 들어가 생기는 bias.
+- **loss**: 행 하나에서 model 이 feature 로 구한 예측값이 target 과 얼마나 다른지를 잰 0 이상의 값. 예측값이 target 에 가까울수록 작다.
 - **maximum mean discrepancy (MMD)**: 두 표본의 kernel 평균 사이 거리로 두 분포가 같은지 검정하는 multivariate two-sample test.
 - **model card**: 학습한 model 의 용도와 평가 절차와 subgroup 별 성능을 적은 문서.
 - **model selection bias**: Model 선택에 쓴 data 의 점수를 성능으로 보고할 때 생기는, 실제 성능보다 높은 쪽의 bias.
