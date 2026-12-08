@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 63 | Created: 2026-12-06 | Updated: 2026-12-08 03:05 CST
+Version 64 | Created: 2026-12-06 | Updated: 2026-12-08 03:16 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -40,7 +40,7 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 **Goal**:
 
 1. 개발을 마친 model 을 deploy 전에 검증하는 validation guideline 을 제시한다.
-2. Model validation 의 전체 검증 영역을 수학적 항등식으로 정의하여, 검증 항목을 추가·확장·개선할 수 있는 framework 를 구축한다.
+2. **핵심 목적**: Model validation 의 전체 검증 영역을 수학적 항등식으로 정의하여, 검증 항목을 추가·확장·개선할 수 있는 framework 를 구축한다.
 3. Guideline 의 검증 항목마다 What, How, Interpretation 을 적어, 읽은 사람이 문서만 보고 같은 확인을 되풀이할 수 있게 한다.
     - 시계열 data 에만 해당하는 check (stationarity, look-ahead bias 의 세부 절차) 도 같은 형식으로 다룬다.
 
