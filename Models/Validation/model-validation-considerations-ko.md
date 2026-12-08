@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 69 | Created: 2026-12-06 | Updated: 2026-12-08 03:27 CST
+Version 70 | Created: 2026-12-06 | Updated: 2026-12-08 03:29 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -184,7 +184,7 @@ $S_{\mathrm{test}}$ 의 행이 $D$ 에서 뽑혔고 선택에 쓰이지 않았�
 
 식 (3) 의 AG 와 식 (5) 의 GG, DG 의 이름은 Recht 등이 ImageNet 의 새 test set 에서 정확도가 떨어진 원인을 나눌 때 쓴 분해에서 왔다 [[1](#ref-1)]. Recht 등의 정의로 adaptivity gap 은 model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도, distribution gap 은 두 분포에서 population loss 의 차이, generalization gap 은 유한 표본 $S'$ 의 loss 가 population loss 에서 벗어난 정도이다 [[1](#ref-1)]. 이 문서는 test data 를 선택에 쓰지 않는다는 전제를 두므로, Recht 등의 adaptivity gap $L_D - L_{S_{\mathrm{test}}}$ 는 기댓값이 0 인 유한 표본의 퍼짐이 되어 GG 의 첫 괄호에 들고, adaptivity gap 이라는 이름은 validation data 에 맞춘 선택에서 생긴 $L_{S_{\mathrm{test}}} - L_{S_{\mathrm{valid}}}$ 에 쓴다. 이 generalization gap 은 흔히 같은 이름으로 부르는 training 오차와 validation 오차의 차이와 다른 양이며, 이 문서는 그 차이를 train-validation gap 이라 부른다.
 
-아래 여덟 가지는 이 문서의 자체 제안이며, 문헌에 근거가 없다.
+아래 여덟 가지는 이 문서의 자체 제안이며, 문헌 근거는 없다.
 
 - $L_{\mathrm{deploy}} - L_{\mathrm{train}}$ 을 $L_{\mathrm{test}}$ 에서 둘로 나누고, 두 부분에 train-to-test gap 과 test-to-deploy gap 이라는 이름을 붙였다.
 - TVG 항에 train-validation gap, EG 항에 evaluation gap 이라는 이름을 붙였다.
