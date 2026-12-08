@@ -4,21 +4,25 @@ Fig 1 shows the eight categories of the considerations and the items under each.
 Fig 2 shows schematic learning curves of an overfitted and an underfitted model.
 Fig 3 shows the three cases of a row outside the training data: range, combination, and density.
 Each figure is saved as svg or png, whichever file is smaller, and the other format is removed.
-The largest text of Fig 1, its category headings, is shown at the body text size of the document.
+The largest text of Fig 1, its category headings, is shown at the body text size of the document,
+and the margin of Fig 1 on each of its four sides equals that text size.
 The fonts of Fig 2 and Fig 3 are scaled so that, shown at the same width as Fig 1, their text has the size Fig 1 text has before that reduction.
 
 Changelog:
     0.2.0: removed the split design figure; its content moved to Table 3 of the document.
+    0.3.0: Fig 1 is cut at its drawn pixels, with a margin on all four sides equal to its largest text size.
 """
 __author__ = 'yRocket'
-__version__ = "0.2.6+20261207"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.3.0+20261208"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 
 import argparse
 import pathlib
 import sys
+from typing import Union
 
 import matplotlib
 import matplotlib.pyplot as plt
+import matplotlib.transforms
 import numpy as np
 from scipy.spatial import ConvexHull
 
@@ -73,15 +77,19 @@ DENSITY_POINTS: np.ndarray = np.array([[0.12, 0.78], [0.24, 0.84], [0.30, 0.72],
 DENSITY_NEW: tuple = (0.40, 0.48)
 
 
-def save_smaller(figure: plt.Figure, output_folder: pathlib.Path, stem: str) -> pathlib.Path:
+def save_smaller(figure: plt.Figure, output_folder: pathlib.Path, stem: str,
+                 bbox_inches: Union[str, matplotlib.transforms.Bbox] = 'tight') -> pathlib.Path:
     """Save the figure as svg and png, keep the smaller file, and delete the other.
 
+    bbox_inches is the saved part of the figure: 'tight', or a Bbox in inches.
     Returns the path of the kept file.
     """
+    if not (bbox_inches == 'tight' or isinstance(bbox_inches, matplotlib.transforms.Bbox)):
+        raise ValueError(f"bbox_inches must be 'tight' or a Bbox: {bbox_inches=}")
     output_folder.mkdir(parents=True, exist_ok=True)
     paths = {ext: output_folder / f"{stem}.{ext}" for ext in ('svg', 'png')}
-    figure.savefig(paths['svg'], bbox_inches='tight')  # svg.fonttype stays 'path'
-    figure.savefig(paths['png'], dpi=300, bbox_inches='tight')
+    figure.savefig(paths['svg'], bbox_inches=bbox_inches)  # svg.fonttype stays 'path'
+    figure.savefig(paths['png'], dpi=300, bbox_inches=bbox_inches)
     sizes = {ext: path.stat().st_size for ext, path in paths.items()}
     if min(sizes.values()) == 0:
         raise RuntimeError(f"an empty figure file was written: {sizes}")
@@ -94,6 +102,8 @@ def save_smaller(figure: plt.Figure, output_folder: pathlib.Path, stem: str) -> 
 
 FONT_MATCH_TOLERANCE: float = 0.005  # relative error of the matched text size
 FONT_MATCH_ROUNDS: int = 5
+INK_DPI: float = 300.0  # resolution at which the drawn pixels of Fig 1 are found
+INK_WHITE_LEVEL: int = 250  # a channel below this value counts as drawn
 
 
 def _apply_fonts(scale: float) -> float:
@@ -115,7 +125,9 @@ def draw_category_tree(output_folder: pathlib.Path) -> pathlib.Path:
     for _ in range(FONT_MATCH_ROUNDS):
         figure = _build_category_tree(text_factor=text_factor)
         heading_pt = FONT_SIZES['axis_label'] * TREE_HEADING_RATIO * TREE_FIGSIZE[0] / REFERENCE_WIDTH * text_factor
-        shown_px = heading_pt * FIG1_SHOWN_WIDTH_PX / (_saved_width(figure) * 72.0)
+        margin = heading_pt / 72.0  # inches; the margin equals the largest text size
+        box = _ink_box(figure).padded(margin)
+        shown_px = heading_pt * FIG1_SHOWN_WIDTH_PX / (box.width * 72.0)
         factor = BODY_FONT_PX / shown_px
         if abs(factor - 1.0) < FONT_MATCH_TOLERANCE:
             break
@@ -123,7 +135,7 @@ def draw_category_tree(output_folder: pathlib.Path) -> pathlib.Path:
         text_factor *= factor
     else:
         raise RuntimeError(f"the largest text of Fig 1 did not reach {BODY_FONT_PX} px: {factor=}")
-    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig1-categories')
+    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig1-categories', bbox_inches=box)
     plt.close(figure)
     return path
 
@@ -161,6 +173,27 @@ def _build_category_tree(text_factor: float = 1.0) -> plt.Figure:
         y = item_ys[-1] - 1.4
     axes.plot([0.5, 0.5], [-0.4, category_ys[-1]], color=LINE_COLOR, linewidth=1.2)
     return figure
+
+
+def _ink_box(figure: plt.Figure) -> matplotlib.transforms.Bbox:
+    """Return the box in inches around every drawn, non-white pixel of the figure.
+
+    The tight box of savefig holds the full text boxes and the axes area, so its margins differ by side;
+    this box follows the drawn ink, so a margin added to it is the same on all four sides.
+    """
+    figure.set_dpi(INK_DPI)
+    figure.canvas.draw()
+    pixels = np.asarray(figure.canvas.buffer_rgba())[..., :3]
+    ink = (pixels < INK_WHITE_LEVEL).any(axis=2)
+    rows = np.flatnonzero(ink.any(axis=1))
+    columns = np.flatnonzero(ink.any(axis=0))
+    if rows.size == 0:
+        raise RuntimeError("the figure has no drawn pixel")
+    if rows[0] == 0 or columns[0] == 0 or rows[-1] == ink.shape[0] - 1 or columns[-1] == ink.shape[1] - 1:
+        raise RuntimeError("the drawing touches the edge of the figure; enlarge the figure size")
+    height = ink.shape[0]
+    return matplotlib.transforms.Bbox.from_extents(columns[0] / INK_DPI, (height - 1 - rows[-1]) / INK_DPI,
+                                                   (columns[-1] + 1) / INK_DPI, (height - rows[0]) / INK_DPI)
 
 
 def _saved_width(figure: plt.Figure) -> float:
