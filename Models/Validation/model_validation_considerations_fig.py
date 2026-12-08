@@ -4,13 +4,14 @@ Fig 1 shows the eight categories of the considerations and the items under each.
 Fig 2 shows schematic learning curves of an overfitted and an underfitted model.
 Fig 3 shows the three cases of a row outside the training data: range, combination, and density.
 Each figure is saved as svg or png, whichever file is smaller, and the other format is removed.
-The fonts of Fig 2 and Fig 3 are scaled so that, shown at the same width as Fig 1, their text has the size of Fig 1.
+The largest text of Fig 1, its category headings, is shown at the body text size of the document.
+The fonts of Fig 2 and Fig 3 are scaled so that, shown at the same width as Fig 1, their text has the size Fig 1 text has before that reduction.
 
 Changelog:
     0.2.0: removed the split design figure; its content moved to Table 3 of the document.
 """
 __author__ = 'yRocket'
-__version__ = "0.2.5+20261207"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.2.6+20261207"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 
 import argparse
 import pathlib
@@ -33,6 +34,9 @@ COLORS: dict = {'train': TABLEAU['tab:blue'], 'validation': TABLEAU['tab:red'],
                 'point': TABLEAU['tab:gray'], 'new': TABLEAU['tab:red'], 'frame': TABLEAU['tab:gray']}
 
 TREE_FIGSIZE: tuple = (10.0, 10.0)
+TREE_HEADING_RATIO: float = 1.3  # category heading size over item size
+BODY_FONT_PX: float = 16.0  # body text size of the document on GitHub
+FIG1_SHOWN_WIDTH_PX: float = 700.0  # width attribute of the Fig 1 <img> in the document
 CATEGORIES: dict = {
     '1. Baseline Comparison': ['Baseline Comparison'],
     '2. Evaluation Gap': ['Data Leakage', 'Sampling and Split Design', 'Time-Series Checks'],
@@ -107,36 +111,53 @@ def draw_category_tree(output_folder: pathlib.Path) -> pathlib.Path:
     """
     if len(CATEGORY_COLORS) < len(CATEGORIES):
         raise ValueError(f"{len(CATEGORIES)} categories but only {len(CATEGORY_COLORS)} colors.")
-    figure = _build_category_tree()
+    text_factor = 1.0
+    for _ in range(FONT_MATCH_ROUNDS):
+        figure = _build_category_tree(text_factor=text_factor)
+        heading_pt = FONT_SIZES['axis_label'] * TREE_HEADING_RATIO * TREE_FIGSIZE[0] / REFERENCE_WIDTH * text_factor
+        shown_px = heading_pt * FIG1_SHOWN_WIDTH_PX / (_saved_width(figure) * 72.0)
+        factor = BODY_FONT_PX / shown_px
+        if abs(factor - 1.0) < FONT_MATCH_TOLERANCE:
+            break
+        plt.close(figure)
+        text_factor *= factor
+    else:
+        raise RuntimeError(f"the largest text of Fig 1 did not reach {BODY_FONT_PX} px: {factor=}")
     path = save_smaller(figure=figure, output_folder=output_folder, stem='fig1-categories')
     plt.close(figure)
     return path
 
 
-def _build_category_tree() -> plt.Figure:
-    """Build the figure of Fig 1 without saving it."""
+def _build_category_tree(text_factor: float = 1.0) -> plt.Figure:
+    """Build the figure of Fig 1 without saving it.
+
+    text_factor multiplies every text size of Fig 1; the layout and the line widths stay the same.
+    """
+    if text_factor <= 0.0:
+        raise ValueError(f"text_factor must be positive: {text_factor=}")
     scale = _apply_fonts(scale=TREE_FIGSIZE[0] / REFERENCE_WIDTH)
+    text_scale = scale * text_factor
     rows = len(CATEGORIES) * 1.6 + sum(len(items) for items in CATEGORIES.values()) + 1.0
     figure, axes = plt.subplots(figsize=TREE_FIGSIZE)
     axes.set_xlim(0.0, 10.0)
     axes.set_ylim(-rows, 0.6)
     axes.axis('off')
     axes.text(0.1, 0.0, 'Model Validation Considerations', ha='left', va='center',
-              fontsize=FONT_SIZES['axis_label'] * scale, fontweight='bold')
+              fontsize=FONT_SIZES['axis_label'] * text_scale, fontweight='bold')
     y = -1.2
     category_ys = []
     for (category, items), color in zip(CATEGORIES.items(), CATEGORY_COLORS):
         category_ys.append(y)
         axes.add_patch(plt.Rectangle((1.0, y - 0.45), 8.8, 0.9, facecolor=BOX_FACE, edgecolor='none'))
         axes.add_patch(plt.Rectangle((1.0, y - 0.45), 0.12, 0.9, facecolor=color, edgecolor='none'))
-        axes.text(1.35, y, category, ha='left', va='center', fontsize=FONT_SIZES['axis_label'] * 1.3 * scale,
+        axes.text(1.35, y, category, ha='left', va='center', fontsize=FONT_SIZES['axis_label'] * TREE_HEADING_RATIO * text_scale,
                   fontweight='bold')
         axes.plot([0.5, 1.0], [y, y], color=LINE_COLOR, linewidth=1.2)
         item_ys = [y - 1.0 - index for index in range(len(items))]
         axes.plot([1.6, 1.6], [y - 0.45, item_ys[-1]], color=LINE_COLOR, linewidth=1.2)
         for item, item_y in zip(items, item_ys):
             axes.plot([1.6, 2.0], [item_y, item_y], color=LINE_COLOR, linewidth=1.2)
-            axes.text(2.2, item_y, item, ha='left', va='center', fontsize=FONT_SIZES['axis_label'] * scale)
+            axes.text(2.2, item_y, item, ha='left', va='center', fontsize=FONT_SIZES['axis_label'] * text_scale)
         y = item_ys[-1] - 1.4
     axes.plot([0.5, 0.5], [-0.4, category_ys[-1]], color=LINE_COLOR, linewidth=1.2)
     return figure
