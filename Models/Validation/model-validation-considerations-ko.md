@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 61 | Created: 2026-12-06 | Updated: 2026-12-08 02:55 CST
+Version 62 | Created: 2026-12-06 | Updated: 2026-12-08 02:56 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -363,7 +363,7 @@ Fig 4. Learning curves of an overfitted and an underfitted model
 - (a) Overfitting: training 오차가 작고, validation 오차와의 차이 $E_{\mathrm{gap}}(n)$ 이 크다.
 - (b) Underfitting: 두 오차가 모두 크고, $E_{\mathrm{gap}}(n)$ 이 작다.
 
-Fig 4 는 곡선의 꼴만 보인 schematic 이며, 축의 값은 없다.
+Fig 4 는 곡선의 꼴만 보인 schematic 이며, 축의 값은 없다. x 축이 training data 의 크기일 때 두 곡선의 꼴은 scikit-learn 의 learning curve 설명을 따른다 [[12](#ref-12)].
 
 #### Interpretation
 
