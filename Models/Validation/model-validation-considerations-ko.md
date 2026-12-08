@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 62 | Created: 2026-12-06 | Updated: 2026-12-08 02:56 CST
+Version 63 | Created: 2026-12-06 | Updated: 2026-12-08 03:05 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -16,10 +16,10 @@ Version 62 | Created: 2026-12-06 | Updated: 2026-12-08 02:56 CST
     - [7.1 Model Selection Bias and Test Set Reuse](#71-model-selection-bias-and-test-set-reuse)
 - [8. Statistical Significance](#8-statistical-significance)
     - [8.1 Model Stability](#81-model-stability)
-- [9. Generalization Gap](#9-generalization-gap)
-    - [9.1 Performance Uncertainty](#91-performance-uncertainty)
-- [10. Baseline Comparison](#10-baseline-comparison)
-    - [10.1 Baseline Comparison](#101-baseline-comparison)
+- [9. Baseline Comparison](#9-baseline-comparison)
+    - [9.1 Baseline Comparison](#91-baseline-comparison)
+- [10. Generalization Gap](#10-generalization-gap)
+    - [10.1 Performance Uncertainty](#101-performance-uncertainty)
 - [11. Performance Reliability](#11-performance-reliability)
     - [11.1 Subgroup Performance](#111-subgroup-performance)
     - [11.2 Residual Analysis](#112-residual-analysis)
@@ -54,8 +54,8 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 
 ## 2. Summary
 
-1. Deploy 전 validation guideline 은 evaluation gap, train-validation gap, adaptivity gap, statistical significance, generalization gap, baseline comparison, performance reliability, distribution gap 의 여덟 범주, 열네 항목으로 이루어진다.
-2. 여덟 범주는 train-to-deploy gap 과 test-to-deploy gap 을 각각 나눈 두 항등식의 항이며, 두 항등식은 어떤 값에서도 성립하므로 항을 더해 검증 항목을 추가할 수 있다.
+1. Deploy 전 validation guideline 은 evaluation gap, train-validation gap, adaptivity gap, statistical significance, baseline comparison, generalization gap, performance reliability, distribution gap 의 여덟 범주, 열네 항목으로 이루어진다.
+2. 여덟 범주는 training 에서 deploy 까지의 loss 차이를 train-to-test gap 과 test-to-deploy gap 으로 나눈 두 항등식의 항이며, 두 항등식은 어떤 값에서도 성립하므로 항을 더해 검증 항목을 추가할 수 있다.
 3. 열네 항목은 모두 What, How, Interpretation 의 세 칸으로 적어, 읽은 사람이 문서만 보고 같은 확인을 되풀이할 수 있다.
     - 시계열 data 의 look-ahead bias 와 stationarity 도 같은 형식으로 확인한다.
 
@@ -86,9 +86,8 @@ Table 1. Notation
 | $L_{\mathrm{train}}$                  | $L_{S_{\mathrm{train}}}$, training data 의 평균 loss                                                   |
 | $L_{\mathrm{deploy}}$                 | $L_{S'}$, deploy 뒤 data 의 평균 loss                                                                  |
 | $L_{\mathrm{test}}$                   | $L_{S_{\mathrm{test}}}$, test data 의 평균 loss                                                        |
-| $\Delta L_{\mathrm{train}}$           | train-to-deploy gap, $L_{\mathrm{deploy}}$ 에서 $L_{\mathrm{train}}$ 을 뺀 값                          |
-| $\Delta L_{\mathrm{test}}$            | test-to-deploy gap, $L_{\mathrm{deploy}}$ 에서 $L_{\mathrm{test}}$ 를 뺀 값                            |
-| $G_k$                                 | train-to-deploy gap 을 나눈 k 번째 항                                                                  |
+| $\Delta L$                            | $L_{\mathrm{deploy}}$ 에서 $L_{\mathrm{train}}$ 을 뺀 값                                               |
+| $G_k$                                 | train-to-test gap 을 나눈 k 번째 항                                                                    |
 | $H_k$                                 | test-to-deploy gap 을 나눈 k 번째 항                                                                   |
 | $\hat L_{S_{\mathrm{valid}}}$         | 실제로 쓴 평가 절차로 잰 $S_{\mathrm{valid}}$ 의 평균 loss                                             |
 | $L_{S_{\mathrm{valid}}}$              | leakage 없이 data 구조에 맞는 split 으로 잰 $S_{\mathrm{valid}}$ 의 평균 loss                          |
@@ -122,71 +121,70 @@ Table 1. Notation
 
 ## 4. Taxonomy and its Hierarchy
 
-평균 loss 는 이 문서의 taxonomy 를 나누는 기준이다. 여덟 범주는 평균 loss 에 대해 무엇을 확인하느냐로 나뉜다. Baseline comparison 은 같은 split 에서 model 과 baseline 의 두 평균 loss 의 차이를, adaptivity gap, train-validation gap, distribution gap, generalization gap 의 네 범주는 data 나 분포 두 곳에서 구한 두 평균 loss 의 차이를, evaluation gap 은 같은 data 를 두 평가 절차로 잰 두 평균 loss 의 차이를, performance reliability 는 평균 loss 하나에 드러나지 않는 loss 를, statistical significance 는 평균 loss 의 차이가 split 과 random seed 에 따른 퍼짐보다 큰지를 확인한다. Validation 점수는 평균 loss 하나로 보고되므로, 그 값이 baseline 의 값보다 작은지, 그 값이 deploy 뒤 평균 loss 와 얼마나 다른지, 그 값을 옳게 재었는지, 그 값이 가린 loss 가 있는지, 그 값의 차이가 퍼짐보다 큰지를 각각 따로 확인해야 deploy 전 검증이 빠짐없이 된다.
+평균 loss 는 이 문서의 taxonomy 를 나누는 기준이다. 여덟 범주는 평균 loss 에 대해 무엇을 확인하느냐로 나뉜다. Baseline comparison 은 같은 split 에서 model 과 baseline 의 두 평균 loss 의 차이를, adaptivity gap, train-validation gap, distribution gap, generalization gap 의 네 범주는 data 나 분포 사이에서 구한 평균 loss 의 차이를, evaluation gap 은 같은 data 를 두 평가 절차로 잰 두 평균 loss 의 차이를, performance reliability 는 평균 loss 하나에 드러나지 않는 loss 를, statistical significance 는 평균 loss 의 차이가 split 과 random seed 에 따른 퍼짐보다 큰지를 확인한다. Validation 점수는 평균 loss 하나로 보고되므로, 그 값이 baseline 의 값보다 작은지, 그 값이 deploy 뒤 평균 loss 와 얼마나 다른지, 그 값을 옳게 재었는지, 그 값이 가린 loss 가 있는지, 그 값의 차이가 퍼짐보다 큰지를 각각 따로 확인해야 deploy 전 검증이 빠짐없이 된다.
 
-Validation 에서 고려할 항목은 evaluation gap, train-validation gap, adaptivity gap, statistical significance, generalization gap, baseline comparison, performance reliability, distribution gap 의 여덟 범주로 나뉜다. 이 문서는 training data 에서 잰 loss 와 deploy 뒤 data 의 loss 사이의 차이를 train-to-deploy gap 이라 부르며, 여덟 범주는 train-to-deploy gap 을 나눈 아래 [Fig 1](#fig-1) 의 여덟 항이며, statistical significance, baseline comparison, performance reliability 는 합이 0 인 항이다. Fig 1 의 AG, DG, GG 세 항과 그 이름은 Recht 등이 ImageNet 의 새 test set 에서 정확도가 떨어진 원인을 나눌 때 쓴 분해이다 [[1](#ref-1)].
+Validation 에서 고려할 항목은 evaluation gap, train-validation gap, adaptivity gap, statistical significance, baseline comparison, generalization gap, performance reliability, distribution gap 의 여덟 범주로 나뉜다. 이 문서는 training data 의 평균 loss 와 deploy 뒤 data 의 평균 loss 의 차이를 test data 의 평균 loss 에서 둘로 나누어, training data 와 test data 사이의 train-to-test gap 과 test data 와 deploy 뒤 data 사이의 test-to-deploy gap 을 따로 다룬다. 여덟 범주 가운데 evaluation gap, train-validation gap, adaptivity gap, statistical significance, baseline comparison 의 다섯은 train-to-test gap 을 나눈 항이고, generalization gap, performance reliability, distribution gap 의 셋은 test-to-deploy gap 을 나눈 항이다.
 
-Gap 은 두 평균 loss 의 차이이며, 이 문서는 deploy 뒤 data 의 평균 loss $L_{\mathrm{deploy}}$ 를 training data 의 평균 loss $L_{\mathrm{train}}$ 과 test data 의 평균 loss $L_{\mathrm{test}}$ 에 각각 견준 두 gap 을 따로 다룬다. Train-to-deploy gap $\Delta L_{\mathrm{train}}$ 은 training data 에서 잰 loss 가 deploy 뒤 얼마나 달라지는지를, test-to-deploy gap $\Delta L_{\mathrm{test}}$ 는 deploy 전에 보고한 test 점수가 deploy 뒤 loss 와 얼마나 다른지를 값 하나로 준다.
-
-```math
-\Delta L_{\mathrm{train}} = L_{\mathrm{deploy}} - L_{\mathrm{train}} = \sum_{k=1}^{8} G_k \hspace{19em} (1)
-```
+Gap 은 두 평균 loss 의 차이이다. Deploy 뒤 data 의 평균 loss $L_{\mathrm{deploy}}$ 에서 training data 의 평균 loss $L_{\mathrm{train}}$ 을 뺀 $\Delta L$ 은, test data 의 평균 loss $L_{\mathrm{test}}$ 를 사이에 두면 두 gap 의 합이다.
 
 ```math
-\Delta L_{\mathrm{test}} = L_{\mathrm{deploy}} - L_{\mathrm{test}} = \sum_{k=1}^{4} H_k \hspace{19em} (2)
+\Delta L = L_{\mathrm{deploy}} - L_{\mathrm{train}} = (L_{\mathrm{test}} - L_{\mathrm{train}}) + (L_{\mathrm{deploy}} - L_{\mathrm{test}}) \hspace{19em} (1)
 ```
 
-식 (1) 과 식 (2) 에서 $L_{\mathrm{deploy}}$ 는 $L_{S'}$, $L_{\mathrm{train}}$ 은 $L_{S_{\mathrm{train}}}$, $L_{\mathrm{test}}$ 는 $L_{S_{\mathrm{test}}}$ 이다. $S_{\mathrm{test}}$ 는 model, hyperparameter, threshold 의 선택이 모두 끝난 뒤 성능을 보고하는 데만 쓰는 test data 이다. 여덟 $G_k$ 는 아래 Fig 1 의 오른쪽 여덟 항이고, 네 $H_k$ 는 test adaptivity gap, generalization gap, performance reliability, distribution gap 이다.
+식 (1) 에서 $L_{\mathrm{deploy}}$ 는 $L_{S'}$, $L_{\mathrm{train}}$ 은 $L_{S_{\mathrm{train}}}$, $L_{\mathrm{test}}$ 는 $L_{S_{\mathrm{test}}}$ 이다. $S_{\mathrm{test}}$ 는 model, hyperparameter, threshold 의 선택이 모두 끝난 뒤 성능을 보고하는 데만 쓰는 test data 이다. 첫 괄호의 train-to-test gap 은 deploy 전에 개발 data 만으로 잴 수 있고, 둘째 괄호의 test-to-deploy gap 은 deploy 전에 보고한 test 점수가 deploy 뒤 loss 와 얼마나 다른지를 준다. Train-to-test gap 은 다섯 항 $G_k$ 의 합이다.
+
+```math
+L_{\mathrm{test}} - L_{\mathrm{train}} = \sum_{k=1}^{5} G_k \hspace{19em} (2)
+```
+
+다섯 $G_k$ 는 아래 [Fig 1](#fig-1) 의 오른쪽 다섯 항이다.
 
 ```text
 ┌──────────────────────────┐   ┌──────────────────────────┐   ┌──────────────────────────┐
-│   Train-to-Deploy Gap    │ = │      Evaluation Gap      │ + │   Train-Validation Gap   │
-│          (TDG)           │   │           (EG)           │   │          (TVG)           │
+│    Train-to-Test Gap     │ = │      Evaluation Gap      │ + │   Train-Validation Gap   │
+│          (TTG)           │   │           (EG)           │   │          (TVG)           │
 └──────────────────────────┘   └──────────────────────────┘   └──────────────────────────┘
                                ┌──────────────────────────┐   ┌──────────────────────────┐
                              + │      Adaptivity Gap      │ + │ Statistical Significance │
                                │           (AG)           │   │           (SS)           │
                                └──────────────────────────┘   └──────────────────────────┘
-                               ┌──────────────────────────┐   ┌──────────────────────────┐
-                             + │    Generalization Gap    │ + │   Baseline Comparison    │
-                               │           (GG)           │   │           (BC)           │
-                               └──────────────────────────┘   └──────────────────────────┘
-                               ┌──────────────────────────┐   ┌──────────────────────────┐
-                             + │ Performance Reliability  │ + │     Distribution Gap     │
-                               │           (PR)           │   │           (DG)           │
-                               └──────────────────────────┘   └──────────────────────────┘
+                               ┌──────────────────────────┐
+                             + │   Baseline Comparison    │
+                               │           (BC)           │
+                               └──────────────────────────┘
 ```
 
 <a id="fig-1"></a>
-Fig 1. Decomposition of the train-to-deploy gap
+Fig 1. Decomposition of the train-to-test gap
 
 Fig 1 의 각 항의 식과 의미는 아래이다.
 
-- **TDG (Train-to-Deploy Gap)**: $\Delta L_{\mathrm{train}} = L_{S'} - L_{S_{\mathrm{train}}}$. Deploy 뒤 data 의 loss 에서 training data 에서 잰 loss 를 뺀 값.
+- **TTG (Train-to-Test Gap)**: $L_{S_{\mathrm{test}}} - L_{S_{\mathrm{train}}}$. Test data 에서 잰 loss 에서 training data 에서 잰 loss 를 뺀 값.
 - **EG (Evaluation Gap)**: $L_{S_{\mathrm{valid}}} - \hat L_{S_{\mathrm{valid}}}$. 평가 절차가 validation loss 를 틀리게 잰 크기.
 - **TVG (Train-Validation Gap)**: $\hat L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{train}}}$. 학습에 쓴 행과 쓰지 않은 행의 loss 차이.
-- **AG (Adaptivity Gap)**: $L_D - L_{S_{\mathrm{valid}}}$. Model 을 validation data 에 맞추어 고른 탓에 validation loss 가 population loss 보다 작게 나온 정도.
+- **AG (Adaptivity Gap)**: $L_{S_{\mathrm{test}}} - L_{S_{\mathrm{valid}}}$. Model 을 validation data 에 맞추어 고른 탓에 validation loss 가 선택에 쓰지 않은 test data 의 loss 보다 작게 나온 정도.
 - **SS (Statistical Significance)**: $\sum_{r=1}^{R} \frac{1}{R} (L_{S_{\mathrm{valid}},r} - L_{S_{\mathrm{valid}}})$. 합은 0 이지만 반복마다의 차이는 0 이 아닐 수 있는, split 과 random seed 에 따른 validation loss 의 퍼짐.
-- **GG (Generalization Gap)**: $L_{S'} - L_{D'}$. 유한 표본에서 잰 loss 가 population loss 에서 벗어난 정도.
 - **BC (Baseline Comparison)**: $\frac{1}{2} (L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}) + \frac{1}{2} (L_{S_{\mathrm{valid}}}^{\mathrm{b}} - L_{S_{\mathrm{valid}}})$. 합은 0 이지만 두 부분은 각각 model 과 baseline 의 validation loss 차이의 절반인, model 이 baseline 보다 나은 정도.
-- **PR (Performance Reliability)**: $\sum_{g=1}^{M} w_g (L_{S',g} - L_{S'})$. 합은 0 이지만 행 묶음마다의 차이는 0 이 아닐 수 있는, 평균 loss 하나에 드러나지 않는 loss.
-- **DG (Distribution Gap)**: $L_{D'} - L_D$. 개발 data 와 deploy 뒤 data 의 분포 차이에서 생긴 loss 차이.
 
-위 식의 기호는 Table 1 이다. Statistical significance 에서 $L_{S_{\mathrm{valid}}}$ 는 $R$ 개의 $L_{S_{\mathrm{valid}},r}$ 를 평균한 값이다. Recht 등의 정의로 adaptivity gap 은 model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도, distribution gap 은 두 분포에서 population loss 의 차이, generalization gap 은 유한 표본 $S'$ 의 loss 가 population loss 에서 벗어난 정도이다 [[1](#ref-1)]. 이 generalization gap 은 흔히 같은 이름으로 부르는 training 오차와 validation 오차의 차이와 다른 양이며, 이 문서는 그 차이를 train-validation gap 이라 부른다.
+위 식의 기호는 Table 1 이다. Statistical significance 에서 $L_{S_{\mathrm{valid}}}$ 는 $R$ 개의 $L_{S_{\mathrm{valid}},r}$ 를 평균한 값이다. Fig 1 의 EG, TVG, AG 세 항은 두 평균 loss 의 차이이며, 두 집합이나 두 평가 절차 사이에서 평균 loss 가 얼마나 다른지를 값 하나로 준다. Evaluation gap 의 항목은 평가 절차가 $L_{S_{\mathrm{valid}}}$ 를 $L_D$ 의 추정값으로 읽을 수 있게 하는지를 확인한다. Data leakage 와 data 구조에 맞지 않는 split 이 점수를 틀리게 잰 크기는 evaluation gap 이고, adaptivity gap 은 validation data 에 맞춘 선택에서 생긴 차이만 가리킨다. BC 의 $L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ 는 Baseline Comparison 이, SS 의 반복마다의 퍼짐은 Model Stability 가 확인한다.
 
-Fig 1 의 EG, TVG, AG, GG, DG 다섯 항은 모두 두 평균 loss 의 차이이며, 두 집합이나 분포 사이에서 평균 loss 가 얼마나 다른지를 값 하나로 준다. Evaluation gap 의 항목은 그 값을 재는 평가 절차가 $L_{S_{\mathrm{valid}}}$ 를 $L_D$ 의 추정값으로 읽을 수 있게 하는지를 확인한다. Data leakage 와 data 구조에 맞지 않는 split 이 점수를 틀리게 잰 크기는 Fig 1 의 evaluation gap $L_{S_{\mathrm{valid}}} - \hat L_{S_{\mathrm{valid}}}$ 이고, adaptivity gap 은 Recht 등의 정의대로 test set 에 맞춘 선택에서 생긴 차이만 가리킨다 [[1](#ref-1)]. BC 의 $L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ 는 Baseline Comparison 이, SS 의 반복마다의 퍼짐은 Model Stability 가 확인한다. Performance reliability 는 평균 loss 하나에 드러나지 않는, subgroup, feature 값, 예측 확률마다 달라지는 loss 를 확인한다. 전체 표본에서 $L_{D'}$ 를 정확하게 추정해도 subgroup 하나의 loss 는 클 수 있으며, EG, TVG, AG, GG, DG 다섯 항 어디에도 이 경우는 드러나지 않고, 합이 0 인 performance reliability 의 행 묶음마다의 차이에서 드러난다.
+Test-to-deploy gap 은 세 항 $H_k$ 의 합이다.
 
-Test-to-deploy gap 을 나눈 네 항은 아래 [Fig 2](#fig-2) 이다.
+```math
+L_{\mathrm{deploy}} - L_{\mathrm{test}} = \sum_{k=1}^{3} H_k \hspace{19em} (3)
+```
+
+세 $H_k$ 는 아래 [Fig 2](#fig-2) 의 오른쪽 세 항이다.
 
 ```text
 ┌──────────────────────────┐   ┌──────────────────────────┐   ┌──────────────────────────┐
-│    Test-to-Deploy Gap    │ = │   Test Adaptivity Gap    │ + │    Generalization Gap    │
-│          (TTDG)          │   │          (TAG)           │   │           (GG)           │
+│    Test-to-Deploy Gap    │ = │    Generalization Gap    │ + │ Performance Reliability  │
+│          (TDG)           │   │           (GG)           │   │           (PR)           │
 └──────────────────────────┘   └──────────────────────────┘   └──────────────────────────┘
-                               ┌──────────────────────────┐   ┌──────────────────────────┐
-                             + │ Performance Reliability  │ + │     Distribution Gap     │
-                               │           (PR)           │   │           (DG)           │
-                               └──────────────────────────┘   └──────────────────────────┘
+                               ┌──────────────────────────┐
+                             + │     Distribution Gap     │
+                               │           (DG)           │
+                               └──────────────────────────┘
 ```
 
 <a id="fig-2"></a>
@@ -194,33 +192,36 @@ Fig 2. Decomposition of the test-to-deploy gap
 
 Fig 2 의 각 항의 식과 의미는 아래이다.
 
-- **TTDG (Test-to-Deploy Gap)**: $\Delta L_{\mathrm{test}} = L_{S'} - L_{S_{\mathrm{test}}}$. Deploy 뒤 data 의 loss 에서 test data 에서 잰 loss 를 뺀 값.
-- **TAG (Test Adaptivity Gap)**: $L_D - L_{S_{\mathrm{test}}}$. Test data 에서 잰 loss 가 population loss 에서 벗어난 정도.
-- **GG, PR, DG**: Fig 1 의 같은 이름의 항과 같은 식.
+- **TDG (Test-to-Deploy Gap)**: $L_{S'} - L_{S_{\mathrm{test}}}$. Deploy 뒤 data 의 loss 에서 test data 에서 잰 loss 를 뺀 값.
+- **GG (Generalization Gap)**: $(L_D - L_{S_{\mathrm{test}}}) + (L_{S'} - L_{D'})$. Test data 와 deploy 뒤 data 의 두 유한 표본에서 잰 loss 가 각자를 뽑은 분포의 population loss 에서 벗어난 정도의 합.
+- **PR (Performance Reliability)**: $\sum_{g=1}^{M} w_g (L_{S',g} - L_{S'})$. 합은 0 이지만 행 묶음마다의 차이는 0 이 아닐 수 있는, 평균 loss 하나에 드러나지 않는 loss.
+- **DG (Distribution Gap)**: $L_{D'} - L_D$. 개발 data 와 deploy 뒤 data 의 분포 차이에서 생긴 loss 차이.
 
-$S_{\mathrm{test}}$ 의 행이 $D$ 에서 뽑혔고 선택에 쓰이지 않았으면 $L_{S_{\mathrm{test}}}$ 의 기댓값은 $L_D$ 이므로, TAG 의 기댓값은 0 이고 test data 가 유한해서 생기는 퍼짐만 남는다. Test 점수를 보고 feature, model, threshold 를 바꾸면 $S_{\mathrm{test}}$ 도 선택에 쓰인 data 가 되어, TAG 는 Fig 1 의 AG 와 같이 test loss 가 population loss 보다 작게 나온 정도를 포함한다. Fig 1 과 Fig 2 는 GG, PR, DG 를 함께 가지므로, 두 gap 의 차이 $\Delta L_{\mathrm{train}} - \Delta L_{\mathrm{test}} = L_{S_{\mathrm{test}}} - L_{S_{\mathrm{train}}}$ 은 TVG, EG, AG 의 합에서 TAG 를 뺀 값이다. $\Delta L_{\mathrm{train}}$ 이 크면 training 에서 deploy 까지의 어느 항이 큰지를 Fig 1 로, $\Delta L_{\mathrm{test}}$ 가 크면 보고한 test 점수를 믿을 수 없는 까닭을 Fig 2 로 확인한다.
+$S_{\mathrm{test}}$ 의 행이 $D$ 에서 뽑혔고 선택에 쓰이지 않았으면 $L_{S_{\mathrm{test}}}$ 의 기댓값은 $L_D$ 이므로, GG 의 첫 괄호는 기댓값이 0 이고 test data 가 유한해서 생기는 퍼짐만 남는다. Test 점수를 보고 feature, model, threshold 를 바꾸면 $S_{\mathrm{test}}$ 도 선택에 쓰인 data 가 되어, GG 의 첫 괄호에 test loss 가 population loss 보다 작게 나온 정도가 더해진다. 그러므로 test data 를 선택에 쓰지 않았는지는 adaptivity gap 의 항목에서 함께 확인한다. Generalization gap 은 표본이 유한해서 생기므로, 유한 표본의 점수가 population loss 에서 벗어나는 크기를 신뢰구간으로 재는 Performance Uncertainty 가 맡는다. Performance reliability 는 평균 loss 하나에 드러나지 않는, subgroup, feature 값, 예측 확률마다 달라지는 loss 를 확인한다. 전체 표본에서 $L_{D'}$ 를 정확하게 추정해도 subgroup 하나의 loss 는 클 수 있으며, GG 와 DG 어디에도 이 경우는 드러나지 않고, 합이 0 인 performance reliability 의 행 묶음마다의 차이에서 드러난다.
+
+Fig 1 의 AG 와 Fig 2 의 GG, DG 의 이름은 Recht 등이 ImageNet 의 새 test set 에서 정확도가 떨어진 원인을 나눌 때 쓴 분해에서 왔다 [[1](#ref-1)]. Recht 등의 정의로 adaptivity gap 은 model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도, distribution gap 은 두 분포에서 population loss 의 차이, generalization gap 은 유한 표본 $S'$ 의 loss 가 population loss 에서 벗어난 정도이다 [[1](#ref-1)]. 이 문서는 test data 를 선택에 쓰지 않는다는 전제를 두므로, Recht 등의 adaptivity gap $L_D - L_{S_{\mathrm{test}}}$ 는 기댓값이 0 인 유한 표본의 퍼짐이 되어 GG 의 첫 괄호에 들고, adaptivity gap 이라는 이름은 validation data 에 맞춘 선택에서 생긴 $L_{S_{\mathrm{test}}} - L_{S_{\mathrm{valid}}}$ 에 쓴다. 이 generalization gap 은 흔히 같은 이름으로 부르는 training 오차와 validation 오차의 차이와 다른 양이며, 이 문서는 그 차이를 train-validation gap 이라 부른다.
 
 아래 여덟 가지는 이 문서의 자체 제안이며, 문헌에 근거가 없다.
 
-- Fig 1 왼쪽의 양에 train-to-deploy gap, TVG 항에 train-validation gap, EG 항에 evaluation gap 이라는 이름을 붙였다.
-- TVG 항 $L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{train}}}$ 를 Recht 등의 세 항 앞에 더했다.
+- $L_{\mathrm{deploy}} - L_{\mathrm{train}}$ 을 $L_{\mathrm{test}}$ 에서 둘로 나누고, 두 부분에 train-to-test gap 과 test-to-deploy gap 이라는 이름을 붙였다.
+- TVG 항에 train-validation gap, EG 항에 evaluation gap 이라는 이름을 붙였다.
 - 평가 절차가 점수를 틀리게 잰 크기를 evaluation gap 으로 adaptivity gap 에서 떼어 Fig 1 에 더했다.
-- Baseline comparison 을 합이 0 인 항으로 Fig 1 에 더했다.
-- Performance reliability 를 합이 0 인 항으로 Fig 1 과 Fig 2 에 더했다.
-- Statistical significance 를 합이 0 인 항으로 Fig 1 에 더했다.
-- Fig 2 왼쪽의 양에 test-to-deploy gap, Recht 등의 adaptivity gap 을 선택이 끝난 뒤 쓰는 test data 에서 잰 항에 test adaptivity gap 이라는 이름을 붙였다.
+- Adaptivity gap 을 Recht 등의 $L_D - L_{S_{\mathrm{test}}}$ 대신 validation data 에 맞춘 선택에서 생긴 $L_{S_{\mathrm{test}}} - L_{S_{\mathrm{valid}}}$ 로 정의했다.
+- Generalization gap 을 test data 와 deploy 뒤 data 의 두 유한 표본에서 생긴 차이의 합으로 정의했다.
+- Statistical significance 와 baseline comparison 을 합이 0 인 항으로 Fig 1 에 더했다.
+- Performance reliability 를 합이 0 인 항으로 Fig 2 에 더했다.
 - 열네 항목을 여덟 범주에 나누어 맡겼다.
 
-Fig 1 의 EG, TVG, AG, GG, DG 다섯 항은 이웃한 두 양의 차이여서, 오른쪽을 더하면 가운데 양이 모두 지워지고 왼쪽만 남는다. Fig 2 의 TAG, GG, DG 세 항도 같은 꼴이다. 그러므로 Fig 1 과 Fig 2 의 등식은 어떤 값에서도 성립하고, train-to-deploy gap 과 test-to-deploy gap 은 모두 그 항 가운데 하나에 들며, 한 차이가 두 항에 함께 들지 않는다. 이 성질은 차이를 빠짐없이 나눈다는 것을 보장할 뿐, 사이에 둔 $L_{S_{\mathrm{valid}}}$, $L_D$, $L_{D'}$ 이 유일하게 의미 있는 나눔이라는 것을 보장하지 않는다. Generalization gap 은 표본이 유한해서 생기므로, 유한 표본의 점수가 population loss 에서 벗어나는 크기를 신뢰구간으로 재는 Performance Uncertainty 가 맡는다.
+Fig 1 의 EG, TVG, AG 세 항과 Fig 2 의 GG, DG 두 항은 이웃한 두 양의 차이여서, 오른쪽을 더하면 가운데 양이 모두 지워지고 왼쪽만 남는다. 그러므로 식 (1), 식 (2), 식 (3) 의 등식은 어떤 값에서도 성립하고, train-to-test gap 과 test-to-deploy gap 은 모두 그 항 가운데 하나에 들며, 한 차이가 두 항에 함께 들지 않는다. 이 성질은 차이를 빠짐없이 나눈다는 것을 보장할 뿐, 사이에 둔 $\hat L_{S_{\mathrm{valid}}}$, $L_{S_{\mathrm{valid}}}$, $L_D$, $L_{D'}$ 이 유일하게 의미 있는 나눔이라는 것을 보장하지 않는다. Train-to-test gap 이 크면 개발 단계의 어느 항이 큰지를 Fig 1 로, test-to-deploy gap 이 크면 보고한 test 점수를 deploy 뒤에 믿을 수 없는 까닭을 Fig 2 로 확인한다.
 
 범주와 범주마다의 항목은 아래 [Fig 3](#fig-3) 이다.
 
 <img src="model-validation-considerations-ko_fig/fig3-categories.svg" width="700" style="max-width: 100%;" alt="Fig 3">
 
 <a id="fig-3"></a>
-Fig 3. Train- and Test-to-Deploy Gap Taxonomy
+Fig 3. Train-to-Test and Test-to-Deploy Gap Taxonomy
 
-Evaluation gap 의 항목이 어긋나면 $L_{S_{\mathrm{valid}}}$ 가 $L_D$ 의 추정값이 아니므로, 나머지 일곱 범주의 항목은 evaluation gap 의 항목을 통과한 split 과 점수 위에서 확인한다. Fig 3 와 아래 꼭지는 범주와 항목을 modeling framework 의 흐름 순서, 곧 항목마다 What 에 적은 확인 단계의 차례로 놓는다. Evaluation gap 은 preprocessing, feature engineering, data split 단계, train-validation gap 은 training 단계, adaptivity gap, statistical significance, generalization gap 은 model selection 단계, baseline comparison, performance reliability, distribution gap 은 evaluation 단계에서 확인한다. 항목마다 What 에는 확인 대상과 그 전제와 확인하는 단계를, How 에는 설정값과 절차를, Interpretation 에는 판정과 결과를 믿을 수 없게 되는 조건을 적는다.
+Evaluation gap 의 항목이 어긋나면 $L_{S_{\mathrm{valid}}}$ 가 $L_D$ 의 추정값이 아니므로, 나머지 일곱 범주의 항목은 evaluation gap 의 항목을 통과한 split 과 점수 위에서 확인한다. Fig 3 와 아래 꼭지는 범주를 train-to-test gap 과 test-to-deploy gap 으로 나누고, 그 안에서 범주와 항목을 modeling framework 의 흐름 순서, 곧 항목마다 What 에 적은 확인 단계의 차례로 놓는다. Evaluation gap 은 preprocessing, feature engineering, data split 단계, train-validation gap 은 training 단계, adaptivity gap, statistical significance 는 model selection 단계, baseline comparison, generalization gap, performance reliability, distribution gap 은 evaluation 단계에서 확인한다. 항목마다 What 에는 확인 대상과 그 전제와 확인하는 단계를, How 에는 설정값과 절차를, Interpretation 에는 판정과 결과를 믿을 수 없게 되는 조건을 적는다.
 
 ### 4.1 Comparison
 
@@ -236,8 +237,8 @@ Table 2. Failure mode and validation method of each consideration
 | 4   | 6.1 Overfitting and Underfitting            | 두 오차가 어긋나거나 둘 다 큼                                 | validation curve, learning curve                |
 | 5   | 7.1 Model Selection Bias and Test Set Reuse | 성능을 보고하는 data 가 model 선택에 쓰임                     | nested CV, test set 사용 기록                   |
 | 6   | 8.1 Model Stability                         | seed 하나의 점수를 성능으로 봄                                | seed 와 split 을 바꾼 반복                      |
-| 7   | 9.1 Performance Uncertainty                 | 점수가 유한 표본의 우연에 따라 달라짐                         | 신뢰구간, 통계 검정                             |
-| 8   | 10.1 Baseline Comparison                    | feature 를 쓰지 않는 규칙보다 나은지 모름                     | 같은 split 에서 baseline 점수와 견줌            |
+| 7   | 9.1 Baseline Comparison                     | feature 를 쓰지 않는 규칙보다 나은지 모름                     | 같은 split 에서 baseline 점수와 견줌            |
+| 8   | 10.1 Performance Uncertainty                | 점수가 유한 표본의 우연에 따라 달라짐                         | 신뢰구간, 통계 검정                             |
 | 9   | 11.1 Subgroup Performance                   | 평균 점수가 subgroup 의 실패를 가림                           | subgroup 별 지표                                |
 | 10  | 11.2 Residual Analysis                      | 지표 하나가 model 가정의 어긋남을 가림                        | feature, 예측값, 측정 순서에 대한 residual 그림 |
 | 11  | 11.3 Predictive Uncertainty and Calibration | 예측 확률이 실제 빈도와 다르거나 예측 하나의 오차 범위를 모름 | reliability diagram, ECE, coverage              |
@@ -326,13 +327,13 @@ Augmented Dickey-Fuller (ADF) test 의 귀무가설은 series 에 unit root 가 
 
 ## 6. Train-Validation Gap
 
-이 꼭지의 항목은 Fig 1 의 train-validation gap $L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{train}}}$ 를 확인한다.
+이 꼭지의 항목은 Fig 1 의 train-validation gap $\hat L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{train}}}$ 를 확인한다.
 
 ### 6.1 Overfitting and Underfitting
 
 #### What
 
-Training 오차와 validation 오차를 함께 보아 overfitting 과 underfitting 을 확인한다. Training data 의 행 수가 $n$ 일 때 validation 오차에서 training 오차를 뺀 값이 $E_{\mathrm{gap}}(n)$ 이며, $E_{\mathrm{gap}}(n)$ 은 Fig 1 의 train-validation gap 의 부호를 바꾼 값이다.
+Training 오차와 validation 오차를 함께 보아 overfitting 과 underfitting 을 확인한다. Training data 의 행 수가 $n$ 일 때 validation 오차에서 training 오차를 뺀 값이 $E_{\mathrm{gap}}(n)$ 이며, $E_{\mathrm{gap}}(n)$ 은 Fig 1 의 train-validation gap 을 training data 의 행 수에 따라 잰 값이다.
 
 ```math
 E_{\mathrm{gap}}(n) = E_{\mathrm{val}}(n) - E_{\mathrm{train}}(n) \hspace{19em} (3)
@@ -382,7 +383,7 @@ $E_{\mathrm{gap}}(n)$ 이 크다는 것만으로 overfitting 이라 판정하지
 
 ## 7. Adaptivity Gap
 
-이 꼭지의 항목은 Fig 1 의 adaptivity gap $L_D - L_{S_{\mathrm{valid}}}$ 와 Fig 2 의 test adaptivity gap $L_D - L_{S_{\mathrm{test}}}$ 를 확인한다.
+이 꼭지의 항목은 Fig 1 의 adaptivity gap $L_{S_{\mathrm{test}}} - L_{S_{\mathrm{valid}}}$ 와, 그 값을 재는 test data 가 선택에 쓰이지 않았는지를 확인한다.
 
 ### 7.1 Model Selection Bias and Test Set Reuse
 
@@ -416,19 +417,37 @@ Randomize 할 variation source 와 반복 횟수는 계산 예산으로 정한�
 
 여러 variation source 를 함께 randomize 한 추정은 source 하나만 바꾼 추정보다 이상적인 추정에 더 가깝다 [[15](#ref-15)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). Seed 하나로 얻은 점수로 두 model 을 견주거나, split 을 고정한 채 초기값만 바꾸면 점수의 퍼짐을 믿을 수 없다.
 
-## 9. Generalization Gap
+## 9. Baseline Comparison
 
-이 꼭지의 항목은 Fig 1 과 Fig 2 의 generalization gap $L_{S'} - L_{D'}$ 의 크기를 확인한다.
+이 꼭지의 항목은 Fig 1 의 BC 로, 같은 split 에서 model 과 baseline 의 validation 평균 loss 차이 $L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ 를 확인한다.
 
-### 9.1 Performance Uncertainty
+### 9.1 Baseline Comparison
 
 #### What
 
-유한 표본에서 잰 점수가 population loss 에서 얼마나 벗어날 수 있는지를 점수의 신뢰구간으로 확인하고, 두 model 의 점수 차이가 data 분할에서 생긴 우연인지 통계 검정으로 확인한다. 이 항목은 점수 하나의 퍼짐을 다루며, 예측 하나의 퍼짐은 predictive uncertainty 로 따로 확인한다. 이 확인은 같은 split 에서 두 model 을 학습하고 평가한다는 전제에서 하며, model selection 단계에서 한다.
+Model 과 같은 split, 같은 지표로 feature 를 쓰지 않는 규칙의 점수를 구해, model 의 점수가 그보다 나은지 확인한다. scikit-learn 은 이 규칙을 dummy estimator 로 주며, dummy estimator 의 `predict` 는 feature 를 쓰지 않는다 [[16](#ref-16)]. 이 확인은 baseline 과 model 을 같은 split, 같은 지표로 평가한다는 전제에서 하며, evaluation 단계에서 한다.
 
 #### How
 
-신뢰구간은 Bates 등의 nested cross-validation 으로 cross-validation 추정값의 mean squared error 를 추정해 구한다 [[16](#ref-16)]. 두 classifier 를 견줄 때는 2-fold cross-validation 을 다섯 번 반복하는 5×2 cv paired t test 를 쓰며, 이 test 의 Type I error 는 허용 범위 안이다 [[17](#ref-17)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). Nested cross-validation 은 목적에 따라 추정하는 양이 다르며, 두 목적은 아래 Table 6 이다.
+분류는 `DummyClassifier` 의 `most_frequent` 나 `prior`, 회귀는 `DummyRegressor` 의 `mean` 이나 `median` 을 쓴다 [[16](#ref-16)]. 현장에서 지금 쓰는 판정 방법이나 기존 model 이 있으면 그것도 baseline 으로 둔다.
+
+#### Interpretation
+
+Model 의 점수는 baseline 점수와의 차이로 보고하며, 그 차이가 data 분할에서 생긴 우연인지는 점수 차이의 신뢰구간으로 판정한다. 드문 class 가 있는 분류에서 accuracy 만 보고하면 비교를 믿을 수 없다. `most_frequent` 는 다수 class 만 예측하므로 accuracy 는 다수 class 의 비율과 같으며, scikit-learn 은 positive class 가 드물 때의 F1 을 dummy estimator 를 둔 주된 동기로 들었다 [[16](#ref-16)].
+
+## 10. Generalization Gap
+
+이 꼭지의 항목은 Fig 2 의 generalization gap $(L_D - L_{S_{\mathrm{test}}}) + (L_{S'} - L_{D'})$ 의 크기를 확인한다.
+
+### 10.1 Performance Uncertainty
+
+#### What
+
+유한 표본에서 잰 점수가 population loss 에서 얼마나 벗어날 수 있는지를 점수의 신뢰구간으로 확인하고, 두 model 의 점수 차이가 data 분할에서 생긴 우연인지 통계 검정으로 확인한다. 이 항목은 점수 하나의 퍼짐을 다루며, 예측 하나의 퍼짐은 predictive uncertainty 로 따로 확인한다. 이 확인은 같은 split 에서 두 model 을 학습하고 평가한다는 전제에서 하며, evaluation 단계에서 한다.
+
+#### How
+
+신뢰구간은 Bates 등의 nested cross-validation 으로 cross-validation 추정값의 mean squared error 를 추정해 구한다 [[17](#ref-17)]. 두 classifier 를 견줄 때는 2-fold cross-validation 을 다섯 번 반복하는 5×2 cv paired t test 를 쓰며, 이 test 의 Type I error 는 허용 범위 안이다 [[18](#ref-18)] ([Appendix B](#appendix-b-experimental-results-in-the-literature)). Nested cross-validation 은 목적에 따라 추정하는 양이 다르며, 두 목적은 아래 Table 6 이다.
 
 Table 6. Purpose of nested cross-validation and the quantity it estimates
 
@@ -439,29 +458,11 @@ Table 6. Purpose of nested cross-validation and the quantity it estimates
 
 #### Interpretation
 
-Cross-validation 은 지금 가진 data 로 학습한 model 의 오차가 아니라 같은 모집단의 다른 training set 으로 학습한 model 의 평균 오차를 추정한다 [[16](#ref-16)]. Fold 점수는 training data 를 서로 공유해 독립이 아니므로, fold 점수를 독립 표본으로 보고 구한 흔한 신뢰구간은 variance 를 작게 추정해 coverage 가 목표보다 낮다. Bates 등의 nested cross-validation 은 신뢰구간의 폭을 넓히고 목표에 가까운 coverage 를 준다 [[16](#ref-16)]. 꼭지 7.1 의 tuning 용 nested cross-validation 은 선택 절차의 성능 추정값 하나를 주며, 그 추정값의 신뢰구간은 주지 않는다.
-
-## 10. Baseline Comparison
-
-이 꼭지의 항목은 Fig 1 의 BC 로, 같은 split 에서 model 과 baseline 의 validation 평균 loss 차이 $L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ 를 확인한다.
-
-### 10.1 Baseline Comparison
-
-#### What
-
-Model 과 같은 split, 같은 지표로 feature 를 쓰지 않는 규칙의 점수를 구해, model 의 점수가 그보다 나은지 확인한다. scikit-learn 은 이 규칙을 dummy estimator 로 주며, dummy estimator 의 `predict` 는 feature 를 쓰지 않는다 [[18](#ref-18)]. 이 확인은 baseline 과 model 을 같은 split, 같은 지표로 평가한다는 전제에서 하며, evaluation 단계에서 한다.
-
-#### How
-
-분류는 `DummyClassifier` 의 `most_frequent` 나 `prior`, 회귀는 `DummyRegressor` 의 `mean` 이나 `median` 을 쓴다 [[18](#ref-18)]. 현장에서 지금 쓰는 판정 방법이나 기존 model 이 있으면 그것도 baseline 으로 둔다.
-
-#### Interpretation
-
-Model 의 점수는 baseline 점수와의 차이로 보고하며, 그 차이가 data 분할에서 생긴 우연인지는 점수 차이의 신뢰구간으로 판정한다. 드문 class 가 있는 분류에서 accuracy 만 보고하면 비교를 믿을 수 없다. `most_frequent` 는 다수 class 만 예측하므로 accuracy 는 다수 class 의 비율과 같으며, scikit-learn 은 positive class 가 드물 때의 F1 을 dummy estimator 를 둔 주된 동기로 들었다 [[18](#ref-18)].
+Cross-validation 은 지금 가진 data 로 학습한 model 의 오차가 아니라 같은 모집단의 다른 training set 으로 학습한 model 의 평균 오차를 추정한다 [[17](#ref-17)]. Fold 점수는 training data 를 서로 공유해 독립이 아니므로, fold 점수를 독립 표본으로 보고 구한 흔한 신뢰구간은 variance 를 작게 추정해 coverage 가 목표보다 낮다. Bates 등의 nested cross-validation 은 신뢰구간의 폭을 넓히고 목표에 가까운 coverage 를 준다 [[17](#ref-17)]. 꼭지 7.1 의 tuning 용 nested cross-validation 은 선택 절차의 성능 추정값 하나를 주며, 그 추정값의 신뢰구간은 주지 않는다.
 
 ## 11. Performance Reliability
 
-이 꼭지의 세 항목은 평균 loss 하나에 드러나지 않는, subgroup, feature 값, 예측 확률마다 다른 loss 를 확인한다.
+이 꼭지의 세 항목은 Fig 2 의 PR 로, 평균 loss 하나에 드러나지 않는, subgroup, feature 값, 예측 확률마다 다른 loss 를 확인한다.
 
 ### 11.1 Subgroup Performance
 
@@ -534,7 +535,7 @@ Predictive uncertainty 는 예측마다 prediction interval 을 두고 coverage 
 
 ## 12. Distribution Gap
 
-이 꼭지의 세 항목은 Fig 1 과 Fig 2 의 distribution gap $L_{D'} - L_D$ 를 확인한다.
+이 꼭지의 세 항목은 Fig 2 의 distribution gap $L_{D'} - L_D$ 를 확인한다.
 
 ### 12.1 Extrapolation Capability
 
@@ -662,11 +663,11 @@ Clean data 의 오차가 줄어도 corruption 에서 늘어나는 오차는 거�
 <a id="ref-15"></a>
 [15] Bouthillier, X., et al. (2021). [Accounting for variance in machine learning benchmarks](https://arxiv.org/abs/2103.03098). *Proceedings of Machine Learning and Systems*, 3.<br>
 <a id="ref-16"></a>
-[16] Bates, S., Hastie, T., & Tibshirani, R. (2024). [Cross-validation: What does it estimate and how well does it do it?](https://doi.org/10.1080/01621459.2023.2197686) *Journal of the American Statistical Association*, 119(546), 1434–1445.<br>
+[16] scikit-learn developers. [Metrics and scoring: quantifying the quality of predictions, Dummy estimators](https://scikit-learn.org/stable/modules/model_evaluation.html). *scikit-learn User Guide*.<br>
 <a id="ref-17"></a>
-[17] Dietterich, T. G. (1998). [Approximate statistical tests for comparing supervised classification learning algorithms](https://doi.org/10.1162/089976698300017197). *Neural Computation*, 10(7), 1895–1923.<br>
+[17] Bates, S., Hastie, T., & Tibshirani, R. (2024). [Cross-validation: What does it estimate and how well does it do it?](https://doi.org/10.1080/01621459.2023.2197686) *Journal of the American Statistical Association*, 119(546), 1434–1445.<br>
 <a id="ref-18"></a>
-[18] scikit-learn developers. [Metrics and scoring: quantifying the quality of predictions, Dummy estimators](https://scikit-learn.org/stable/modules/model_evaluation.html). *scikit-learn User Guide*.<br>
+[18] Dietterich, T. G. (1998). [Approximate statistical tests for comparing supervised classification learning algorithms](https://doi.org/10.1162/089976698300017197). *Neural Computation*, 10(7), 1895–1923.<br>
 <a id="ref-19"></a>
 [19] Oakden-Rayner, L., Dunnmon, J., Carneiro, G., & Ré, C. (2020). [Hidden stratification causes clinically meaningful failures in machine learning for medical imaging](https://doi.org/10.1145/3368555.3384468). *Proceedings of the ACM Conference on Health, Inference, and Learning*.<br>
 <a id="ref-20"></a>
@@ -694,7 +695,7 @@ Clean data 의 오차가 줄어도 corruption 에서 늘어나는 오차는 거�
 
 ## Appendix A. Terminology
 
-- **adaptivity gap**: Recht 등의 정의로, model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도.
+- **adaptivity gap**: 이 문서에서, model 을 validation data 에 맞추어 고른 탓에 validation loss 가 선택에 쓰지 않은 test data 의 loss 보다 작게 나온 정도. Recht 등은 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도로 정의했다.
 - **area of applicability (AOA)**: Model 의 cross-validation 오차가 성립한다고 추정하는 feature space 의 영역.
 - **augmented Dickey-Fuller (ADF) test**: Series 에 unit root 가 있다는 귀무가설을 검정하는 방법.
 - **average loss (평균 loss)**: data 의 행마다 잰 loss 의 평균. 분포이면 그 분포에서 뽑은 행의 loss 기댓값.
@@ -717,7 +718,7 @@ Clean data 의 오차가 줄어도 corruption 에서 늘어나는 오차는 거�
 - **evaluation gap**: 이 문서에서, 실제로 쓴 평가 절차로 잰 validation loss 와 leakage 없이 data 구조에 맞는 split 으로 잰 validation loss 의 차이.
 - **expected calibration error (ECE)**: 예측 확률 구간마다 정확도와 평균 확률의 차이의 절댓값을 표본 수로 가중해 더한 값.
 - **extrapolation**: Training data 의 feature 범위 밖에 있는 행에 대한 예측.
-- **generalization gap**: Recht 등의 정의로, 유한 표본에서 잰 loss 가 그 표본을 뽑은 분포의 population loss 에서 벗어난 정도.
+- **generalization gap**: 이 문서에서, test data 와 deploy 뒤 data 의 두 유한 표본에서 잰 loss 가 각자를 뽑은 분포의 population loss 에서 벗어난 정도의 합. Recht 등은 유한 표본 하나에 대해 정의했다.
 - **hidden stratification**: Label 이 구별하지 않는 subset 에서 model 의 성능이 낮은 현상.
 - **i.i.d.**: 모든 행이 서로 독립이고 같은 분포에서 나왔다는 가정.
 - **isotonic regression**: 예측 점수를 단조 증가 함수로 확률에 대응시키는 calibration 방법.
@@ -740,9 +741,8 @@ Clean data 의 오차가 줄어도 corruption 에서 늘어나는 오차는 거�
 - **residual**: 측정값에서 예측값을 뺀 값.
 - **stationary**: 평균, 분산, autocorrelation 이 시간에 따라 바뀌지 않는 series 의 성질.
 - **statistical significance**: 이 문서에서, 평균 loss 의 차이가 split 과 random seed 에 따른 점수의 퍼짐보다 큰지를 확인하는 범주.
-- **test adaptivity gap (TAG)**: 이 문서에서, 선택이 끝난 뒤 쓰는 test data 에서 잰 loss 와 population loss 의 차이.
 - **test-to-deploy gap**: 이 문서에서, test data 에서 잰 loss 와 deploy 뒤 data 의 loss 사이의 차이.
-- **train-to-deploy gap**: 이 문서에서, training data 에서 잰 loss 와 deploy 뒤 data 의 loss 사이의 차이.
+- **train-to-test gap**: 이 문서에서, training data 에서 잰 loss 와 test data 에서 잰 loss 사이의 차이.
 - **train-validation gap**: 이 문서에서, training data 에서 잰 loss 와 validation data 에서 잰 loss 의 차이.
 - **two-sample test**: 두 표본이 같은 분포에서 나왔는지 검정하는 방법.
 - **underfitting**: Training 점수와 validation 점수가 모두 낮은 상태.
@@ -761,7 +761,7 @@ Clean data 의 오차가 줄어도 corruption 에서 늘어나는 오차는 거�
 - Extrapolation Capability: Meyer 와 Pebesma 의 simulation 에서는 training data 의 DI 분포의 0.95 quantile 을 AOA 의 문턱값으로 두었을 때 AOA 안의 예측 오차가 cross-validation RMSE 와 비슷했고, AOA 밖에서는 cross-validation 오차가 성립하지 않았다 [[25](#ref-25)].
 - Distribution Shift: Rabanser 등은 shift 검출 방법을 견주어, 사전 학습한 classifier 의 softmax 출력으로 차원을 줄이고 출력마다 KS test 를 한 뒤 Bonferroni 보정으로 합치는 방법이 가장 나았고, 여러 차원을 함께 보는 maximum mean discrepancy (MMD) test 와 training data 와 production data 를 가르는 domain classifier 도 시험했다 [[29](#ref-29)].
 - Robustness: Hendrycks 와 Dietterich 는 image classifier 의 robustness 를 일상적인 corruption 을 준 ImageNet-C 와 perturbation 을 준 ImageNet-P 로 평가했고, AlexNet 에서 ResNet 까지 clean data 의 오차에 견준 corruption 오차의 증가분 (relative corruption robustness) 이 거의 바뀌지 않았다고 보고했다 [[28](#ref-28)].
-- Performance Uncertainty: Dietterich 는 5×2 cv test 의 Type I error 가 허용 범위 안이고, 몇 번만 돌릴 수 있는 algorithm 에서는 McNemar test 보다 검정력이 조금 높다고 보고했다 [[17](#ref-17)].
+- Performance Uncertainty: Dietterich 는 5×2 cv test 의 Type I error 가 허용 범위 안이고, 몇 번만 돌릴 수 있는 algorithm 에서는 McNemar test 보다 검정력이 조금 높다고 보고했다 [[18](#ref-18)].
 - Subgroup Performance: Oakden-Rayner 등은 임상에서 중요한 subset 에서 20 % 넘는 성능 차이를 보고했다 [[19](#ref-19)].
 - Predictive Uncertainty and Calibration: Kuleshov 등은 Bayesian model 의 90 % credible interval 이 실제 값을 90 % 담지 못하는 경우를 분위수 recalibration 의 동기로 들었다 [[23](#ref-23)].
 - Model Stability: Bouthillier 등은 variation source 를 하나만 바꾸는 추정보다 여러 source 를 함께 randomize 한 추정이 이상적인 추정에 더 가깝고, 그 계산 비용은 51 배 적다고 보였다 [[15](#ref-15)].

@@ -1,6 +1,7 @@
 """Draw the figures of model-validation-considerations-ko.md.
 
-Fig 3 shows the eight categories of the considerations, in the order of the model development flow, and the items under each.
+Fig 3 shows the eight categories of the considerations under the train-to-test gap and the test-to-deploy gap,
+in the order of the model development flow, and the items under each.
 Fig 4 shows schematic learning curves of an overfitted and an underfitted model.
 Fig 5 shows the three cases of a row outside the training data: range, combination, and density.
 Each figure is saved as svg or png, whichever file is smaller, and the other format is removed.
@@ -11,9 +12,10 @@ The fonts of Fig 4 and Fig 5 are scaled so that, shown at the same width as Fig 
 Changelog:
     0.2.0: removed the split design figure; its content moved to Table 3 of the document.
     0.3.0: Fig 1 is cut at its drawn pixels, with a margin on all four sides equal to its largest text size.
+    0.4.0: Fig 3 groups the categories under the train-to-test gap and the test-to-deploy gap.
 """
 __author__ = 'yRocket'
-__version__ = "0.3.5+20261208"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.4.0+20261208"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 
 import argparse
 import pathlib
@@ -41,18 +43,23 @@ TREE_FIGSIZE: tuple = (10.0, 10.0)
 TREE_HEADING_RATIO: float = 1.3  # category heading size over item size
 BODY_FONT_PX: float = 16.0  # body text size of the document on GitHub
 TREE_SHOWN_WIDTH_PX: float = 700.0  # width attribute of the Fig 3 <img> in the document
-CATEGORIES: dict = {  # in the order of the model development flow
-    '1. Evaluation Gap': ['Data Leakage', 'Sampling and Split Design', 'Time-Series Checks'],
-    '2. Train-Validation Gap': ['Overfitting and Underfitting'],
-    '3. Adaptivity Gap': ['Model Selection Bias and Test Set Reuse'],
-    '4. Statistical Significance': ['Model Stability'],
-    '5. Generalization Gap': ['Performance Uncertainty'],
-    '6. Baseline Comparison': ['Baseline Comparison'],
-    '7. Performance Reliability': ['Subgroup Performance', 'Residual Analysis', 'Predictive Uncertainty and Calibration'],
-    '8. Distribution Gap': ['Extrapolation Capability', 'Distribution Shift', 'Robustness'],
+GAPS: dict = {  # each gap holds its categories in the order of the model development flow
+    'Train-to-Test Gap': {
+        '1. Evaluation Gap': ['Data Leakage', 'Sampling and Split Design', 'Time-Series Checks'],
+        '2. Train-Validation Gap': ['Overfitting and Underfitting'],
+        '3. Adaptivity Gap': ['Model Selection Bias and Test Set Reuse'],
+        '4. Statistical Significance': ['Model Stability'],
+        '5. Baseline Comparison': ['Baseline Comparison'],
+    },
+    'Test-to-Deploy Gap': {
+        '6. Generalization Gap': ['Performance Uncertainty'],
+        '7. Performance Reliability': ['Subgroup Performance', 'Residual Analysis', 'Predictive Uncertainty and Calibration'],
+        '8. Distribution Gap': ['Extrapolation Capability', 'Distribution Shift', 'Robustness'],
+    },
 }
+CATEGORIES: dict = {category: items for categories in GAPS.values() for category, items in categories.items()}
 CATEGORY_COLORS: tuple = (TABLEAU['tab:blue'], TABLEAU['tab:green'], TABLEAU['tab:orange'], TABLEAU['tab:cyan'],
-                          TABLEAU['tab:red'], TABLEAU['tab:brown'], TABLEAU['tab:olive'], TABLEAU['tab:purple'])
+                          TABLEAU['tab:brown'], TABLEAU['tab:red'], TABLEAU['tab:olive'], TABLEAU['tab:purple'])
 BOX_FACE: str = '#f2f4f7'
 LINE_COLOR: str = '#5d6874'
 
@@ -115,7 +122,7 @@ def _apply_fonts(scale: float) -> float:
 
 
 def draw_category_tree(output_folder: pathlib.Path) -> pathlib.Path:
-    """Draw Fig 3: the eight categories as boxes with their items listed under each.
+    """Draw Fig 3: the eight categories as boxes under their two gaps, with their items listed under each.
 
     Returns the path of the saved figure.
     """
@@ -149,29 +156,36 @@ def _build_category_tree(text_factor: float = 1.0) -> plt.Figure:
         raise ValueError(f"text_factor must be positive: {text_factor=}")
     scale = _apply_fonts(scale=TREE_FIGSIZE[0] / REFERENCE_WIDTH)
     text_scale = scale * text_factor
-    rows = len(CATEGORIES) * 1.6 + sum(len(items) for items in CATEGORIES.values()) + 1.0
+    rows = len(GAPS) * 1.4 + len(CATEGORIES) * 1.6 + sum(len(items) for items in CATEGORIES.values()) + 1.0
     figure, axes = plt.subplots(figsize=TREE_FIGSIZE)
     axes.set_xlim(0.0, 10.0)
     axes.set_ylim(-rows, 0.6)
     axes.axis('off')
-    axes.text(0.1, 0.0, 'Train- and Test-to-Deploy Gap Taxonomy', ha='left', va='center',
+    axes.text(0.1, 0.0, 'Train-to-Test and Test-to-Deploy Gap Taxonomy', ha='left', va='center',
               fontsize=FONT_SIZES['axis_label'] * text_scale, fontweight='bold')
-    y = -1.2
-    category_ys = []
-    for (category, items), color in zip(CATEGORIES.items(), CATEGORY_COLORS):
-        category_ys.append(y)
-        axes.add_patch(plt.Rectangle((1.0, y - 0.45), 8.8, 0.9, facecolor=BOX_FACE, edgecolor='none'))
-        axes.add_patch(plt.Rectangle((1.0, y - 0.45), 0.12, 0.9, facecolor=color, edgecolor='none'))
-        axes.text(1.35, y, category, ha='left', va='center', fontsize=FONT_SIZES['axis_label'] * TREE_HEADING_RATIO * text_scale,
-                  fontweight='bold')
-        axes.plot([0.5, 1.0], [y, y], color=LINE_COLOR, linewidth=1.2)
-        item_ys = [y - 1.0 - index for index in range(len(items))]
-        axes.plot([1.6, 1.6], [y - 0.45, item_ys[-1]], color=LINE_COLOR, linewidth=1.2)
-        for item, item_y in zip(items, item_ys):
-            axes.plot([1.6, 2.0], [item_y, item_y], color=LINE_COLOR, linewidth=1.2)
-            axes.text(2.2, item_y, item, ha='left', va='center', fontsize=FONT_SIZES['axis_label'] * text_scale)
-        y = item_ys[-1] - 1.4
-    axes.plot([0.5, 0.5], [-0.4, category_ys[-1]], color=LINE_COLOR, linewidth=1.2)
+    colors = iter(CATEGORY_COLORS)
+    y = -1.4
+    for gap, categories in GAPS.items():
+        axes.text(0.1, y, gap, ha='left', va='center', fontsize=FONT_SIZES['axis_label'] * text_scale,
+                  fontweight='bold', color=LINE_COLOR)
+        gap_y = y
+        y -= 1.2
+        category_ys = []
+        for category, items in categories.items():
+            category_ys.append(y)
+            color = next(colors)
+            axes.add_patch(plt.Rectangle((1.0, y - 0.45), 8.8, 0.9, facecolor=BOX_FACE, edgecolor='none'))
+            axes.add_patch(plt.Rectangle((1.0, y - 0.45), 0.12, 0.9, facecolor=color, edgecolor='none'))
+            axes.text(1.35, y, category, ha='left', va='center',
+                      fontsize=FONT_SIZES['axis_label'] * TREE_HEADING_RATIO * text_scale, fontweight='bold')
+            axes.plot([0.5, 1.0], [y, y], color=LINE_COLOR, linewidth=1.2)
+            item_ys = [y - 1.0 - index for index in range(len(items))]
+            axes.plot([1.6, 1.6], [y - 0.45, item_ys[-1]], color=LINE_COLOR, linewidth=1.2)
+            for item, item_y in zip(items, item_ys):
+                axes.plot([1.6, 2.0], [item_y, item_y], color=LINE_COLOR, linewidth=1.2)
+                axes.text(2.2, item_y, item, ha='left', va='center', fontsize=FONT_SIZES['axis_label'] * text_scale)
+            y = item_ys[-1] - 1.4
+        axes.plot([0.5, 0.5], [gap_y - 0.4, category_ys[-1]], color=LINE_COLOR, linewidth=1.2)
     return figure
 
 
