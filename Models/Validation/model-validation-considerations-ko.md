@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 75 | Created: 2026-12-06 | Updated: 2026-12-08 12:31 CST
+Version 76 | Created: 2026-12-06 | Updated: 2026-12-08 12:32 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -253,7 +253,7 @@ Scaler, imputer, PCA, feature selection 을 모두 `Pipeline` 의 단계로 두�
 
 #### What
 
-Split 이 data 의 생성 구조와 맞는지 확인한다. Random split 은 행이 독립이고 같은 분포에서 나왔다는 i.i.d. 가정을 두며, 행이 group 이나 시간으로 묶이면 이 가정이 깨진다 [[4](#ref-4)]. 이 확인은 data split 단계에서 한다.
+Split 이 i.i.d. 가정에 맞는지 확인한다. Random split 은 행이 독립이고 같은 분포에서 나왔다는 i.i.d. 가정을 두며, 행이 group 이나 시간으로 묶이면 이 가정이 깨진다 [[4](#ref-4)]. 이 확인은 data split 단계에서 한다.
 
 #### How
 
@@ -354,7 +354,7 @@ Table 5. Cause of a large difference between validation and training error and i
 | Sampling bias                       | split 방법을 바꾸어 점수를 견줌                                                   |
 | 부족한 training data                | learning curve 에서 $n$ 이 늘 때 $E_{\mathrm{gap}}(n)$ 이 줄어드는지 봄           |
 
-$E_{\mathrm{gap}}(n)$ 이 크다는 것만으로 overfitting 이라 판정하지 않으며, $E_{\mathrm{train}}(n)$ 의 크기와 Table 5 의 다른 원인을 함께 본다. Data leakage 는 validation 오차를 실제보다 낮추어 $E_{\mathrm{gap}}(n)$ 을 작게 만들므로, $E_{\mathrm{gap}}(n)$ 으로는 드러나지 않고 꼭지 5.1 의 절차로 확인한다. scikit-learn 의 예에서 두 점수가 data 를 늘려도 낮은 값으로 모이면 data 를 더 모아도 얻을 것이 적고, data 가 적을 때 training 점수가 validation 점수보다 훨씬 높으면 data 를 더하면 일반화가 좋아질 가능성이 크다 [[12](#ref-12)]. 두 곡선으로는 overfitting 과 underfitting 의 가능성을 진단하며, 보고할 성능 추정값은 model 선택에 쓰지 않은 data 로 재는 nested cross-validation 이나 독립 holdout set 에서 얻는다. Training 과 validation 의 feature 분포가 다르거나 split 이 data 구조와 어긋나면 $E_{\mathrm{gap}}(n)$ 을 믿을 수 없다.
+$E_{\mathrm{gap}}(n)$ 이 크다는 것만으로 overfitting 이라 판정하지 않으며, $E_{\mathrm{train}}(n)$ 의 크기와 Table 5 의 다른 원인을 함께 본다. scikit-learn 의 예에서 두 점수가 data 를 늘려도 낮은 값으로 모이면 data 를 더 모아도 얻을 것이 적고, data 가 적을 때 training 점수가 validation 점수보다 훨씬 높으면 data 를 더하면 일반화가 좋아질 가능성이 크다 [[12](#ref-12)]. 두 곡선으로는 overfitting 과 underfitting 의 가능성을 진단하며, 보고할 성능 추정값은 model 선택에 쓰지 않은 data 로 재는 nested cross-validation 이나 독립 holdout set 에서 얻는다. Training 과 validation 의 feature 분포가 다르거나 split 이 i.i.d. 가정과 맞지 않으면 $E_{\mathrm{gap}}(n)$ 을 믿을 수 없다.
 
 ## 7. Adaptivity Gap
 
