@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 84 | Created: 2026-12-06 | Updated: 2026-12-08 15:56 CST
+Version 85 | Created: 2026-12-06 | Updated: 2026-12-08 16:07 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -41,11 +41,11 @@ Version 84 | Created: 2026-12-06 | Updated: 2026-12-08 15:56 CST
 ## 1. Purpose
 
 **Problem Statement**:<br>
-Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계적으로 정해져 있지 않다.
+Model development 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계적으로 정해져 있지 않다.
 
 **Goal**:
 
-1. 개발을 마친 model 을 deploy 전에 검증하는 validation guideline 을 제시한다.
+1. Development 를 마친 model 을 deploy 전에 검증하는 validation guideline 을 제시한다.
 2. Model validation 의 전체 검증 영역을 수학적 항등식으로 정의하여, 검증 항목을 추가·확장·개선할 수 있는 수학적 framework 를 구축한다.
 3. Guideline 의 검증 항목마다 What, How, Interpretation 을 적어, 읽은 사람이 문서만 보고 같은 확인을 되풀이할 수 있게 한다.
     - 시계열 data 에만 해당하는 check (stationarity, look-ahead bias 의 세부 절차) 도 같은 형식으로 다룬다.
@@ -88,8 +88,8 @@ Table 1. Notation
 | $S_{\mathrm{train}}$                           | training data                                                                                                                       |
 | $S_{\mathrm{valid}}$                           | model 을 고르고 점수를 낸 validation data                                                                                           |
 | $S_{\mathrm{test}}$                            | model, hyperparameter, threshold 의 선택이 끝난 뒤 성능 보고에만 쓰는 test data                                                     |
-| $S'$                                           | deploy 뒤 target 값을 얻은 data                                                                                                     |
-| $D$                                            | 개발에 쓴 data 의 분포                                                                                                              |
+| $S'$                                           | deploy 뒤 data                                                                                                                      |
+| $D$                                            | development 에 쓴 data 의 분포                                                                                                      |
 | $D'$                                           | deploy 뒤 data 의 분포                                                                                                              |
 | $L_{\mathrm{train}}$                           | $L_{S_{\mathrm{train}}}$, training data 의 평균 loss                                                                                |
 | $L_{\mathrm{deploy}}$                          | $L_{S'}$, deploy 뒤 data 의 평균 loss                                                                                               |
@@ -136,7 +136,7 @@ Gap 은 두 평균 loss 의 차이이다. Deploy 뒤 data 의 평균 loss $L_{\m
 \Delta L = L_{\mathrm{deploy}} - L_{\mathrm{train}} = (L_{\mathrm{test}} - L_{\mathrm{train}}) + (L_{\mathrm{deploy}} - L_{\mathrm{test}}) \hspace{19em} (1)
 ```
 
-식 (1) 에서 $L_{\mathrm{deploy}}$ 는 $L_{S'}$, $L_{\mathrm{train}}$ 은 $L_{S_{\mathrm{train}}}$, $L_{\mathrm{test}}$ 는 $L_{S_{\mathrm{test}}}$ 이다. $S_{\mathrm{test}}$ 는 model, hyperparameter, threshold 의 선택이 모두 끝난 뒤 성능을 보고하는 데만 쓰는 test data 이다. 첫 괄호의 train-to-test gap 은 deploy 전에 개발 data 만으로 잴 수 있고, 둘째 괄호의 test-to-deploy gap 은 deploy 전에 보고한 test 점수가 deploy 뒤 loss 와 얼마나 다른지를 준다.
+식 (1) 에서 $L_{\mathrm{deploy}}$ 는 $L_{S'}$, $L_{\mathrm{train}}$ 은 $L_{S_{\mathrm{train}}}$, $L_{\mathrm{test}}$ 는 $L_{S_{\mathrm{test}}}$ 이다. $S_{\mathrm{test}}$ 는 model, hyperparameter, threshold 의 선택이 모두 끝난 뒤 성능을 보고하는 데만 쓰는 test data 이다. 첫 괄호의 train-to-test gap 은 deploy 전에 development data 만으로 잴 수 있고, 둘째 괄호의 test-to-deploy gap 은 deploy 전에 보고한 test 점수가 deploy 뒤 loss 와 얼마나 다른지를 준다.
 
 분포, data, 평균 loss 의 관계는 아래 [Fig 1](#fig-1) 이다.
 
@@ -194,7 +194,7 @@ L_{\mathrm{deploy}} - L_{\mathrm{test}} = \sum_{k=1}^{3} H_k \hspace{19em} (4)
 - **TDG (Test-to-Deploy Gap)**: $L_{S'} - L_{S_{\mathrm{test}}}$. Deploy 뒤 data 의 loss 에서 test data 에서 잰 loss 를 뺀 값.
 - **GG (Generalization Gap)**: $(L_D - L_{S_{\mathrm{test}}}) + (L_{S'} - L_{D'})$. 유한 표본과 그 분포 사이에서 구한 평균 loss 의 차이를 test data 와 deploy 뒤 data 에서 각각 구해 더한 값으로, 두 유한 표본에서 잰 loss 가 각자를 뽑은 분포의 population loss 에서 벗어난 정도의 합.
 - **PR (Performance Reliability)**: $\sum_{g=1}^{M} w_g (L_{S',g} - L_{S'})$. 합은 0 이지만 행 묶음마다의 차이는 0 이 아닐 수 있는, 평균 loss 하나에 드러나지 않는 loss.
-- **DG (Distribution Gap)**: $L_{D'} - L_D$. 개발 data 의 분포와 deploy 뒤 data 의 분포 사이에서 구한 평균 loss 의 차이.
+- **DG (Distribution Gap)**: $L_{D'} - L_D$. Development data 의 분포와 deploy 뒤 data 의 분포 사이에서 구한 평균 loss 의 차이.
 
 $S_{\mathrm{test}}$ 의 행이 $D$ 에서 뽑혔고 선택에 쓰이지 않았으면 $L_{S_{\mathrm{test}}}$ 의 기댓값은 $L_D$ 이므로, GG 의 첫 괄호는 기댓값이 0 이고 test data 가 유한해서 생기는 퍼짐만 남는다. Test 점수를 보고 feature, model, threshold 를 바꾸면 $S_{\mathrm{test}}$ 도 선택에 쓰인 data 가 되어, GG 의 첫 괄호에 test loss 가 population loss 보다 작게 나온 정도가 더해진다. 그러므로 test data 를 선택에 쓰지 않았는지는 adaptivity gap 의 항목에서 함께 확인한다. Generalization gap 은 표본이 유한해서 생기므로, 유한 표본의 점수가 population loss 에서 벗어나는 크기를 신뢰구간으로 재는 Performance Uncertainty 가 맡는다. Performance reliability 는 평균 loss 하나에 드러나지 않는, subgroup, feature 값, 예측 확률마다 달라지는 loss 를 확인한다. 전체 표본에서 $L_{D'}$ 를 정확하게 추정해도 subgroup 하나의 loss 는 클 수 있으며, GG 와 DG 어디에도 이 경우는 드러나지 않고, 합이 0 인 performance reliability 의 행 묶음마다의 차이에서 드러난다.
 
@@ -211,7 +211,7 @@ $S_{\mathrm{test}}$ 의 행이 $D$ 에서 뽑혔고 선택에 쓰이지 않았�
 - Performance reliability 를 합이 0 인 항으로 식 (5) 에 더했다.
 - 열네 항목을 여덟 범주에 나누어 맡겼다.
 
-식 (3) 의 EG, TVG, AG 세 항과 식 (5) 의 GG, DG 두 항은 이웃한 두 양의 차이여서, 오른쪽을 더하면 가운데 양이 모두 지워지고 왼쪽만 남는다. 그러므로 식 (1) 에서 식 (5) 까지의 등식은 어떤 값에서도 성립하고, train-to-test gap 과 test-to-deploy gap 은 모두 그 항 가운데 하나에 들며, 한 차이가 두 항에 함께 들지 않는다. 이 성질은 차이를 빠짐없이 나눈다는 것을 보장할 뿐, 사이에 둔 $L_{S_{\mathrm{valid}}}^{(0)}(\mathrm{model})$ 부터 $L_{S_{\mathrm{valid}}}^{(3)}(\mathrm{model})$ 까지, $L_D$, $L_{D'}$ 이 유일하게 의미 있는 나눔이라는 것을 보장하지 않는다. Train-to-test gap 이 크면 개발 단계의 어느 항이 큰지를 식 (3) 으로, test-to-deploy gap 이 크면 보고한 test 점수를 deploy 뒤에 믿을 수 없는 까닭을 식 (5) 로 확인한다.
+식 (3) 의 EG, TVG, AG 세 항과 식 (5) 의 GG, DG 두 항은 이웃한 두 양의 차이여서, 오른쪽을 더하면 가운데 양이 모두 지워지고 왼쪽만 남는다. 그러므로 식 (1) 에서 식 (5) 까지의 등식은 어떤 값에서도 성립하고, train-to-test gap 과 test-to-deploy gap 은 모두 그 항 가운데 하나에 들며, 한 차이가 두 항에 함께 들지 않는다. 이 성질은 차이를 빠짐없이 나눈다는 것을 보장할 뿐, 사이에 둔 $L_{S_{\mathrm{valid}}}^{(0)}(\mathrm{model})$ 부터 $L_{S_{\mathrm{valid}}}^{(3)}(\mathrm{model})$ 까지, $L_D$, $L_{D'}$ 이 유일하게 의미 있는 나눔이라는 것을 보장하지 않는다. Train-to-test gap 이 크면 development 단계의 어느 항이 큰지를 식 (3) 으로, test-to-deploy gap 이 크면 보고한 test 점수를 deploy 뒤에 믿을 수 없는 까닭을 식 (5) 로 확인한다.
 
 Evaluation gap 의 항목이 어긋나면 $L_{S_{\mathrm{valid}}}^{(0)}(\mathrm{model})$ 가 $L_D$ 의 추정값이 아니므로, 나머지 일곱 범주의 항목은 evaluation gap 의 항목을 통과한 split 과 점수 위에서 확인한다. Fig 2 와 아래 꼭지는 범주를 train-to-test gap 과 test-to-deploy gap 으로 나누고, 그 안에서 범주와 항목을 modeling framework 의 흐름 순서, 곧 항목마다 What 에 적은 확인 단계의 차례로 놓는다. Evaluation gap 은 preprocessing, feature engineering, data split 단계, train-validation gap 은 training 단계, adaptivity gap, statistical significance 는 model selection 단계, baseline comparison, generalization gap, performance reliability, distribution gap 은 evaluation 단계에서 확인한다. 항목마다 What 에는 확인 대상과 그 전제와 확인하는 단계를, How 에는 설정값과 절차를, Interpretation 에는 판정과 결과를 믿을 수 없게 되는 조건을 적는다.
 
@@ -828,7 +828,7 @@ RMSE (root mean squared error) 는 평균 loss 인 MSE (mean squared error) 에 
 
 ### C.5 Which of the three validations does this document cover?
 
-이 문서는 validation data 의 확인, train-to-test gap, test-to-deploy gap 의 세 가지를 모두 다루며, validation data 의 확인은 train-to-test gap 에 든다. 제목의 validation 은 Goal 1 에 적은 대로 개발을 마친 model 을 deploy 전에 검증하는 일이고, $S_{\mathrm{valid}}$ 는 그 검증에 쓰는 data 가운데 하나이다. 세 가지가 속하는 gap 과 항은 아래 Table 10 이다.
+이 문서는 validation data 의 확인, train-to-test gap, test-to-deploy gap 의 세 가지를 모두 다루며, validation data 의 확인은 train-to-test gap 에 든다. 제목의 validation 은 Goal 1 에 적은 대로 development 를 마친 model 을 deploy 전에 검증하는 일이고, $S_{\mathrm{valid}}$ 는 그 검증에 쓰는 data 가운데 하나이다. 세 가지가 속하는 gap 과 항은 아래 Table 10 이다.
 
 Table 10. Three validations and the gap each belongs to
 
