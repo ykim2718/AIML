@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 60 | Created: 2026-12-06 | Updated: 2026-12-08 02:54 CST
+Version 61 | Created: 2026-12-06 | Updated: 2026-12-08 02:55 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -94,7 +94,7 @@ Table 1. Notation
 | $L_{S_{\mathrm{valid}}}$              | leakage 없이 data 구조에 맞는 split 으로 잰 $S_{\mathrm{valid}}$ 의 평균 loss                          |
 | $L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ | model 과 같은 split 으로 잰 baseline 의 $S_{\mathrm{valid}}$ 평균 loss                                 |
 | $g$                                   | $S'$ 의 행을 subgroup, feature 값, 예측값, 측정 순서, 예측 확률 구간 가운데 하나로 나눈 행 묶음의 번호 |
-| $G$                                   | 행 묶음의 수                                                                                           |
+| $M$                                   | 행 묶음의 수                                                                                           |
 | $L_{S',g}$                            | $S'$ 에서 행 묶음 $g$ 에 든 행의 평균 loss                                                             |
 | $w_g$                                 | $S'$ 의 행 가운데 행 묶음 $g$ 에 든 행의 비율                                                          |
 | $r$                                   | split 과 random seed 를 바꾼 반복의 번호                                                               |
@@ -169,7 +169,7 @@ Fig 1 의 각 항의 식과 의미는 아래이다.
 - **SS (Statistical Significance)**: $\sum_{r=1}^{R} \frac{1}{R} (L_{S_{\mathrm{valid}},r} - L_{S_{\mathrm{valid}}})$. 합은 0 이지만 반복마다의 차이는 0 이 아닐 수 있는, split 과 random seed 에 따른 validation loss 의 퍼짐.
 - **GG (Generalization Gap)**: $L_{S'} - L_{D'}$. 유한 표본에서 잰 loss 가 population loss 에서 벗어난 정도.
 - **BC (Baseline Comparison)**: $\frac{1}{2} (L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}) + \frac{1}{2} (L_{S_{\mathrm{valid}}}^{\mathrm{b}} - L_{S_{\mathrm{valid}}})$. 합은 0 이지만 두 부분은 각각 model 과 baseline 의 validation loss 차이의 절반인, model 이 baseline 보다 나은 정도.
-- **PR (Performance Reliability)**: $\sum_{g=1}^{G} w_g (L_{S',g} - L_{S'})$. 합은 0 이지만 행 묶음마다의 차이는 0 이 아닐 수 있는, 평균 loss 하나에 드러나지 않는 loss.
+- **PR (Performance Reliability)**: $\sum_{g=1}^{M} w_g (L_{S',g} - L_{S'})$. 합은 0 이지만 행 묶음마다의 차이는 0 이 아닐 수 있는, 평균 loss 하나에 드러나지 않는 loss.
 - **DG (Distribution Gap)**: $L_{D'} - L_D$. 개발 data 와 deploy 뒤 data 의 분포 차이에서 생긴 loss 차이.
 
 위 식의 기호는 Table 1 이다. Statistical significance 에서 $L_{S_{\mathrm{valid}}}$ 는 $R$ 개의 $L_{S_{\mathrm{valid}},r}$ 를 평균한 값이다. Recht 등의 정의로 adaptivity gap 은 model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도, distribution gap 은 두 분포에서 population loss 의 차이, generalization gap 은 유한 표본 $S'$ 의 loss 가 population loss 에서 벗어난 정도이다 [[1](#ref-1)]. 이 generalization gap 은 흔히 같은 이름으로 부르는 training 오차와 validation 오차의 차이와 다른 양이며, 이 문서는 그 차이를 train-validation gap 이라 부른다.
