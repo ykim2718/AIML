@@ -1,13 +1,13 @@
 """Draw the figures of model-validation-considerations-ko.md.
 
-Fig 3 shows the eight categories of the considerations under the train-to-test gap and the test-to-deploy gap,
+Fig 1 shows the eight categories of the considerations under the train-to-test gap and the test-to-deploy gap,
 in the order of the model development flow, and the items under each.
-Fig 4 shows schematic learning curves of an overfitted and an underfitted model.
-Fig 5 shows the three cases of a row outside the training data: range, combination, and density.
+Fig 2 shows schematic learning curves of an overfitted and an underfitted model.
+Fig 3 shows the three cases of a row outside the training data: range, combination, and density.
 Each figure is saved as svg or png, whichever file is smaller, and the other format is removed.
-The largest text of Fig 3, its category headings, is shown at the body text size of the document,
-and the margin of Fig 3 on each of its four sides equals that text size.
-The fonts of Fig 4 and Fig 5 are scaled so that, shown at the same width as Fig 3, their text has the size Fig 3 text has before that reduction.
+The largest text of Fig 1, its category headings, is shown at the body text size of the document,
+and the margin of Fig 1 on each of its four sides equals that text size.
+The fonts of Fig 2 and Fig 3 are scaled so that, shown at the same width as Fig 1, their text has the size Fig 1 text has before that reduction.
 
 Changelog:
     0.2.0: removed the split design figure; its content moved to Table 3 of the document.
@@ -15,7 +15,7 @@ Changelog:
     0.4.0: Fig 3 groups the categories under the train-to-test gap and the test-to-deploy gap.
 """
 __author__ = 'yRocket'
-__version__ = "0.4.0+20261208"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.4.1+20261208"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 
 import argparse
 import pathlib
@@ -42,7 +42,7 @@ COLORS: dict = {'train': TABLEAU['tab:blue'], 'validation': TABLEAU['tab:red'],
 TREE_FIGSIZE: tuple = (10.0, 10.0)
 TREE_HEADING_RATIO: float = 1.3  # category heading size over item size
 BODY_FONT_PX: float = 16.0  # body text size of the document on GitHub
-TREE_SHOWN_WIDTH_PX: float = 700.0  # width attribute of the Fig 3 <img> in the document
+TREE_SHOWN_WIDTH_PX: float = 700.0  # width attribute of the Fig 1 <img> in the document
 GAPS: dict = {  # each gap holds its categories in the order of the model development flow
     'Train-to-Test Gap': {
         '1. Evaluation Gap': ['Data Leakage', 'Sampling and Split Design', 'Time-Series Checks'],
@@ -109,7 +109,7 @@ def save_smaller(figure: plt.Figure, output_folder: pathlib.Path, stem: str,
 
 FONT_MATCH_TOLERANCE: float = 0.005  # relative error of the matched text size
 FONT_MATCH_ROUNDS: int = 5
-INK_DPI: float = 300.0  # resolution at which the drawn pixels of Fig 3 are found
+INK_DPI: float = 300.0  # resolution at which the drawn pixels of Fig 1 are found
 INK_WHITE_LEVEL: int = 250  # a channel below this value counts as drawn
 
 
@@ -122,7 +122,7 @@ def _apply_fonts(scale: float) -> float:
 
 
 def draw_category_tree(output_folder: pathlib.Path) -> pathlib.Path:
-    """Draw Fig 3: the eight categories as boxes under their two gaps, with their items listed under each.
+    """Draw Fig 1: the eight categories as boxes under their two gaps, with their items listed under each.
 
     Returns the path of the saved figure.
     """
@@ -141,16 +141,16 @@ def draw_category_tree(output_folder: pathlib.Path) -> pathlib.Path:
         plt.close(figure)
         text_factor *= factor
     else:
-        raise RuntimeError(f"the largest text of Fig 3 did not reach {BODY_FONT_PX} px: {factor=}")
-    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig3-categories', bbox_inches=box)
+        raise RuntimeError(f"the largest text of Fig 1 did not reach {BODY_FONT_PX} px: {factor=}")
+    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig1-categories', bbox_inches=box)
     plt.close(figure)
     return path
 
 
 def _build_category_tree(text_factor: float = 1.0) -> plt.Figure:
-    """Build the figure of Fig 3 without saving it.
+    """Build the figure of Fig 1 without saving it.
 
-    text_factor multiplies every text size of Fig 3; the layout and the line widths stay the same.
+    text_factor multiplies every text size of Fig 1; the layout and the line widths stay the same.
     """
     if text_factor <= 0.0:
         raise ValueError(f"text_factor must be positive: {text_factor=}")
@@ -219,11 +219,11 @@ def _saved_width(figure: plt.Figure) -> float:
 
 
 def _match_tree_text(build, width: float) -> plt.Figure:
-    """Build a figure whose text, shown at the width of Fig 3, has the size of the Fig 3 text.
+    """Build a figure whose text, shown at the width of Fig 1, has the size of the Fig 1 text.
 
     A figure saved with bbox_inches='tight' is cropped, and the document shows every figure at one width.
     The shown text size is then the font size over the saved width, so the scale is corrected until the
-    saved width of the figure, divided by its scale, equals that of Fig 3.
+    saved width of the figure, divided by its scale, equals that of Fig 1.
     """
     reference = _build_category_tree()
     target = _saved_width(reference) / (TREE_FIGSIZE[0] / REFERENCE_WIDTH)
@@ -236,22 +236,22 @@ def _match_tree_text(build, width: float) -> plt.Figure:
             return figure
         plt.close(figure)
         scale *= factor
-    raise RuntimeError(f"the text size did not match Fig 3 in {FONT_MATCH_ROUNDS} rounds: {factor=}")
+    raise RuntimeError(f"the text size did not match Fig 1 in {FONT_MATCH_ROUNDS} rounds: {factor=}")
 
 
 def draw_learning_curves(output_folder: pathlib.Path) -> pathlib.Path:
-    """Draw Fig 4: learning curves of an overfitted and an underfitted model.
+    """Draw Fig 2: learning curves of an overfitted and an underfitted model.
 
     Returns the path of the saved figure.
     """
     figure = _match_tree_text(build=_build_learning_curves, width=CURVES_FIGSIZE[0])
-    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig4-learning-curves')
+    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig2-learning-curves')
     plt.close(figure)
     return path
 
 
 def _build_learning_curves(scale: float) -> plt.Figure:
-    """Build the figure of Fig 4 with the fonts at the given scale, without saving it."""
+    """Build the figure of Fig 2 with the fonts at the given scale, without saving it."""
     _apply_fonts(scale=scale)
     figure, panes = plt.subplots(1, len(CURVES), figsize=CURVES_FIGSIZE)
     sizes = np.linspace(0.0, 1.0, 200)
@@ -276,18 +276,18 @@ def _build_learning_curves(scale: float) -> plt.Figure:
 
 
 def draw_input_regions(output_folder: pathlib.Path) -> pathlib.Path:
-    """Draw Fig 5: a row outside the training data by range, combination, and density.
+    """Draw Fig 3: a row outside the training data by range, combination, and density.
 
     Returns the path of the saved figure.
     """
     figure = _match_tree_text(build=_build_input_regions, width=REGIONS_FIGSIZE[0])
-    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig5-input-regions')
+    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig3-input-regions')
     plt.close(figure)
     return path
 
 
 def _build_input_regions(scale: float) -> plt.Figure:
-    """Build the figure of Fig 5 with the fonts at the given scale, without saving it."""
+    """Build the figure of Fig 3 with the fonts at the given scale, without saving it."""
     _apply_fonts(scale=scale)
     figure, panes = plt.subplots(1, 3, figsize=REGIONS_FIGSIZE)
     panels = (('(a) Range', RANGE_POINTS, RANGE_NEW),
@@ -330,7 +330,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog=pathlib.Path(__file__).name,
         description=f"{pathlib.Path(__file__).name} {__version__}\n"
-                    f"Draw Fig 3 to Fig 5 of model-validation-considerations-ko.md.",
+                    f"Draw Fig 1 to Fig 3 of model-validation-considerations-ko.md.",
         formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('-v', '--version', action='version', version=__version__)
     parser.add_argument('--output-folder', type=pathlib.Path, required=True,
