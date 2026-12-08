@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 43 | Created: 2026-12-06 | Updated: 2026-12-07 23:02 CST
+Version 44 | Created: 2026-12-06 | Updated: 2026-12-08 00:41 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -112,22 +112,22 @@ Evaluation gap 의 항목이 어긋나면 $L_{S_{\mathrm{valid}}}$ 가 $L_D$ 의
 
 Table 1. Failure mode and validation method of each consideration
 
-| Consideration                               | Failure Mode                                                  | Validation Method                               |
-| :-----------------------------------------: | :-----------------------------------------------------------: | :---------------------------------------------: |
-| 4.1 Baseline Comparison                     | feature 를 쓰지 않는 규칙보다 나은지 모름                     | 같은 split 에서 baseline 점수와 견줌            |
-| 5.1 Data Leakage                            | 예측 시점에 쓸 수 없는 정보가 training 에 들어감              | fold 안에서만 fit 하는지, feature 의 조회 시점  |
-| 5.2 Sampling and Split Design               | split 이 data 구조와 어긋남                                   | class, group, 시간 구조에 맞춘 split            |
-| 5.3 Time-Series Checks                      | 예측 시점 뒤의 값을 씀, series 가 stationary 하지 않음        | feature 계산 시점 확인, ADF test 와 KPSS test   |
-| 6.1 Model Selection Bias and Test Set Reuse | 성능을 보고하는 data 가 model 선택에 쓰임                     | nested CV, test set 사용 기록                   |
-| 7.1 Overfitting and Underfitting            | 두 오차가 어긋나거나 둘 다 큼                                 | validation curve, learning curve                |
-| 8.1 Extrapolation Capability                | training 범위 밖 행의 오차를 모름                             | feature-space block CV, AOA                     |
-| 8.2 Distribution Shift                      | deploy 뒤 joint distribution 이 바뀜                          | shift 종류별 검정                               |
-| 8.3 Robustness                              | noise 와 결측이 든 data 에서 성능 저하                        | corruption 정도별 평가                          |
-| 9.1 Performance Uncertainty                 | 점수가 유한 표본의 우연에 따라 달라짐                         | 신뢰구간, 통계 검정                             |
-| 10.1 Subgroup Performance                   | 평균 점수가 subgroup 의 실패를 가림                           | subgroup 별 지표                                |
-| 10.2 Residual Analysis                      | 지표 하나가 model 가정의 어긋남을 가림                        | feature, 예측값, 측정 순서에 대한 residual 그림 |
-| 10.3 Predictive Uncertainty and Calibration | 예측 확률이 실제 빈도와 다르거나 예측 하나의 오차 범위를 모름 | reliability diagram, ECE, coverage              |
-| 11.1 Model Stability                        | seed 하나의 점수를 성능으로 봄                                | seed 와 split 을 바꾼 반복                      |
+| #   | Consideration                               | Failure Mode                                                  | Validation Method                               |
+| :-: | :-----------------------------------------: | :-----------------------------------------------------------: | :---------------------------------------------: |
+| 1   | 4.1 Baseline Comparison                     | feature 를 쓰지 않는 규칙보다 나은지 모름                     | 같은 split 에서 baseline 점수와 견줌            |
+| 2   | 5.1 Data Leakage                            | 예측 시점에 쓸 수 없는 정보가 training 에 들어감              | fold 안에서만 fit 하는지, feature 의 조회 시점  |
+| 3   | 5.2 Sampling and Split Design               | split 이 data 구조와 어긋남                                   | class, group, 시간 구조에 맞춘 split            |
+| 4   | 5.3 Time-Series Checks                      | 예측 시점 뒤의 값을 씀, series 가 stationary 하지 않음        | feature 계산 시점 확인, ADF test 와 KPSS test   |
+| 5   | 6.1 Model Selection Bias and Test Set Reuse | 성능을 보고하는 data 가 model 선택에 쓰임                     | nested CV, test set 사용 기록                   |
+| 6   | 7.1 Overfitting and Underfitting            | 두 오차가 어긋나거나 둘 다 큼                                 | validation curve, learning curve                |
+| 7   | 8.1 Extrapolation Capability                | training 범위 밖 행의 오차를 모름                             | feature-space block CV, AOA                     |
+| 8   | 8.2 Distribution Shift                      | deploy 뒤 joint distribution 이 바뀜                          | shift 종류별 검정                               |
+| 9   | 8.3 Robustness                              | noise 와 결측이 든 data 에서 성능 저하                        | corruption 정도별 평가                          |
+| 10  | 9.1 Performance Uncertainty                 | 점수가 유한 표본의 우연에 따라 달라짐                         | 신뢰구간, 통계 검정                             |
+| 11  | 10.1 Subgroup Performance                   | 평균 점수가 subgroup 의 실패를 가림                           | subgroup 별 지표                                |
+| 12  | 10.2 Residual Analysis                      | 지표 하나가 model 가정의 어긋남을 가림                        | feature, 예측값, 측정 순서에 대한 residual 그림 |
+| 13  | 10.3 Predictive Uncertainty and Calibration | 예측 확률이 실제 빈도와 다르거나 예측 하나의 오차 범위를 모름 | reliability diagram, ECE, coverage              |
+| 14  | 11.1 Model Stability                        | seed 하나의 점수를 성능으로 봄                                | seed 와 split 을 바꾼 반복                      |
 
 ## 4. Baseline Comparison
 
