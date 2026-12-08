@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 65 | Created: 2026-12-06 | Updated: 2026-12-08 03:17 CST
+Version 66 | Created: 2026-12-06 | Updated: 2026-12-08 03:19 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -55,7 +55,7 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 ## 2. Summary
 
 1. Deploy 전 validation guideline 은 evaluation gap, train-validation gap, adaptivity gap, statistical significance, baseline comparison, generalization gap, performance reliability, distribution gap 의 여덟 범주, 열네 항목으로 이루어진다.
-2. 여덟 범주는 training 에서 deploy 까지의 loss 차이를 train-to-test gap 과 test-to-deploy gap 으로 나눈 두 항등식의 항이며, 두 항등식은 어떤 값에서도 성립하므로 항을 더해 검증 항목을 추가할 수 있다.
+2. Model validation 의 전체 검증 영역은 training 에서 deploy 까지의 loss 차이를 train-to-test gap 과 test-to-deploy gap 으로 나눈 두 수학적 항등식으로 정의되며, 두 항등식은 어떤 값에서도 성립하므로 항을 더하거나 고쳐 검증 항목을 추가·확장·개선할 수 있다.
 3. 열네 항목은 모두 What, How, Interpretation 의 세 칸으로 적어, 읽은 사람이 문서만 보고 같은 확인을 되풀이할 수 있다.
     - 시계열 data 의 look-ahead bias 와 stationarity 도 같은 형식으로 확인한다.
 
@@ -121,7 +121,7 @@ Table 1. Notation
 
 ## 4. Taxonomy and its Hierarchy
 
-평균 loss 는 이 문서의 taxonomy 를 나누는 기준이다. 여덟 범주는 평균 loss 에 대해 무엇을 확인하느냐로 나뉜다. Baseline comparison 은 같은 split 에서 model 과 baseline 의 두 평균 loss 의 차이를, adaptivity gap, train-validation gap, distribution gap, generalization gap 의 네 범주는 data 나 분포 사이에서 구한 평균 loss 의 차이를, evaluation gap 은 같은 data 를 두 평가 절차로 잰 두 평균 loss 의 차이를, performance reliability 는 평균 loss 하나에 드러나지 않는 loss 를, statistical significance 는 평균 loss 의 차이가 split 과 random seed 에 따른 퍼짐보다 큰지를 확인한다. Validation 점수는 평균 loss 하나로 보고되므로, 그 값이 baseline 의 값보다 작은지, 그 값이 deploy 뒤 평균 loss 와 얼마나 다른지, 그 값을 옳게 재었는지, 그 값이 가린 loss 가 있는지, 그 값의 차이가 퍼짐보다 큰지를 각각 따로 확인해야 deploy 전 검증이 빠짐없이 된다.
+평균 loss 는 이 문서의 taxonomy 를 나누는 기준이다.
 
 Validation 에서 고려할 항목은 evaluation gap, train-validation gap, adaptivity gap, statistical significance, baseline comparison, generalization gap, performance reliability, distribution gap 의 여덟 범주로 나뉜다. 이 문서는 training data 의 평균 loss 와 deploy 뒤 data 의 평균 loss 의 차이를 test data 의 평균 loss 에서 둘로 나누어, training data 와 test data 사이의 train-to-test gap 과 test data 와 deploy 뒤 data 사이의 test-to-deploy gap 을 따로 다룬다. 여덟 범주 가운데 evaluation gap, train-validation gap, adaptivity gap, statistical significance, baseline comparison 의 다섯은 train-to-test gap 을 나눈 항이고, generalization gap, performance reliability, distribution gap 의 셋은 test-to-deploy gap 을 나눈 항이다.
 
@@ -160,13 +160,13 @@ Fig 1. Decomposition of the train-to-test gap
 Fig 1 의 각 항의 식과 의미는 아래이다.
 
 - **TTG (Train-to-Test Gap)**: $L_{S_{\mathrm{test}}} - L_{S_{\mathrm{train}}}$. Test data 에서 잰 loss 에서 training data 에서 잰 loss 를 뺀 값.
-- **EG (Evaluation Gap)**: $L_{S_{\mathrm{valid}}} - \hat L_{S_{\mathrm{valid}}}$. 평가 절차가 validation loss 를 틀리게 잰 크기.
-- **TVG (Train-Validation Gap)**: $\hat L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{train}}}$. 학습에 쓴 행과 쓰지 않은 행의 loss 차이.
-- **AG (Adaptivity Gap)**: $L_{S_{\mathrm{test}}} - L_{S_{\mathrm{valid}}}$. Model 을 validation data 에 맞추어 고른 탓에 validation loss 가 선택에 쓰지 않은 test data 의 loss 보다 작게 나온 정도.
-- **SS (Statistical Significance)**: $\sum_{r=1}^{R} \frac{1}{R} (L_{S_{\mathrm{valid}},r} - L_{S_{\mathrm{valid}}})$. 합은 0 이지만 반복마다의 차이는 0 이 아닐 수 있는, split 과 random seed 에 따른 validation loss 의 퍼짐.
-- **BC (Baseline Comparison)**: $\frac{1}{2} (L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}) + \frac{1}{2} (L_{S_{\mathrm{valid}}}^{\mathrm{b}} - L_{S_{\mathrm{valid}}})$. 합은 0 이지만 두 부분은 각각 model 과 baseline 의 validation loss 차이의 절반인, model 이 baseline 보다 나은 정도.
+- **EG (Evaluation Gap)**: $L_{S_{\mathrm{valid}}} - \hat L_{S_{\mathrm{valid}}}$. 같은 data 를 두 평가 절차로 잰 두 평균 loss 의 차이로, 평가 절차가 validation loss 를 틀리게 잰 크기.
+- **TVG (Train-Validation Gap)**: $\hat L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{train}}}$. 학습에 쓴 행과 쓰지 않은 행 사이에서 구한 평균 loss 의 차이.
+- **AG (Adaptivity Gap)**: $L_{S_{\mathrm{test}}} - L_{S_{\mathrm{valid}}}$. Validation data 와 test data 사이에서 구한 평균 loss 의 차이로, model 을 validation data 에 맞추어 고른 탓에 validation loss 가 선택에 쓰지 않은 test data 의 loss 보다 작게 나온 정도.
+- **SS (Statistical Significance)**: $\sum_{r=1}^{R} \frac{1}{R} (L_{S_{\mathrm{valid}},r} - L_{S_{\mathrm{valid}}})$. 합은 0 이지만 반복마다의 차이는 0 이 아닐 수 있는, split 과 random seed 에 따른 validation loss 의 퍼짐. 평균 loss 의 차이가 이 퍼짐보다 큰지를 확인.
+- **BC (Baseline Comparison)**: $\frac{1}{2} (L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}) + \frac{1}{2} (L_{S_{\mathrm{valid}}}^{\mathrm{b}} - L_{S_{\mathrm{valid}}})$. 합은 0 이지만 두 부분은 각각 같은 split 에서 model 과 baseline 의 두 평균 loss 차이의 절반인, model 이 baseline 보다 나은 정도.
 
-위 식의 기호는 Table 1 이다. Statistical significance 에서 $L_{S_{\mathrm{valid}}}$ 는 $R$ 개의 $L_{S_{\mathrm{valid}},r}$ 를 평균한 값이다. Fig 1 의 EG, TVG, AG 세 항은 두 평균 loss 의 차이이며, 두 집합이나 두 평가 절차 사이에서 평균 loss 가 얼마나 다른지를 값 하나로 준다. Evaluation gap 의 항목은 평가 절차가 $L_{S_{\mathrm{valid}}}$ 를 $L_D$ 의 추정값으로 읽을 수 있게 하는지를 확인한다. Data leakage 와 data 구조에 맞지 않는 split 이 점수를 틀리게 잰 크기는 evaluation gap 이고, adaptivity gap 은 validation data 에 맞춘 선택에서 생긴 차이만 가리킨다. BC 의 $L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ 는 Baseline Comparison 이, SS 의 반복마다의 퍼짐은 Model Stability 가 확인한다.
+위 식의 기호는 Table 1 이다. Statistical significance 에서 $L_{S_{\mathrm{valid}}}$ 는 $R$ 개의 $L_{S_{\mathrm{valid}},r}$ 를 평균한 값이다. Evaluation gap 의 항목은 평가 절차가 $L_{S_{\mathrm{valid}}}$ 를 $L_D$ 의 추정값으로 읽을 수 있게 하는지를 확인한다. Data leakage 와 data 구조에 맞지 않는 split 이 점수를 틀리게 잰 크기는 evaluation gap 이고, adaptivity gap 은 validation data 에 맞춘 선택에서 생긴 차이만 가리킨다. BC 의 $L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ 는 Baseline Comparison 이, SS 의 반복마다의 퍼짐은 Model Stability 가 확인한다.
 
 Test-to-deploy gap 은 세 항 $H_k$ 의 합이다.
 
@@ -193,9 +193,9 @@ Fig 2. Decomposition of the test-to-deploy gap
 Fig 2 의 각 항의 식과 의미는 아래이다.
 
 - **TDG (Test-to-Deploy Gap)**: $L_{S'} - L_{S_{\mathrm{test}}}$. Deploy 뒤 data 의 loss 에서 test data 에서 잰 loss 를 뺀 값.
-- **GG (Generalization Gap)**: $(L_D - L_{S_{\mathrm{test}}}) + (L_{S'} - L_{D'})$. Test data 와 deploy 뒤 data 의 두 유한 표본에서 잰 loss 가 각자를 뽑은 분포의 population loss 에서 벗어난 정도의 합.
+- **GG (Generalization Gap)**: $(L_D - L_{S_{\mathrm{test}}}) + (L_{S'} - L_{D'})$. 유한 표본과 그 분포 사이에서 구한 평균 loss 의 차이를 test data 와 deploy 뒤 data 에서 각각 구해 더한 값으로, 두 유한 표본에서 잰 loss 가 각자를 뽑은 분포의 population loss 에서 벗어난 정도의 합.
 - **PR (Performance Reliability)**: $\sum_{g=1}^{M} w_g (L_{S',g} - L_{S'})$. 합은 0 이지만 행 묶음마다의 차이는 0 이 아닐 수 있는, 평균 loss 하나에 드러나지 않는 loss.
-- **DG (Distribution Gap)**: $L_{D'} - L_D$. 개발 data 와 deploy 뒤 data 의 분포 차이에서 생긴 loss 차이.
+- **DG (Distribution Gap)**: $L_{D'} - L_D$. 개발 data 의 분포와 deploy 뒤 data 의 분포 사이에서 구한 평균 loss 의 차이.
 
 $S_{\mathrm{test}}$ 의 행이 $D$ 에서 뽑혔고 선택에 쓰이지 않았으면 $L_{S_{\mathrm{test}}}$ 의 기댓값은 $L_D$ 이므로, GG 의 첫 괄호는 기댓값이 0 이고 test data 가 유한해서 생기는 퍼짐만 남는다. Test 점수를 보고 feature, model, threshold 를 바꾸면 $S_{\mathrm{test}}$ 도 선택에 쓰인 data 가 되어, GG 의 첫 괄호에 test loss 가 population loss 보다 작게 나온 정도가 더해진다. 그러므로 test data 를 선택에 쓰지 않았는지는 adaptivity gap 의 항목에서 함께 확인한다. Generalization gap 은 표본이 유한해서 생기므로, 유한 표본의 점수가 population loss 에서 벗어나는 크기를 신뢰구간으로 재는 Performance Uncertainty 가 맡는다. Performance reliability 는 평균 loss 하나에 드러나지 않는, subgroup, feature 값, 예측 확률마다 달라지는 loss 를 확인한다. 전체 표본에서 $L_{D'}$ 를 정확하게 추정해도 subgroup 하나의 loss 는 클 수 있으며, GG 와 DG 어디에도 이 경우는 드러나지 않고, 합이 0 인 performance reliability 의 행 묶음마다의 차이에서 드러난다.
 
