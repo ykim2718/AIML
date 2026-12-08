@@ -13,7 +13,7 @@ Changelog:
     0.3.0: Fig 1 is cut at its drawn pixels, with a margin on all four sides equal to its largest text size.
 """
 __author__ = 'yRocket'
-__version__ = "0.3.4+20261208"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.3.5+20261208"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 
 import argparse
 import pathlib
@@ -135,7 +135,7 @@ def draw_category_tree(output_folder: pathlib.Path) -> pathlib.Path:
         text_factor *= factor
     else:
         raise RuntimeError(f"the largest text of Fig 3 did not reach {BODY_FONT_PX} px: {factor=}")
-    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig2-categories', bbox_inches=box)
+    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig3-categories', bbox_inches=box)
     plt.close(figure)
     return path
 
@@ -154,7 +154,7 @@ def _build_category_tree(text_factor: float = 1.0) -> plt.Figure:
     axes.set_xlim(0.0, 10.0)
     axes.set_ylim(-rows, 0.6)
     axes.axis('off')
-    axes.text(0.1, 0.0, 'Train-to-Deploy Gap Taxonomy', ha='left', va='center',
+    axes.text(0.1, 0.0, 'Train- and Test-to-Deploy Gap Taxonomy', ha='left', va='center',
               fontsize=FONT_SIZES['axis_label'] * text_scale, fontweight='bold')
     y = -1.2
     category_ys = []
@@ -231,7 +231,7 @@ def draw_learning_curves(output_folder: pathlib.Path) -> pathlib.Path:
     Returns the path of the saved figure.
     """
     figure = _match_tree_text(build=_build_learning_curves, width=CURVES_FIGSIZE[0])
-    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig3-learning-curves')
+    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig4-learning-curves')
     plt.close(figure)
     return path
 
@@ -267,7 +267,7 @@ def draw_input_regions(output_folder: pathlib.Path) -> pathlib.Path:
     Returns the path of the saved figure.
     """
     figure = _match_tree_text(build=_build_input_regions, width=REGIONS_FIGSIZE[0])
-    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig4-input-regions')
+    path = save_smaller(figure=figure, output_folder=output_folder, stem='fig5-input-regions')
     plt.close(figure)
     return path
 

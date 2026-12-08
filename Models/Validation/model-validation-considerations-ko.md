@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 59 | Created: 2026-12-06 | Updated: 2026-12-08 02:52 CST
+Version 60 | Created: 2026-12-06 | Updated: 2026-12-08 02:54 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -215,10 +215,10 @@ Fig 1 의 EG, TVG, AG, GG, DG 다섯 항은 이웃한 두 양의 차이여서, �
 
 범주와 범주마다의 항목은 아래 [Fig 3](#fig-3) 이다.
 
-<img src="model-validation-considerations-ko_fig/fig2-categories.svg" width="700" style="max-width: 100%;" alt="Fig 3">
+<img src="model-validation-considerations-ko_fig/fig3-categories.svg" width="700" style="max-width: 100%;" alt="Fig 3">
 
 <a id="fig-3"></a>
-Fig 3. Train-to-Deploy Gap Taxonomy
+Fig 3. Train- and Test-to-Deploy Gap Taxonomy
 
 Evaluation gap 의 항목이 어긋나면 $L_{S_{\mathrm{valid}}}$ 가 $L_D$ 의 추정값이 아니므로, 나머지 일곱 범주의 항목은 evaluation gap 의 항목을 통과한 split 과 점수 위에서 확인한다. Fig 3 와 아래 꼭지는 범주와 항목을 modeling framework 의 흐름 순서, 곧 항목마다 What 에 적은 확인 단계의 차례로 놓는다. Evaluation gap 은 preprocessing, feature engineering, data split 단계, train-validation gap 은 training 단계, adaptivity gap, statistical significance, generalization gap 은 model selection 단계, baseline comparison, performance reliability, distribution gap 은 evaluation 단계에서 확인한다. 항목마다 What 에는 확인 대상과 그 전제와 확인하는 단계를, How 에는 설정값과 절차를, Interpretation 에는 판정과 결과를 믿을 수 없게 되는 조건을 적는다.
 
@@ -355,7 +355,7 @@ Table 4. Method and purpose for overfitting and underfitting
 
 Validation curve 는 hyperparameter 하나의 값에 따라 두 점수를 그리며, 어느 값에서 underfitting 이나 overfitting 이 되는지 보인다. Learning curve 는 training data 의 크기에 따라 두 오차를 그린다. Learning curve 의 두 꼴은 아래 [Fig 4](#fig-4) 이다.
 
-<img src="model-validation-considerations-ko_fig/fig3-learning-curves.svg" width="700" style="max-width: 100%;" alt="Fig 4">
+<img src="model-validation-considerations-ko_fig/fig4-learning-curves.svg" width="700" style="max-width: 100%;" alt="Fig 4">
 
 <a id="fig-4"></a>
 Fig 4. Learning curves of an overfitted and an underfitted model
@@ -548,7 +548,7 @@ Training data 의 feature 범위 밖에 있는 행에서 오차를 재고, 새 �
 
 세 경우는 아래 [Fig 5](#fig-5) 이다.
 
-<img src="model-validation-considerations-ko_fig/fig4-input-regions.svg" width="700" style="max-width: 100%;" alt="Fig 5">
+<img src="model-validation-considerations-ko_fig/fig5-input-regions.svg" width="700" style="max-width: 100%;" alt="Fig 5">
 
 <a id="fig-5"></a>
 Fig 5. Three cases of a row outside the training data
