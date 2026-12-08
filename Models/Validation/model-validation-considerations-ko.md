@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 79 | Created: 2026-12-06 | Updated: 2026-12-08 15:41 CST
+Version 80 | Created: 2026-12-06 | Updated: 2026-12-08 15:43 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -33,6 +33,7 @@ Version 79 | Created: 2026-12-06 | Updated: 2026-12-08 15:41 CST
 - [Appendix B. Experimental Results in the Literature](#appendix-b-experimental-results-in-the-literature)
 - [Appendix C. Q&A](#appendix-c-qa)
     - [C.1 Why separate the loss of one row from the average loss over all rows?](#c1-why-separate-the-loss-of-one-row-from-the-average-loss-over-all-rows)
+    - [C.2 Why use the average loss instead of the total loss?](#c2-why-use-the-average-loss-instead-of-the-total-loss)
 
 ## 1. Purpose
 
@@ -780,3 +781,11 @@ Clean data 의 오차가 줄어도 corruption 에서 늘어나는 오차는 거�
 
 - 예측한 모든 행의 loss 를 하나로 평균하면 $S_{\mathrm{train}}$, $S_{\mathrm{test}}$, $S'$ 의 행이 한 값에 섞인다. 그러면 식 (1) 의 $L_{\mathrm{train}}$, $L_{\mathrm{test}}$, $L_{\mathrm{deploy}}$ 를 따로 구할 수 없고, train-to-test gap 과 test-to-deploy gap 도 구할 수 없다.
 - Performance reliability 는 $S'$ 의 행 묶음 $g$ 하나에 든 행의 평균 loss $L_{S',g}$ 를 쓴다. [Fig 5](#fig-5) 처럼 $L_{S'}$ 하나에는 행 묶음 하나의 큰 loss 가 드러나지 않으므로, 평균을 구하는 행의 범위를 data 마다, 행 묶음마다 정해야 한다.
+
+### C.2 Why use the average loss instead of the total loss?
+
+이 문서는 행 수가 서로 다른 data 의 loss 를 견주므로, 행마다의 loss 를 모두 더한 total loss 대신 평균 loss 를 쓴다.
+
+- Total loss 는 행 수에 평균 loss 를 곱한 값이다. $S_{\mathrm{train}}$, $S_{\mathrm{test}}$, $S'$ 의 행 수가 다르면 식 (1) 의 차이를 total loss 로 구할 때 행 수의 차이가 loss 의 차이에 섞인다.
+- $L_D$ 와 $L_{D'}$ 은 분포에서 뽑은 행의 loss 기댓값이어서 행 수가 없으므로, total loss 를 정할 수 없다.
+- Data 하나로 model 을 학습할 때는 행 수가 고정되므로, total loss 를 가장 작게 하는 model 과 평균 loss 를 가장 작게 하는 model 이 같다.
