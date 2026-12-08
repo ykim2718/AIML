@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 76 | Created: 2026-12-06 | Updated: 2026-12-08 12:32 CST
+Version 77 | Created: 2026-12-06 | Updated: 2026-12-08 12:33 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -207,7 +207,7 @@ Table 2. Failure mode and validation method of each consideration
 | #   | Consideration                               | Failure Mode                                                  | Validation Method                               |
 | :-: | :-----------------------------------------: | :-----------------------------------------------------------: | :---------------------------------------------: |
 | 1   | 5.1 Data Leakage                            | 예측 시점에 쓸 수 없는 정보가 training 에 들어감              | fold 안에서만 fit 하는지, feature 의 조회 시점  |
-| 2   | 5.2 Sampling and Split Design               | 행이 group 이나 시간으로 묶였는데 random split 을 씀          | group 이나 시간을 따른 split                    |
+| 2   | 5.2 Sampling and Split Design               | split 이 i.i.d. 가정과 맞지 않음                              | split 과 i.i.d. 가정 대조                       |
 | 3   | 5.3 Time-Series Checks                      | 예측 시점 뒤의 값을 씀, series 가 stationary 하지 않음        | feature 계산 시점 확인, ADF test 와 KPSS test   |
 | 4   | 6.1 Overfitting and Underfitting            | 두 오차가 어긋나거나 둘 다 큼                                 | validation curve, learning curve                |
 | 5   | 7.1 Model Selection Bias and Test Set Reuse | 성능을 보고하는 data 가 model 선택에 쓰임                     | nested CV, test set 사용 기록                   |
