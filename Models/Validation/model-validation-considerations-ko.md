@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 50 | Created: 2026-12-06 | Updated: 2026-12-08 01:02 CST
+Version 51 | Created: 2026-12-06 | Updated: 2026-12-08 01:12 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -103,6 +103,9 @@ Table 1. Notation
 | $d_{\min}(\mathbf{x})$                | $\mathbf{x}$ 에서 가장 가까운 training 행까지의 거리                                                   |
 | $\bar{d}_{\mathrm{train}}$            | training 행 두 개씩의 거리를 모두 평균한 값                                                            |
 | $\mathrm{DI}(\mathbf{x})$             | $\mathbf{x}$ 의 dissimilarity index                                                                    |
+
+> **Definition: Loss**<br>
+> Loss 는 행 하나에서 model 이 feature $X$ 로 구한 예측값이 target $Y$ 와 얼마나 다른지를 0 이상의 값 하나로 잰 것이며, 예측값이 $Y$ 에 가까울수록 작다. 회귀에서는 예측값과 $Y$ 의 차이를 제곱한 squared error 를, 분류에서는 $Y$ 의 class 에 model 이 준 예측 확률에 log 를 취해 부호를 바꾼 log loss 를 흔히 쓴다.
 
 ## 4. Taxonomy and its Hierarchy
 
