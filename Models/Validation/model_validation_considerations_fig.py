@@ -1,6 +1,6 @@
 """Draw the figures of model-validation-considerations-ko.md.
 
-Fig 1 shows the six categories of the considerations and the items under each.
+Fig 1 shows the seven categories of the considerations and the items under each.
 Fig 2 shows schematic learning curves of an overfitted and an underfitted model.
 Fig 3 shows the three cases of a row outside the training data: range, combination, and density.
 Each figure is saved as svg or png, whichever file is smaller, and the other format is removed.
@@ -10,7 +10,7 @@ Changelog:
     0.2.0: removed the split design figure; its content moved to Table 3 of the document.
 """
 __author__ = 'yRocket'
-__version__ = "0.2.3+20261207"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.2.4+20261207"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 
 import argparse
 import pathlib
@@ -34,16 +34,16 @@ COLORS: dict = {'train': TABLEAU['tab:blue'], 'validation': TABLEAU['tab:red'],
 
 TREE_FIGSIZE: tuple = (10.0, 10.0)
 CATEGORIES: dict = {
-    '1. Evaluation Integrity': ['Data Leakage', 'Sampling and Split Design', 'Baseline Comparison',
-                                'Time-Series Checks', 'Model Stability'],
+    '1. Evaluation Gap': ['Data Leakage', 'Sampling and Split Design', 'Time-Series Checks'],
     '2. Adaptivity Gap': ['Model Selection Bias and Test Set Reuse'],
     '3. Train-Validation Gap': ['Overfitting and Underfitting'],
     '4. Distribution Gap': ['Extrapolation Capability', 'Distribution Shift', 'Robustness'],
     '5. Generalization Gap': ['Performance Uncertainty'],
     '6. Performance Reliability': ['Subgroup Performance', 'Residual Analysis', 'Predictive Uncertainty and Calibration'],
+    '7. Statistical Significance': ['Baseline Comparison', 'Model Stability'],
 }
 CATEGORY_COLORS: tuple = (TABLEAU['tab:brown'], TABLEAU['tab:blue'], TABLEAU['tab:orange'], TABLEAU['tab:green'],
-                          TABLEAU['tab:purple'], TABLEAU['tab:red'])
+                          TABLEAU['tab:purple'], TABLEAU['tab:red'], TABLEAU['tab:olive'])
 BOX_FACE: str = '#f2f4f7'
 LINE_COLOR: str = '#5d6874'
 
@@ -100,7 +100,7 @@ def _apply_fonts(scale: float) -> float:
 
 
 def draw_category_tree(output_folder: pathlib.Path) -> pathlib.Path:
-    """Draw Fig 1: the six categories as boxes with their items listed under each.
+    """Draw Fig 1: the seven categories as boxes with their items listed under each.
 
     Returns the path of the saved figure.
     """
