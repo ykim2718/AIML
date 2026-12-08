@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 86 | Created: 2026-12-06 | Updated: 2026-12-08 16:09 CST
+Version 87 | Created: 2026-12-06 | Updated: 2026-12-08 16:31 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -252,7 +252,7 @@ Table 2. Failure mode and validation method of each consideration
 2. Model 이 정당하지 않은 feature 를 씀: target 에서 만든 feature, 예측 시점에 아직 없는 값.
 3. Test set 이 관심 대상 분포에서 뽑히지 않음: 시간 순서를 어긴 split, training 과 test 사이의 비독립, test set 의 sampling bias.
 
-셋째 갈래는 split 이 data 의 group 과 시간 구조를 따르지 않을 때 생기며, 꼭지 5.2 의 split 으로 막는다. 이 확인은 예측 시점에 model 이 받는 feature 를 training 에 쓴 feature 와 같은 시점, 같은 경로로 얻는다는 전제에서 하며, preprocessing 과 feature engineering 단계에서 한다.
+셋째 갈래는 split 이 i.i.d. 가정과 맞지 않을 때 생기며, 꼭지 5.2 에서 확인한다. 이 확인은 예측 시점에 model 이 받는 feature 를 training 에 쓴 feature 와 같은 시점, 같은 경로로 얻는다는 전제에서 하며, preprocessing 과 feature engineering 단계에서 한다.
 
 #### How
 
@@ -270,15 +270,15 @@ Scaler, imputer, PCA, feature selection 을 모두 `Pipeline` 의 단계로 두�
 
 #### What
 
-Split 이 i.i.d. 가정에 맞는지 확인한다. Random split 은 행이 독립이고 같은 분포에서 나왔다는 i.i.d. 가정을 두며, 행이 group 이나 시간으로 묶이면 이 가정이 깨진다 [[4](#ref-4)]. 이 확인은 data split 단계에서 한다.
+Split 이 i.i.d. 가정에 맞는지 확인한다. Random split 은 행이 독립이고 같은 분포에서 나왔다는 i.i.d. 가정을 둔다 [[4](#ref-4)]. 이 확인은 data split 단계에서 한다.
 
 #### How
 
-Data 구조에 따라 아래 Table 3 의 split 을 쓴다.
+Data 마다 쓰는 split 은 아래 Table 3 이다.
 
-Table 3. Split method for each data structure
+Table 3. Split method for each kind of data
 
-| Data structure                         | Split                                | Reason                                    |
+| Data                                   | Split                                | Reason                                    |
 | :------------------------------------: | :----------------------------------: | :---------------------------------------: |
 | 행이 독립이고 같은 분포에서 나옴       | `KFold`                              | 행을 무작위로 fold 에 나눔                |
 | 드문 class 가 있는 분류                | `StratifiedKFold`                    | fold 마다 전체 data 의 class 비율을 유지  |
@@ -286,14 +286,14 @@ Table 3. Split method for each data structure
 | group 과 드문 class 가 함께            | `StratifiedGroupKFold`               | group 을 유지하면서 class 비율을 맞춤     |
 | group 이 몇 개뿐임                     | `LeaveOneGroupOut`                   | group 하나를 통째로 hold out              |
 | 시간 순서가 있음                       | `TimeSeriesSplit`                    | 과거로 학습하고 미래를 예측               |
-| 공간, 계층 구조가 있음                 | block cross-validation               | block 을 통째로 hold out                  |
+| 공간, 계층으로 행이 서로 의존함        | block cross-validation               | block 을 통째로 hold out                  |
 | deploy 뒤 행이 training 범위 밖에 있음 | feature-space block cross-validation | feature space 의 block 을 통째로 hold out |
 
-`KFold`, `StratifiedKFold`, `GroupKFold`, `StratifiedGroupKFold`, `LeaveOneGroupOut`, `TimeSeriesSplit` 은 scikit-learn 이 주는 split 이다 [[4](#ref-4)]. 한 data 에 구조가 여럿이면 Table 3 의 행을 함께 따른다.
+`KFold`, `StratifiedKFold`, `GroupKFold`, `StratifiedGroupKFold`, `LeaveOneGroupOut`, `TimeSeriesSplit` 은 scikit-learn 이 주는 split 이다 [[4](#ref-4)]. 한 data 가 Table 3 의 여러 행에 해당하면 그 행들을 함께 따른다.
 
 #### Interpretation
 
-Roberts 등은 시간, 공간, 계층, 계통 구조가 있는 data 에서 random cross-validation 이 예측 오차를 낮게 추정하며, residual 에 상관이 보이지 않아도 의존 구조가 있으면 block cross-validation 을 쓰라고 권했다 [[7](#ref-7)]. 같은 논문은 block 으로 나누면 evaluation fold 에 training 범위 밖 행이 늘어, deploy 뒤 data 가 training 범위 안에 있을 때는 오차를 실제보다 높게 추정할 수 있다고 보았다 [[7](#ref-7)]. 그러므로 split 은 deploy 뒤 data 가 training data 와 어떤 관계인지에 맞추어 고른다.
+Roberts 등은 시간, 공간, 계층, 계통 구조가 있는 data 에서 random cross-validation 이 예측 오차를 낮게 추정하며, residual 에 상관이 보이지 않아도 의존 구조가 있으면 block cross-validation 을 쓰라고 권했다 [[7](#ref-7)]. 같은 논문은 block 으로 나누면 evaluation fold 에 training 범위 밖 행이 늘어, deploy 뒤 data 가 training 범위 안에 있을 때는 오차를 실제보다 높게 추정할 수 있다고 보았다 [[7](#ref-7)]. 그러므로 split 은 $S_{\mathrm{valid}}$ 가 $S_{\mathrm{train}}$ 과 독립인 $D$ 의 표본이 되도록 나눈다.
 
 시간 순서가 있는 data 에도 K-fold 를 쓸 수 있는 경우가 하나 있다. Bergmeir 등은 순수한 autoregressive model 의 error 가 서로 상관이 없으면 K-fold cross-validation 이 유효하다고 보였다 [[8](#ref-8)]. Error 의 상관 여부는 residual 의 autocorrelation 으로 확인한다.
 
@@ -570,27 +570,26 @@ Fig 6. Three cases of a row outside the training data
 - (b) Combination: $x_1$ 과 $x_2$ 는 각각 범위 안이지만, 두 값의 조합이 training data 가 차지하는 영역 밖에 있다.
 - (c) Density: 범위와 조합은 training data 안에 있지만, 새 행 주변에 training 행이 없다.
 
-점선 상자만 보면 (b) 와 (c) 의 새 행은 범위 안에 있다. 이 확인은 deploy 뒤 행이 training data 의 area of applicability (AOA), 곧 cross-validation 오차가 성립한다고 추정하는 feature space 의 영역 안에 있으면 cross-validation 오차가 그 행에도 성립한다는 전제에서 하며, evaluation 단계와 deploy 뒤 예측마다 한다.
+점선 상자만 보면 (b) 와 (c) 의 새 행은 범위 안에 있다. 이 확인은 training data 의 cross-validation 오차가 training 행에 가까운 새 행에도 성립한다는 전제에서 하며, evaluation 단계와 deploy 뒤 예측마다 한다.
 
 #### How
 
-Random split 의 evaluation fold 에도 세 경우의 행이 들 수 있지만, 그 비율은 deploy 뒤 data 에서의 비율과 관계가 없다. 그래서 범위 밖 오차는 feature space 에서 block 을 나누어 잰다. Roberts 등은 extrapolation 이 목적이면 feature space 에서 block 을 나눈 cross-validation 이 더 나은 오차 추정값을 준다고 보고했다 [[7](#ref-7)]. 절차는 셋이다.
+Random split 의 evaluation fold 에도 세 경우의 행이 들 수 있지만, 그 비율은 deploy 뒤 data 에서의 비율과 관계가 없다. 그래서 범위 밖 오차는 feature space 에서 block 을 나누어 잰다. Roberts 등은 extrapolation 이 목적이면 feature space 에서 block 을 나눈 cross-validation 이 더 나은 오차 추정값을 준다고 보고했다 [[7](#ref-7)]. 절차는 둘이다.
 
 1. Predictor 를 표준화한 뒤 clustering 으로 행을 block 으로 묶는다.
 2. Block 번호를 `groups` 로 두고 `GroupKFold` 로 block 을 통째로 hold out 한다.
-3. Evaluation 행을 AOA 안과 밖으로 나누어 오차를 따로 계산한다.
 
-새 행이 AOA 안에 있는지는 dissimilarity index (DI) 로 판정한다. Meyer 와 Pebesma 의 DI 는 새 행에서 가장 가까운 training 행까지의 거리를 training 행 사이 거리의 평균으로 나눈 값이다 [[25](#ref-25)].
+새 행이 training data 에서 떨어진 정도는 dissimilarity index (DI) 로 잰다. Meyer 와 Pebesma 의 DI 는 새 행에서 가장 가까운 training 행까지의 거리를 training 행 사이 거리의 평균으로 나눈 값이다 [[25](#ref-25)].
 
 ```math
 \mathrm{DI}(\mathbf{x}) = \frac{d_{\min}(\mathbf{x})}{\bar{d}_{\mathrm{train}}} \hspace{19em} (9)
 ```
 
-식 (9) 에서 $\mathbf{x}$ 는 새 행의 feature vector, $d_{\min}(\mathbf{x})$ 는 $\mathbf{x}$ 에서 가장 가까운 training 행까지의 거리, $\bar{d}_{\mathrm{train}}$ 은 training 행 두 개씩의 거리를 모두 평균한 값이다. 두 거리는 feature 를 표준화하고 feature 마다 model 의 importance 로 가중한 feature space 에서 잰다 [[25](#ref-25)]. AOA 의 문턱값은 cross-validation 방식으로 계산한 training data 의 DI 분포에서 정하며, 어느 분위수를 쓸지는 과제에서 정한다. 이 방법은 R package CAST 에 있다.
+식 (9) 에서 $\mathbf{x}$ 는 새 행의 feature vector, $d_{\min}(\mathbf{x})$ 는 $\mathbf{x}$ 에서 가장 가까운 training 행까지의 거리, $\bar{d}_{\mathrm{train}}$ 은 training 행 두 개씩의 거리를 모두 평균한 값이다. 두 거리는 feature 를 표준화하고 feature 마다 model 의 importance 로 가중한 feature space 에서 잰다 [[25](#ref-25)]. DI 의 문턱값은 cross-validation 방식으로 계산한 training data 의 DI 분포에서 정하며, 어느 분위수를 쓸지는 과제에서 정한다. DI 가 이 문턱값 이하인 feature space 의 영역이 area of applicability (AOA) 이며 [[25](#ref-25)], evaluation 행을 AOA 안과 밖으로 나누어 오차를 따로 계산한다. 이 방법은 R package CAST 에 있다.
 
 #### Interpretation
 
-범위 밖 성능은 3 단계에서 얻은 AOA 밖 오차로 판정한다. Block 점수와 random K-fold 점수의 차이에는 행 사이의 의존과 extrapolation 이 함께 들어 있으므로, 그 차이를 범위 밖 성능 저하로 읽지 않는다. AOA 안이라는 판정은 cross-validation 오차가 그 행에도 성립하리라는 추정이며, 그 행의 예측 오차를 보장하지 않는다. 문턱값에 따른 AOA 안과 밖의 오차는 [Appendix B](#appendix-b-experimental-results-in-the-literature) 에 있다. 새 공정 조건, 새 장비, training 에 없던 값의 조합으로 AOA 밖 행이 들어오면, 그 행에서는 cross-validation 오차를 믿을 수 없다.
+범위 밖 성능은 AOA 밖 evaluation 행의 오차로 판정한다. Block 점수와 random K-fold 점수의 차이에는 행 사이의 의존과 extrapolation 이 함께 들어 있으므로, 그 차이를 범위 밖 성능 저하로 읽지 않는다. AOA 안이라는 판정은 cross-validation 오차가 그 행에도 성립하리라는 추정이며, 그 행의 예측 오차를 보장하지 않는다. 문턱값에 따른 AOA 안과 밖의 오차는 [Appendix B](#appendix-b-experimental-results-in-the-literature) 에 있다. 새 공정 조건, 새 장비, training 에 없던 값의 조합으로 AOA 밖 행이 들어오면, 그 행에서는 cross-validation 오차를 믿을 수 없다.
 
 ### 12.2 Distribution Shift
 
@@ -706,7 +705,7 @@ Clean data 의 오차가 줄어도 corruption 에서 늘어나는 오차는 거�
 ## Appendix A. Terminology
 
 - **adaptivity gap**: 이 문서에서, model 을 validation data 에 맞추어 고른 탓에 validation loss 가 선택에 쓰지 않은 test data 의 loss 보다 작게 나온 정도. Recht 등은 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도로 정의했다.
-- **area of applicability (AOA)**: Model 의 cross-validation 오차가 성립한다고 추정하는 feature space 의 영역.
+- **area of applicability (AOA)**: Dissimilarity index 가 문턱값 이하인 feature space 의 영역.
 - **augmented Dickey-Fuller (ADF) test**: Series 에 unit root 가 있다는 귀무가설을 검정하는 방법.
 - **average loss (평균 loss)**: data 의 행마다 잰 loss 의 평균. 분포이면 그 분포에서 뽑은 행의 loss 기댓값.
 - **baseline comparison**: 이 문서에서, 같은 split 에서 model 과 baseline model 의 validation 평균 loss 차이를 확인하는 범주.
