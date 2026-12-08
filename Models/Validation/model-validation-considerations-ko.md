@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 83 | Created: 2026-12-06 | Updated: 2026-12-08 15:53 CST
+Version 84 | Created: 2026-12-06 | Updated: 2026-12-08 15:56 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -36,6 +36,7 @@ Version 83 | Created: 2026-12-06 | Updated: 2026-12-08 15:53 CST
     - [C.2 Why use the average loss instead of the total loss?](#c2-why-use-the-average-loss-instead-of-the-total-loss)
     - [C.3 Is MAPE an average loss?](#c3-is-mape-an-average-loss)
     - [C.4 Why is RMSE not an average loss?](#c4-why-is-rmse-not-an-average-loss)
+    - [C.5 Which of the three validations does this document cover?](#c5-which-of-the-three-validations-does-this-document-cover)
 
 ## 1. Purpose
 
@@ -824,3 +825,17 @@ RMSE (root mean squared error) 는 평균 loss 인 MSE (mean squared error) 에 
 - 식 (13) 의 MAE 는 행 하나의 loss 를 오차의 절댓값으로 잡은 평균 loss 이다.
 - 식 (12) 의 제곱근은 평균의 바깥에 있으므로, 행 하나의 loss 를 어떻게 잡아도 그 평균이 모든 data 에서 RMSE 와 같지 않다. 두 행의 오차가 0 과 2 이면 MSE 는 2, RMSE 는 $\sqrt{2} \approx 1.414$ 이고, MAE 는 1 이다.
 - 그러므로 $L_{S'}$ 를 $w_g$ 로 가중한 $L_{S',g}$ 의 합으로 나누는 performance reliability 의 식은 RMSE 로는 성립하지 않는다. 위의 두 행을 행 묶음 하나씩으로 나누면 두 묶음의 RMSE 는 0 과 2, $w_g$ 는 0.5 씩이어서 가중합은 1 이지만, 전체 RMSE 는 1.414 이다.
+
+### C.5 Which of the three validations does this document cover?
+
+이 문서는 validation data 의 확인, train-to-test gap, test-to-deploy gap 의 세 가지를 모두 다루며, validation data 의 확인은 train-to-test gap 에 든다. 제목의 validation 은 Goal 1 에 적은 대로 개발을 마친 model 을 deploy 전에 검증하는 일이고, $S_{\mathrm{valid}}$ 는 그 검증에 쓰는 data 가운데 하나이다. 세 가지가 속하는 gap 과 항은 아래 Table 10 이다.
+
+Table 10. Three validations and the gap each belongs to
+
+| Validation         | Compared Data                                                   | Belongs To         | Terms               | Sections      |
+| :----------------: | :-------------------------------------------------------------: | :----------------: | :-----------------: | :-----------: |
+| Validation data    | $S_{\mathrm{train}}$, $S_{\mathrm{valid}}$, $S_{\mathrm{test}}$ | train-to-test gap  | EG, TVG, AG, SS, BC | 5, 6, 7, 8, 9 |
+| Train-to-test gap  | $S_{\mathrm{train}}$, $S_{\mathrm{test}}$                       | train-to-test gap  | EG, TVG, AG, SS, BC | 5, 6, 7, 8, 9 |
+| Test-to-deploy gap | $S_{\mathrm{test}}$, $S'$                                       | test-to-deploy gap | GG, PR, DG          | 10, 11, 12    |
+
+식 (3) 의 다섯 항은 모두 $S_{\mathrm{valid}}$ 의 평균 loss 를 쓴다. EG, SS, BC 는 $S_{\mathrm{valid}}$ 에서 점수를 재고, TVG 는 $S_{\mathrm{valid}}$ 를 $S_{\mathrm{train}}$ 과, AG 는 $S_{\mathrm{valid}}$ 를 $S_{\mathrm{test}}$ 와 견준다. 그러므로 validation data 의 확인은 train-to-test gap 과 같은 다섯 항으로 이루어지고, test-to-deploy gap 의 세 항 GG, PR, DG 는 $S_{\mathrm{valid}}$ 를 쓰지 않는다.
