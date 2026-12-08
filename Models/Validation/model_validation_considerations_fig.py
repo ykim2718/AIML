@@ -19,7 +19,7 @@ Changelog:
     0.5.0: added the data and loss relationship, repeated loss and row group loss figures; figures renumbered 1 to 6.
 """
 __author__ = 'yRocket'
-__version__ = "0.5.0+20261208"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.5.1+20261208"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 
 import argparse
 import pathlib
@@ -395,7 +395,7 @@ def _build_data_loss_relation(scale: float) -> plt.Figure:
         axes.text(x, 11.05, name, ha='center', va='center', fontsize=size * 1.5)
         axes.text(x, 10.45, 'Distribution', ha='center', va='center', fontsize=size)
     _arrow(axes, (5.5, 10.8), (8.6, 10.8), color=SHIFT_COLOR)
-    axes.text(7.05, 11.2, 'Shift', ha='center', va='center', fontsize=size, color=SHIFT_COLOR)
+    axes.text(6.9, 10.95, 'Distribution\nShift', ha='center', va='bottom', fontsize=size, color=SHIFT_COLOR)
     columns = ((1.5, DEVELOP_COLOR, 'Training', r'$S_{\mathrm{train}}$', r'$L_{\mathrm{train}}$'),
                (4.05, DEVELOP_COLOR, 'Validation', r'$S_{\mathrm{valid}}$',
                 r'$L_{S_{\mathrm{valid}}}^{(k)}(\mathrm{model})$'),
