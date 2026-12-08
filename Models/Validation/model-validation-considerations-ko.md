@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 77 | Created: 2026-12-06 | Updated: 2026-12-08 12:33 CST
+Version 78 | Created: 2026-12-06 | Updated: 2026-12-08 12:42 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -130,12 +130,21 @@ Gap 은 두 평균 loss 의 차이이다. Deploy 뒤 data 의 평균 loss $L_{\m
 
 식 (1) 에서 $L_{\mathrm{deploy}}$ 는 $L_{S'}$, $L_{\mathrm{train}}$ 은 $L_{S_{\mathrm{train}}}$, $L_{\mathrm{test}}$ 는 $L_{S_{\mathrm{test}}}$ 이다. $S_{\mathrm{test}}$ 는 model, hyperparameter, threshold 의 선택이 모두 끝난 뒤 성능을 보고하는 데만 쓰는 test data 이다. 첫 괄호의 train-to-test gap 은 deploy 전에 개발 data 만으로 잴 수 있고, 둘째 괄호의 test-to-deploy gap 은 deploy 전에 보고한 test 점수가 deploy 뒤 loss 와 얼마나 다른지를 준다.
 
-범주와 범주마다의 항목은 아래 [Fig 1](#fig-1) 이다.
+분포, data, 평균 loss 의 관계는 아래 [Fig 1](#fig-1) 이다.
 
-<img src="model-validation-considerations-ko_fig/fig1-categories.svg" width="700" style="max-width: 100%;" alt="Fig 1">
+<img src="model-validation-considerations-ko_fig/fig1-data-loss-relation.svg" width="700" style="max-width: 100%;" alt="Fig 1">
 
 <a id="fig-1"></a>
-Fig 1. Train-to-Test and Test-to-Deploy Gap Taxonomy
+Fig 1. Relationship between distributions, data sets and average losses
+
+$D$ 에서 뽑은 $S_{\mathrm{train}}$, $S_{\mathrm{valid}}$, $S_{\mathrm{test}}$ 와 $D'$ 에서 뽑은 $S'$ 마다 평균 loss 하나를 구하며, $L_{\mathrm{train}}$ 과 $L_{\mathrm{test}}$ 의 차이가 train-to-test gap, $L_{\mathrm{test}}$ 와 $L_{\mathrm{deploy}}$ 의 차이가 test-to-deploy gap 이다.
+
+범주와 범주마다의 항목은 아래 [Fig 2](#fig-2) 이다.
+
+<img src="model-validation-considerations-ko_fig/fig2-categories.svg" width="700" style="max-width: 100%;" alt="Fig 2">
+
+<a id="fig-2"></a>
+Fig 2. Train-to-Test and Test-to-Deploy Gap Taxonomy
 
 Train-to-test gap 은 다섯 항 $G_k$ 의 합이다.
 
@@ -196,7 +205,7 @@ $S_{\mathrm{test}}$ 의 행이 $D$ 에서 뽑혔고 선택에 쓰이지 않았�
 
 식 (3) 의 EG, TVG, AG 세 항과 식 (5) 의 GG, DG 두 항은 이웃한 두 양의 차이여서, 오른쪽을 더하면 가운데 양이 모두 지워지고 왼쪽만 남는다. 그러므로 식 (1) 에서 식 (5) 까지의 등식은 어떤 값에서도 성립하고, train-to-test gap 과 test-to-deploy gap 은 모두 그 항 가운데 하나에 들며, 한 차이가 두 항에 함께 들지 않는다. 이 성질은 차이를 빠짐없이 나눈다는 것을 보장할 뿐, 사이에 둔 $L_{S_{\mathrm{valid}}}^{(0)}(\mathrm{model})$ 부터 $L_{S_{\mathrm{valid}}}^{(3)}(\mathrm{model})$ 까지, $L_D$, $L_{D'}$ 이 유일하게 의미 있는 나눔이라는 것을 보장하지 않는다. Train-to-test gap 이 크면 개발 단계의 어느 항이 큰지를 식 (3) 으로, test-to-deploy gap 이 크면 보고한 test 점수를 deploy 뒤에 믿을 수 없는 까닭을 식 (5) 로 확인한다.
 
-Evaluation gap 의 항목이 어긋나면 $L_{S_{\mathrm{valid}}}^{(0)}(\mathrm{model})$ 가 $L_D$ 의 추정값이 아니므로, 나머지 일곱 범주의 항목은 evaluation gap 의 항목을 통과한 split 과 점수 위에서 확인한다. Fig 1 과 아래 꼭지는 범주를 train-to-test gap 과 test-to-deploy gap 으로 나누고, 그 안에서 범주와 항목을 modeling framework 의 흐름 순서, 곧 항목마다 What 에 적은 확인 단계의 차례로 놓는다. Evaluation gap 은 preprocessing, feature engineering, data split 단계, train-validation gap 은 training 단계, adaptivity gap, statistical significance 는 model selection 단계, baseline comparison, generalization gap, performance reliability, distribution gap 은 evaluation 단계에서 확인한다. 항목마다 What 에는 확인 대상과 그 전제와 확인하는 단계를, How 에는 설정값과 절차를, Interpretation 에는 판정과 결과를 믿을 수 없게 되는 조건을 적는다.
+Evaluation gap 의 항목이 어긋나면 $L_{S_{\mathrm{valid}}}^{(0)}(\mathrm{model})$ 가 $L_D$ 의 추정값이 아니므로, 나머지 일곱 범주의 항목은 evaluation gap 의 항목을 통과한 split 과 점수 위에서 확인한다. Fig 2 와 아래 꼭지는 범주를 train-to-test gap 과 test-to-deploy gap 으로 나누고, 그 안에서 범주와 항목을 modeling framework 의 흐름 순서, 곧 항목마다 What 에 적은 확인 단계의 차례로 놓는다. Evaluation gap 은 preprocessing, feature engineering, data split 단계, train-validation gap 은 training 단계, adaptivity gap, statistical significance 는 model selection 단계, baseline comparison, generalization gap, performance reliability, distribution gap 은 evaluation 단계에서 확인한다. 항목마다 What 에는 확인 대상과 그 전제와 확인하는 단계를, How 에는 설정값과 절차를, Interpretation 에는 판정과 결과를 믿을 수 없게 되는 조건을 적는다.
 
 ### 4.1 Comparison
 
@@ -329,17 +338,17 @@ Table 4. Method and purpose for overfitting and underfitting
 | Nested CV           | model selection bias 를 뺀 성능 추정                      |
 | Independent holdout | 최종 model 의 일반화 성능 추정                            |
 
-Validation curve 는 hyperparameter 하나의 값에 따라 두 점수를 그리며, 어느 값에서 underfitting 이나 overfitting 이 되는지 보인다. Learning curve 는 training data 의 크기에 따라 두 오차를 그린다. Learning curve 의 두 꼴은 아래 [Fig 2](#fig-2) 이다.
+Validation curve 는 hyperparameter 하나의 값에 따라 두 점수를 그리며, 어느 값에서 underfitting 이나 overfitting 이 되는지 보인다. Learning curve 는 training data 의 크기에 따라 두 오차를 그린다. Learning curve 의 두 꼴은 아래 [Fig 3](#fig-3) 이다.
 
-<img src="model-validation-considerations-ko_fig/fig2-learning-curves.svg" width="700" style="max-width: 100%;" alt="Fig 2">
+<img src="model-validation-considerations-ko_fig/fig3-learning-curves.svg" width="700" style="max-width: 100%;" alt="Fig 3">
 
-<a id="fig-2"></a>
-Fig 2. Learning curves of an overfitted and an underfitted model
+<a id="fig-3"></a>
+Fig 3. Learning curves of an overfitted and an underfitted model
 
 - (a) Overfitting: training 오차가 작고, validation 오차와의 차이 $E_{\mathrm{gap}}(n)$ 이 크다.
 - (b) Underfitting: 두 오차가 모두 크고, $E_{\mathrm{gap}}(n)$ 이 작다.
 
-Fig 2 는 곡선의 꼴만 보인 schematic 이며, 축의 값은 없다. x 축이 training data 의 크기일 때 두 곡선의 꼴은 scikit-learn 의 learning curve 설명을 따른다 [[12](#ref-12)].
+Fig 3 은 곡선의 꼴만 보인 schematic 이며, 축의 값은 없다. x 축이 training data 의 크기일 때 두 곡선의 꼴은 scikit-learn 의 learning curve 설명을 따른다 [[12](#ref-12)].
 
 #### Interpretation
 
@@ -377,6 +386,15 @@ Cross-validation 으로 tuning 과 오차 추정을 함께 하면 오차를 낮�
 ## 8. Statistical Significance
 
 이 꼭지의 항목은 식 (3) 의 SS 로, data 분할과 random seed 에 따른 $L_{S_{\mathrm{valid}}}^{(3)}(\mathrm{model})$ 의 퍼짐을 확인한다. Bouthillier 등은 benchmark 의 variance 를 고려해 model 의 개선을 검출하는 비교 방법의 오류율을 연구했다 [[15](#ref-15)].
+
+반복마다의 validation 평균 loss 와 그 평균은 아래 [Fig 4](#fig-4) 이다.
+
+<img src="model-validation-considerations-ko_fig/fig4-repeated-loss.svg" width="700" style="max-width: 100%;" alt="Fig 4">
+
+<a id="fig-4"></a>
+Fig 4. Validation losses of repeated runs and their mean
+
+막대는 반복 $r$ 마다의 $L_{S_{\mathrm{valid}},r}$, 점선은 $R$ 개를 평균한 $L_{S_{\mathrm{valid}}}^{(3)}(\mathrm{model})$ 이며, SS 의 한 항은 막대 하나와 점선의 차이를 $R$ 로 나눈 값이다.
 
 ### 8.1 Model Stability
 
@@ -438,6 +456,15 @@ Cross-validation 은 지금 가진 data 로 학습한 model 의 오차가 아니
 ## 11. Performance Reliability
 
 이 꼭지의 세 항목은 식 (5) 의 PR 로, 평균 loss 하나에 드러나지 않는, subgroup, feature 값, 예측 확률마다 다른 loss 를 확인한다.
+
+행 묶음마다의 평균 loss 와 행의 비율은 아래 [Fig 5](#fig-5) 이다.
+
+<img src="model-validation-considerations-ko_fig/fig5-group-loss.svg" width="700" style="max-width: 100%;" alt="Fig 5">
+
+<a id="fig-5"></a>
+Fig 5. Average loss of each row group in the deploy data
+
+$S'$ 의 행을 $M$ 개 묶음으로 나누면 묶음 $g$ 마다 평균 loss $L_{S',g}$ 와 행의 비율 $w_g$ 가 있고, $L_{S'}$ 는 $w_g$ 로 가중한 $L_{S',g}$ 의 합이며, PR 의 한 항은 $L_{S',g}$ 와 $L_{S'}$ 의 차이에 $w_g$ 를 곱한 값이다.
 
 ### 11.1 Subgroup Performance
 
@@ -522,12 +549,12 @@ Training data 의 feature 범위 밖에 있는 행에서 오차를 재고, 새 �
 2. Predictor 마다는 범위 안이지만 그 값의 조합이 training data 에 없음.
 3. 범위와 조합은 training data 안에 있지만 주변에 training 행이 드묾.
 
-세 경우는 아래 [Fig 3](#fig-3) 이다.
+세 경우는 아래 [Fig 6](#fig-6) 이다.
 
-<img src="model-validation-considerations-ko_fig/fig3-input-regions.svg" width="700" style="max-width: 100%;" alt="Fig 3">
+<img src="model-validation-considerations-ko_fig/fig6-input-regions.svg" width="700" style="max-width: 100%;" alt="Fig 6">
 
-<a id="fig-3"></a>
-Fig 3. Three cases of a row outside the training data
+<a id="fig-6"></a>
+Fig 6. Three cases of a row outside the training data
 
 세 panel 의 가로축 $x_1$ 과 세로축 $x_2$ 는 두 feature 이다. 점선 상자는 feature 마다의 training 범위이고, 회색 점은 training data, 빨간 점은 새 행이다.
 
