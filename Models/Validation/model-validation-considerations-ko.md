@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 66 | Created: 2026-12-06 | Updated: 2026-12-08 03:19 CST
+Version 67 | Created: 2026-12-06 | Updated: 2026-12-08 03:20 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -121,9 +121,7 @@ Table 1. Notation
 
 ## 4. Taxonomy and its Hierarchy
 
-평균 loss 는 이 문서의 taxonomy 를 나누는 기준이다.
-
-Validation 에서 고려할 항목은 evaluation gap, train-validation gap, adaptivity gap, statistical significance, baseline comparison, generalization gap, performance reliability, distribution gap 의 여덟 범주로 나뉜다. 이 문서는 training data 의 평균 loss 와 deploy 뒤 data 의 평균 loss 의 차이를 test data 의 평균 loss 에서 둘로 나누어, training data 와 test data 사이의 train-to-test gap 과 test data 와 deploy 뒤 data 사이의 test-to-deploy gap 을 따로 다룬다. 여덟 범주 가운데 evaluation gap, train-validation gap, adaptivity gap, statistical significance, baseline comparison 의 다섯은 train-to-test gap 을 나눈 항이고, generalization gap, performance reliability, distribution gap 의 셋은 test-to-deploy gap 을 나눈 항이다.
+Validation 에서 고려할 항목은 evaluation gap, train-validation gap, adaptivity gap, statistical significance, baseline comparison, generalization gap, performance reliability, distribution gap 의 여덟 범주로 나뉜다. 이 문서는 training data 의 평균 loss 와 deploy 뒤 data 의 평균 loss 의 차이를 test data 의 평균 loss 에서 둘로 나누어, training data 와 test data 사이의 train-to-test gap 과 test data 와 deploy 뒤 data 사이의 test-to-deploy gap 을 따로 다룬다.
 
 Gap 은 두 평균 loss 의 차이이다. Deploy 뒤 data 의 평균 loss $L_{\mathrm{deploy}}$ 에서 training data 의 평균 loss $L_{\mathrm{train}}$ 을 뺀 $\Delta L$ 은, test data 의 평균 loss $L_{\mathrm{test}}$ 를 사이에 두면 두 gap 의 합이다.
 
