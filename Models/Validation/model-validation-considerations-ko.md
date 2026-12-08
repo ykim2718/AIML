@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 67 | Created: 2026-12-06 | Updated: 2026-12-08 03:20 CST
+Version 68 | Created: 2026-12-06 | Updated: 2026-12-08 03:24 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -129,7 +129,9 @@ Gap 은 두 평균 loss 의 차이이다. Deploy 뒤 data 의 평균 loss $L_{\m
 \Delta L = L_{\mathrm{deploy}} - L_{\mathrm{train}} = (L_{\mathrm{test}} - L_{\mathrm{train}}) + (L_{\mathrm{deploy}} - L_{\mathrm{test}}) \hspace{19em} (1)
 ```
 
-식 (1) 에서 $L_{\mathrm{deploy}}$ 는 $L_{S'}$, $L_{\mathrm{train}}$ 은 $L_{S_{\mathrm{train}}}$, $L_{\mathrm{test}}$ 는 $L_{S_{\mathrm{test}}}$ 이다. $S_{\mathrm{test}}$ 는 model, hyperparameter, threshold 의 선택이 모두 끝난 뒤 성능을 보고하는 데만 쓰는 test data 이다. 첫 괄호의 train-to-test gap 은 deploy 전에 개발 data 만으로 잴 수 있고, 둘째 괄호의 test-to-deploy gap 은 deploy 전에 보고한 test 점수가 deploy 뒤 loss 와 얼마나 다른지를 준다. Train-to-test gap 은 다섯 항 $G_k$ 의 합이다.
+식 (1) 에서 $L_{\mathrm{deploy}}$ 는 $L_{S'}$, $L_{\mathrm{train}}$ 은 $L_{S_{\mathrm{train}}}$, $L_{\mathrm{test}}$ 는 $L_{S_{\mathrm{test}}}$ 이다. $S_{\mathrm{test}}$ 는 model, hyperparameter, threshold 의 선택이 모두 끝난 뒤 성능을 보고하는 데만 쓰는 test data 이다. 첫 괄호의 train-to-test gap 은 deploy 전에 개발 data 만으로 잴 수 있고, 둘째 괄호의 test-to-deploy gap 은 deploy 전에 보고한 test 점수가 deploy 뒤 loss 와 얼마나 다른지를 준다.
+
+Train-to-test gap 은 다섯 항 $G_k$ 의 합이다.
 
 ```math
 L_{\mathrm{test}} - L_{\mathrm{train}} = \sum_{k=1}^{5} G_k \hspace{19em} (2)
