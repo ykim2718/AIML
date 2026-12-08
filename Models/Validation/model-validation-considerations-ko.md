@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 34 | Created: 2026-12-06 | Updated: 2026-12-07 22:11 CST
+Version 35 | Created: 2026-12-06 | Updated: 2026-12-07 22:12 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -61,23 +61,22 @@ Model 개발 뒤 deploy 전에 model 을 검증하는 항목과 절차가 체계
 
 평균 loss 는 이 문서의 taxonomy 를 나누는 기준이다. 여섯 범주는 평균 loss 에 대해 무엇을 확인하느냐로 나뉜다. Adaptivity gap, train-validation gap, distribution gap, generalization gap 의 네 범주는 data 나 분포 두 곳에서 구한 두 평균 loss 의 차이를, evaluation integrity 는 평균 loss 를 재는 평가 절차를, performance reliability 는 평균 loss 하나에 드러나지 않는 loss 를 확인한다. Validation 점수는 평균 loss 하나로 보고되므로, 그 값이 deploy 뒤 평균 loss 와 얼마나 다른지, 그 값을 옳게 재었는지, 그 값이 가린 loss 가 있는지를 각각 따로 확인해야 deploy 전 검증이 빠짐없이 된다.
 
-Validation 에서 고려할 항목은 evaluation integrity, adaptivity gap, train-validation gap, distribution gap, generalization gap, performance reliability 의 여섯 범주로 나뉜다. 이 문서는 training data 에서 잰 loss 와 deploy 뒤 data 의 loss 사이의 차이를 train-to-deploy gap 이라 부르며, 가운데 네 범주는 train-to-deploy gap 을 네 항으로 나눈 아래 식 (1) 의 항이다. 식 (1) 의 뒤 세 항과 그 이름은 Recht 등이 ImageNet 의 새 test set 에서 정확도가 떨어진 원인을 나눌 때 쓴 분해이다 [[1](#ref-1)].
+Validation 에서 고려할 항목은 evaluation integrity, adaptivity gap, train-validation gap, distribution gap, generalization gap, performance reliability 의 여섯 범주로 나뉜다. 이 문서는 training data 에서 잰 loss 와 deploy 뒤 data 의 loss 사이의 차이를 train-to-deploy gap 이라 부르며, 가운데 네 범주는 train-to-deploy gap 을 네 항으로 나눈 아래 식 (1) 의 항이고, performance reliability 는 합이 0 인 다섯째 항이다. 식 (1) 의 뒤 세 항과 그 이름은 Recht 등이 ImageNet 의 새 test set 에서 정확도가 떨어진 원인을 나눌 때 쓴 분해이다 [[1](#ref-1)].
 
 ```math
-\underbrace{L_{S_{\mathrm{train}}} - L_{S'}}_{\text{train-to-deploy gap}} = \underbrace{(L_{S_{\mathrm{train}}} - L_{S_{\mathrm{valid}}})}_{\text{train-validation gap}} + \underbrace{(L_{S_{\mathrm{valid}}} - L_{D})}_{\mathrm{adaptivity\ gap}} + \underbrace{(L_{D} - L_{D'})}_{\mathrm{distribution\ gap}} + \underbrace{(L_{D'} - L_{S'})}_{\mathrm{generalization\ gap}} = \underbrace{\sum_{g=1}^{G} \left( w^{S_{\mathrm{train}}}_{g} L_{S_{\mathrm{train}},g} - w^{S'}_{g} L_{S',g} \right)}_{\text{subgroup sum}} \hspace{19em} (1)
+\underbrace{L_{S_{\mathrm{train}}} - L_{S'}}_{\text{train-to-deploy gap}} = \underbrace{(L_{S_{\mathrm{train}}} - L_{S_{\mathrm{valid}}})}_{\text{train-validation gap}} + \underbrace{(L_{S_{\mathrm{valid}}} - L_{D})}_{\mathrm{adaptivity\ gap}} + \underbrace{(L_{D} - L_{D'})}_{\mathrm{distribution\ gap}} + \underbrace{(L_{D'} - L_{S'})}_{\mathrm{generalization\ gap}} + \underbrace{\sum_{g=1}^{G} w_{g} \left( L_{S',g} - L_{S'} \right)}_{\text{performance reliability}} \hspace{19em} (1)
 ```
 
-식 (1) 에서 $S_{\mathrm{train}}$ 은 training data, $S_{\mathrm{valid}}$ 는 model 을 고르고 점수를 낸 validation data, $D$ 는 개발에 쓴 data 의 분포, $D'$ 는 deploy 뒤 data 의 분포, $S'$ 는 deploy 뒤 target 값을 얻은 data 이다. 마지막 변은 train-to-deploy gap 을 subgroup 마다 나누어 더한 것이다. $g = 1, \dots, G$ 는 subgroup, $L_{A,g}$ 는 data $A$ 에서 subgroup $g$ 에 든 행의 평균 loss, $w_g^{A}$ 는 $A$ 의 행 가운데 subgroup $g$ 에 든 행의 비율이다. 합이 0 이어도 subgroup 마다의 차이는 0 이 아닐 수 있다. Recht 등의 정의로 adaptivity gap 은 model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도, distribution gap 은 두 분포에서 population loss 의 차이, generalization gap 은 유한 표본 $S'$ 의 loss 가 population loss 에서 벗어난 정도이다 [[1](#ref-1)]. 이 generalization gap 은 흔히 같은 이름으로 부르는 training 오차와 validation 오차의 차이와 다른 양이며, 이 문서는 그 차이를 train-validation gap 이라 부른다.
+식 (1) 에서 $S_{\mathrm{train}}$ 은 training data, $S_{\mathrm{valid}}$ 는 model 을 고르고 점수를 낸 validation data, $D$ 는 개발에 쓴 data 의 분포, $D'$ 는 deploy 뒤 data 의 분포, $S'$ 는 deploy 뒤 target 값을 얻은 data 이다. 마지막 항에서 $g = 1, \dots, G$ 는 subgroup, $L_{S',g}$ 는 $S'$ 에서 subgroup $g$ 에 든 행의 평균 loss, $w_g$ 는 $S'$ 의 행 가운데 subgroup $g$ 에 든 행의 비율이다. 마지막 항의 합은 언제나 0 이지만, subgroup 마다의 차이 $L_{S',g} - L_{S'}$ 는 0 이 아닐 수 있다. Recht 등의 정의로 adaptivity gap 은 model 을 test set 에 맞추어 고른 탓에 test 오차가 population loss 보다 작게 나온 정도, distribution gap 은 두 분포에서 population loss 의 차이, generalization gap 은 유한 표본 $S'$ 의 loss 가 population loss 에서 벗어난 정도이다 [[1](#ref-1)]. 이 generalization gap 은 흔히 같은 이름으로 부르는 training 오차와 validation 오차의 차이와 다른 양이며, 이 문서는 그 차이를 train-validation gap 이라 부른다.
 
 식 (1) 의 네 범주와 나머지 두 범주는 확인하는 대상이 달라서 구분한다. 식 (1) 의 네 항은 모두 두 평균 loss 의 차이이며, 두 집합이나 분포 사이에서 평균 loss 가 얼마나 다른지를 값 하나로 준다. Evaluation integrity 는 그 값을 재는 평가 절차가 $L_{S_{\mathrm{valid}}}$ 를 $L_D$ 의 추정값으로 읽을 수 있게 하는지를 확인한다. Data leakage 와 data 구조에 맞지 않는 split 이 $L_{S_{\mathrm{valid}}}$ 를 $L_D$ 에서 벗어나게 한 크기는 값으로는 식 (1) 의 둘째 항에 들지만, Recht 등의 adaptivity gap 은 test set 에 맞춘 선택에서 생긴 차이만 가리키므로 원인이 다르다 [[1](#ref-1)]. Baseline Comparison 과 Model Stability 는 두 loss 의 차이가 아니라 $L_{S_{\mathrm{valid}}}$ 와 견줄 기준 점수와 $L_{S_{\mathrm{valid}}}$ 의 퍼짐을 본다. Performance reliability 는 평균 loss 하나에 드러나지 않는, subgroup, feature 값, 예측 확률마다 달라지는 loss 를 확인한다. 전체 표본에서 $L_{D'}$ 를 정확하게 추정해도 subgroup 하나의 loss 는 클 수 있으며, 평균 loss 의 차이인 네 항 어디에도 이 경우는 드러나지 않는다.
 
-아래 여섯 가지는 이 문서의 자체 제안이며, 문헌에 근거가 없다.
+아래 다섯 가지는 이 문서의 자체 제안이며, 문헌에 근거가 없다.
 
 - 왼쪽의 양에 train-to-deploy gap, 첫 항에 train-validation gap 이라는 이름을 붙였다.
 - 첫 항 $L_{S_{\mathrm{train}}} - L_{S_{\mathrm{valid}}}$ 를 Recht 등의 세 항 앞에 더했다.
 - 평가 절차의 조건을 evaluation integrity 로 adaptivity gap 에서 떼어 두었다.
-- 평균 loss 로 드러나지 않는 loss 를 performance reliability 로 식 (1) 밖에 두었다.
-- 식 (1) 의 train-to-deploy gap 을 subgroup 마다의 차이의 합으로 풀어 썼다.
+- Performance reliability 를 합이 0 인 항으로 식 (1) 에 더했다.
 - 열네 항목을 여섯 범주에 나누어 맡겼다.
 
 여섯 범주가 확인하는 양은 아래 Table 1 이다.
@@ -91,7 +90,7 @@ Table 1. Category and the quantity it checks
 <tr><td align="center">Train-validation gap</td><td align="center"><i>L</i><sub><i>S</i><sub>train</sub></sub> − <i>L</i><sub><i>S</i><sub>valid</sub></sub></td><td align="center">학습에 쓴 행과 쓰지 않은 행의 loss 차이</td></tr>
 <tr><td align="center">Distribution gap</td><td align="center"><i>L</i><sub><i>D</i></sub> − <i>L</i><sub><i>D</i>′</sub></td><td align="center">개발 data 와 deploy 뒤 data 의 분포 차이에서 생긴 loss 차이</td></tr>
 <tr><td align="center">Generalization gap</td><td align="center"><i>L</i><sub><i>D</i>′</sub> − <i>L</i><sub><i>S</i>′</sub></td><td align="center">유한 표본에서 잰 loss 가 population loss 에서 벗어난 정도</td></tr>
-<tr><td align="center">Performance reliability</td><td align="center">식 (1) 밖</td><td align="center">평균 loss 하나에 드러나지 않는, subgroup, feature 값, 예측 확률마다 다른 loss</td></tr>
+<tr><td align="center">Performance reliability</td><td align="center">Σ <i>w</i><sub><i>g</i></sub> (<i>L</i><sub><i>S</i>′,<i>g</i></sub> − <i>L</i><sub><i>S</i>′</sub>)</td><td align="center">평균 loss 하나에 드러나지 않는, subgroup, feature 값, 예측 확률마다 다른 loss</td></tr>
 </table>
 
 식 (1) 의 네 항은 이웃한 두 양의 차이여서, 오른쪽을 더하면 가운데 양이 모두 지워지고 왼쪽만 남는다. 그러므로 식 (1) 은 어떤 값에서도 성립하고, train-to-deploy gap 은 모두 네 항 가운데 하나에 들며, 한 차이가 두 항에 함께 들지 않는다. 이 성질은 차이를 빠짐없이 나눈다는 것을 보장할 뿐, 사이에 둔 $L_{S_{\mathrm{valid}}}$, $L_D$, $L_{D'}$ 이 유일하게 의미 있는 나눔이라는 것을 보장하지 않는다. Generalization gap 은 표본이 유한해서 생기므로, 유한 표본의 점수가 population loss 에서 벗어나는 크기를 신뢰구간으로 재는 Performance Uncertainty 가 맡는다.
