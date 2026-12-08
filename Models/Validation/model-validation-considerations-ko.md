@@ -1,5 +1,5 @@
 # Model Validation Considerations
-Version 70 | Created: 2026-12-06 | Updated: 2026-12-08 03:29 CST
+Version 71 | Created: 2026-12-06 | Updated: 2026-12-08 08:50 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -91,7 +91,7 @@ Table 1. Notation
 | $H_k$                                 | test-to-deploy gap 을 나눈 k 번째 항                                                                   |
 | $\hat L_{S_{\mathrm{valid}}}$         | 실제로 쓴 평가 절차로 잰 $S_{\mathrm{valid}}$ 의 평균 loss                                             |
 | $L_{S_{\mathrm{valid}}}$              | leakage 없이 data 구조에 맞는 split 으로 잰 $S_{\mathrm{valid}}$ 의 평균 loss                          |
-| $L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ | model 과 같은 split 으로 잰 baseline 의 $S_{\mathrm{valid}}$ 평균 loss                                 |
+| $L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ | model 과 같은 split 으로 잰 baseline model 의 $S_{\mathrm{valid}}$ 평균 loss                           |
 | $g$                                   | $S'$ 의 행을 subgroup, feature 값, 예측값, 측정 순서, 예측 확률 구간 가운데 하나로 나눈 행 묶음의 번호 |
 | $M$                                   | 행 묶음의 수                                                                                           |
 | $L_{S',g}$                            | $S'$ 에서 행 묶음 $g$ 에 든 행의 평균 loss                                                             |
@@ -157,7 +157,7 @@ L_{\mathrm{test}} - L_{\mathrm{train}} = \sum_{k=1}^{5} G_k \hspace{19em} (2)
 - **TVG (Train-Validation Gap)**: $\hat L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{train}}}$. 학습에 쓴 행과 쓰지 않은 행 사이에서 구한 평균 loss 의 차이.
 - **AG (Adaptivity Gap)**: $L_{S_{\mathrm{test}}} - L_{S_{\mathrm{valid}}}$. Validation data 와 test data 사이에서 구한 평균 loss 의 차이로, model 을 validation data 에 맞추어 고른 탓에 validation loss 가 선택에 쓰지 않은 test data 의 loss 보다 작게 나온 정도.
 - **SS (Statistical Significance)**: $\sum_{r=1}^{R} \frac{1}{R} (L_{S_{\mathrm{valid}},r} - L_{S_{\mathrm{valid}}})$. 합은 0 이지만 반복마다의 차이는 0 이 아닐 수 있는, split 과 random seed 에 따른 validation loss 의 퍼짐. 평균 loss 의 차이가 이 퍼짐보다 큰지를 확인.
-- **BC (Baseline Comparison)**: $\frac{1}{2} (L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}) + \frac{1}{2} (L_{S_{\mathrm{valid}}}^{\mathrm{b}} - L_{S_{\mathrm{valid}}})$. 합은 0 이지만 두 부분은 각각 같은 split 에서 model 과 baseline 의 두 평균 loss 차이의 절반인, model 이 baseline 보다 나은 정도.
+- **BC (Baseline Comparison)**: $\frac{1}{2} (L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}) + \frac{1}{2} (L_{S_{\mathrm{valid}}}^{\mathrm{b}} - L_{S_{\mathrm{valid}}})$. 합은 0 이지만 두 부분은 각각 같은 split 에서 model 과 baseline model 의 두 평균 loss 차이의 절반인, model 이 baseline model 보다 나은 정도.
 
 위 식의 기호는 Table 1 이다. Statistical significance 에서 $L_{S_{\mathrm{valid}}}$ 는 $R$ 개의 $L_{S_{\mathrm{valid}},r}$ 를 평균한 값이다. Evaluation gap 의 항목은 평가 절차가 $L_{S_{\mathrm{valid}}}$ 를 $L_D$ 의 추정값으로 읽을 수 있게 하는지를 확인한다. Data leakage 와 data 구조에 맞지 않는 split 이 점수를 틀리게 잰 크기는 evaluation gap 이고, adaptivity gap 은 validation data 에 맞춘 선택에서 생긴 차이만 가리킨다. BC 의 $L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ 는 Baseline Comparison 이, SS 의 반복마다의 퍼짐은 Model Stability 가 확인한다.
 
@@ -213,7 +213,7 @@ Table 2. Failure mode and validation method of each consideration
 | 4   | 6.1 Overfitting and Underfitting            | 두 오차가 어긋나거나 둘 다 큼                                 | validation curve, learning curve                |
 | 5   | 7.1 Model Selection Bias and Test Set Reuse | 성능을 보고하는 data 가 model 선택에 쓰임                     | nested CV, test set 사용 기록                   |
 | 6   | 8.1 Model Stability                         | seed 하나의 점수를 성능으로 봄                                | seed 와 split 을 바꾼 반복                      |
-| 7   | 9.1 Baseline Comparison                     | feature 를 쓰지 않는 규칙보다 나은지 모름                     | 같은 split 에서 baseline 점수와 견줌            |
+| 7   | 9.1 Baseline Comparison                     | feature 를 쓰지 않는 규칙보다 나은지 모름                     | 같은 split 에서 baseline model 점수와 견줌      |
 | 8   | 10.1 Performance Uncertainty                | 점수가 유한 표본의 우연에 따라 달라짐                         | 신뢰구간, 통계 검정                             |
 | 9   | 11.1 Subgroup Performance                   | 평균 점수가 subgroup 의 실패를 가림                           | subgroup 별 지표                                |
 | 10  | 11.2 Residual Analysis                      | 지표 하나가 model 가정의 어긋남을 가림                        | feature, 예측값, 측정 순서에 대한 residual 그림 |
@@ -395,21 +395,21 @@ Randomize 할 variation source 와 반복 횟수는 계산 예산으로 정한�
 
 ## 9. Baseline Comparison
 
-이 꼭지의 항목은 식 (3) 의 BC 로, 같은 split 에서 model 과 baseline 의 validation 평균 loss 차이 $L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ 를 확인한다.
+이 꼭지의 항목은 식 (3) 의 BC 로, 같은 split 에서 model 과 baseline model 의 validation 평균 loss 차이 $L_{S_{\mathrm{valid}}} - L_{S_{\mathrm{valid}}}^{\mathrm{b}}$ 를 확인한다.
 
 ### 9.1 Baseline Comparison
 
 #### What
 
-Model 과 같은 split, 같은 지표로 feature 를 쓰지 않는 규칙의 점수를 구해, model 의 점수가 그보다 나은지 확인한다. scikit-learn 은 이 규칙을 dummy estimator 로 주며, dummy estimator 의 `predict` 는 feature 를 쓰지 않는다 [[16](#ref-16)]. 이 확인은 baseline 과 model 을 같은 split, 같은 지표로 평가한다는 전제에서 하며, evaluation 단계에서 한다.
+Model 과 같은 split, 같은 지표로 feature 를 쓰지 않는 규칙의 점수를 구해, model 의 점수가 그보다 나은지 확인한다. scikit-learn 은 이 규칙을 dummy estimator 로 주며, dummy estimator 의 `predict` 는 feature 를 쓰지 않는다 [[16](#ref-16)]. 이 확인은 baseline model 과 model 을 같은 split, 같은 지표로 평가한다는 전제에서 하며, evaluation 단계에서 한다.
 
 #### How
 
-분류는 `DummyClassifier` 의 `most_frequent` 나 `prior`, 회귀는 `DummyRegressor` 의 `mean` 이나 `median` 을 쓴다 [[16](#ref-16)]. 현장에서 지금 쓰는 판정 방법이나 기존 model 이 있으면 그것도 baseline 으로 둔다.
+분류는 `DummyClassifier` 의 `most_frequent` 나 `prior`, 회귀는 `DummyRegressor` 의 `mean` 이나 `median` 을 쓴다 [[16](#ref-16)]. 현장에서 지금 쓰는 판정 방법이나 기존 model 이 있으면 그것도 baseline model 로 둔다.
 
 #### Interpretation
 
-Model 의 점수는 baseline 점수와의 차이로 보고하며, 그 차이가 data 분할에서 생긴 우연인지는 점수 차이의 신뢰구간으로 판정한다. 드문 class 가 있는 분류에서 accuracy 만 보고하면 비교를 믿을 수 없다. `most_frequent` 는 다수 class 만 예측하므로 accuracy 는 다수 class 의 비율과 같으며, scikit-learn 은 positive class 가 드물 때의 F1 을 dummy estimator 를 둔 주된 동기로 들었다 [[16](#ref-16)].
+Model 의 점수는 baseline model 점수와의 차이로 보고하며, 그 차이가 data 분할에서 생긴 우연인지는 점수 차이의 신뢰구간으로 판정한다. 드문 class 가 있는 분류에서 accuracy 만 보고하면 비교를 믿을 수 없다. `most_frequent` 는 다수 class 만 예측하므로 accuracy 는 다수 class 의 비율과 같으며, scikit-learn 은 positive class 가 드물 때의 F1 을 dummy estimator 를 둔 주된 동기로 들었다 [[16](#ref-16)].
 
 ## 10. Generalization Gap
 
@@ -675,8 +675,8 @@ Clean data 의 오차가 줄어도 corruption 에서 늘어나는 오차는 거�
 - **area of applicability (AOA)**: Model 의 cross-validation 오차가 성립한다고 추정하는 feature space 의 영역.
 - **augmented Dickey-Fuller (ADF) test**: Series 에 unit root 가 있다는 귀무가설을 검정하는 방법.
 - **average loss (평균 loss)**: data 의 행마다 잰 loss 의 평균. 분포이면 그 분포에서 뽑은 행의 loss 기댓값.
-- **baseline**: feature 를 쓰지 않거나 지금 쓰는 방법으로 얻은, model 의 점수와 견줄 기준 점수.
-- **baseline comparison**: 이 문서에서, 같은 split 에서 model 과 baseline 의 validation 평균 loss 차이를 확인하는 범주.
+- **baseline comparison**: 이 문서에서, 같은 split 에서 model 과 baseline model 의 validation 평균 loss 차이를 확인하는 범주.
+- **baseline model**: feature 를 쓰지 않거나 지금 쓰는 방법으로, model 과 같은 split, 같은 지표로 점수를 구해 model 과 견주는 기준 model.
 - **black box shift estimation (BBSE)**: Predictor 의 confusion matrix 와 예측값 분포로 test data 의 class 비율을 추정하는 방법.
 - **block cross-validation**: 서로 의존하는 행을 block 으로 묶고 block 을 통째로 hold out 하는 cross-validation.
 - **Bonferroni 보정**: 검정을 m 번 할 때 유의수준을 m 으로 나누어 쓰는 보정.
