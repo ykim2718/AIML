@@ -1,0 +1,425 @@
+# Param # of Keras Layers
+Version 1 | Created: 2026-12-12 | Updated: 2026-12-12 15:44 CST
+
+- [1. Purpose](#1-purpose)
+- [2. Summary](#2-summary)
+- [3. Notations and Assumptions](#3-notations-and-assumptions)
+- [4. Definitions](#4-definitions)
+- [5. Practical Interpretation](#5-practical-interpretation)
+    - [5.1 Case 1: Conv2D with Bias](#51-case-1-conv2d-with-bias)
+    - [5.2 Case 2: Conv2D without Bias](#52-case-2-conv2d-without-bias)
+    - [5.3 Case 3: Dense](#53-case-3-dense)
+    - [5.4 Case 4: BatchNormalization](#54-case-4-batchnormalization)
+    - [5.5 Case 5: Layers without Weights](#55-case-5-layers-without-weights)
+- [6. Worked Example](#6-worked-example)
+    - [6.1 Case 1: Conv2D with Bias](#61-case-1-conv2d-with-bias)
+    - [6.2 Case 2: Conv2D without Bias](#62-case-2-conv2d-without-bias)
+    - [6.3 Case 3: Dense](#63-case-3-dense)
+    - [6.4 Case 4: BatchNormalization](#64-case-4-batchnormalization)
+    - [6.5 Model Totals](#65-model-totals)
+- [7. Application](#7-application)
+- [Appendix A. Terminology](#appendix-a-terminology)
+
+## 1. Purpose
+
+**Problem Statement**:<br>
+Keras 의 `model.summary()` 는 layer 마다 Param # 를 보여 주지만, 그 수가 어떤 계산으로 나왔는지는 보여 주지 않는다.
+
+**Goal**:
+
+1. `model.summary()` 의 한 행이 어느 case 인지 가리고, 그 행의 Param # 를 손으로 구한다.
+2. 표 아래에 나오는 Total params, Trainable params, Non-trainable params 를 손으로 구한다.
+
+**Non-Goal**:
+
+- 이 folder 의 notebook 이 `model.summary()` 로 보여 주지 않은 layer (LayerNormalization, Dropout) 는 다루지 않는다.
+- Output Shape 를 구하는 방법은 다루지 않는다.
+
+## 2. Summary
+
+1. Param # 는 layer 가 가진 weight 배열의 원소 수를 모두 더한 값이며, notebook 에 나온 행은 다섯 case 로 나뉜다.
+    - Conv2D 는 bias 가 있으면 $k \times k \times c_{in} \times c_{out} + c_{out}$ 이고, bias 가 없으면 뒤의 $c_{out}$ 이 빠진다.
+    - Dense 는 $n_{in} \times n_{out} + n_{out}$ 이고, BatchNormalization 은 $4c$ 이며, weight 가 없는 layer 는 0 이다.
+2. Total params 는 모든 행의 합이고, Non-trainable params 는 BatchNormalization 행의 합의 절반이며, Trainable params 는 그 둘의 차이다.
+
+## 3. Notations and Assumptions
+
+기호는 아래 Table 1 이다.
+
+Table 1. Notations
+
+| Symbol          | Meaning                                        | Shape           | Assumption                                                                |
+| :-------------: | :--------------------------------------------: | :-------------: | :-----------------------------------------------------------------------: |
+| $v$             | layer 가 가진 weight 배열 하나                 | $d$ 차원 배열   | kernel, bias, $\gamma$, $\beta$, moving mean, moving variance 가운데 하나 |
+| $d$             | 배열 $v$ 의 축의 개수                          | scalar          | 양의 정수                                                                 |
+| $s_j$           | 배열 $v$ 의 $j$ 번째 축의 크기                 | scalar          | 양의 정수                                                                 |
+| $\mathcal{V}_l$ | $l$ 번째 layer 가 가진 배열의 집합             | 집합            | weight 가 없는 layer 는 공집합                                            |
+| $L$             | model 에 있는 layer 의 개수                    | scalar          | 양의 정수                                                                 |
+| $k$             | filter 의 높이와 너비                          | scalar          | 높이와 너비가 같음                                                        |
+| $c_{in}$        | Conv2D 에 들어가는 channel 의 개수             | scalar          | 앞 행 Output Shape 의 마지막 값                                           |
+| $c_{out}$       | Conv2D 가 가진 filter 의 개수                  | scalar          | 그 행 Output Shape 의 마지막 값                                           |
+| $n_{in}$        | Dense 에 들어가는 값의 개수                    | scalar          | 앞 행 Output Shape 의 마지막 값                                           |
+| $n_{out}$       | Dense 가 가진 unit 의 개수                     | scalar          | 그 행 Output Shape 의 마지막 값                                           |
+| $c$             | BatchNormalization 에 들어가는 channel 의 개수 | scalar          | 그 행 Output Shape 의 마지막 값                                           |
+| $\gamma$        | BatchNormalization 이 학습하는 scale           | $c$ 차원 vector | 학습하는 배열                                                             |
+| $\beta$         | BatchNormalization 이 학습하는 shift           | $c$ 차원 vector | 학습하는 배열                                                             |
+| $H$, $W$        | Flatten 에 들어가는 feature map 의 높이와 너비 | scalar          | 앞 행 Output Shape 의 첫째와 둘째 값                                      |
+
+수식에 쓰는 특수 기호의 읽는 법은 [Appendix A](#appendix-a-terminology) 에 있다.
+
+문서의 식이 성립하는 가정은 아래이다.
+
+- Conv2D 는 `groups=1` 이다.
+- BatchNormalization 은 `center=True`, `scale=True` 이다.
+- 모든 layer 는 `trainable=True` 이다.
+
+## 4. Definitions
+
+> **Definition: Param #**<br>
+> Param # 는 layer 하나가 가진 모든 weight 배열의 원소 수를 더한 값 $P_l$ 이다. 배열 하나의 원소 수 $|v|$ 는 모든 축의 크기를 곱한 값이다.
+> ```math
+> |v| := \prod_{j=1}^{d} s_j
+> \hspace{19em} (1)
+> ```
+> ```math
+> P_l := \sum_{v \in \mathcal{V}_l} |v|
+> \hspace{19em} (2)
+> ```
+
+> **Definition: Total params**<br>
+> Total params 는 model 에 있는 모든 layer 의 Param # 를 더한 값이다.
+> ```math
+> P_{\mathrm{total}} := \sum_{l=1}^{L} P_l
+> \hspace{19em} (3)
+> ```
+
+> **Definition: Trainable params**<br>
+> Trainable params 는 training 중 optimizer 가 gradient 로 고치는 배열의 원소 수를 model 전체에서 더한 값 $P_{\mathrm{train}}$ 이다.
+
+> **Definition: Non-trainable params**<br>
+> Non-trainable params 는 Total params 에서 Trainable params 를 뺀 값이다.
+> ```math
+> P_{\mathrm{non}} := P_{\mathrm{total}} - P_{\mathrm{train}}
+> \hspace{19em} (4)
+> ```
+
+## 5. Practical Interpretation
+
+Param # 의 계산식은 layer 의 종류와 bias 의 유무로 정해지며, notebook 에 나온 행은 아래 Table 2 의 다섯 case 로 나뉜다.
+
+Table 2. Cases of Param #
+
+| Case  | Layer                       | Condition          | Param #                                             | Rows  |
+| :---: | :-------------------------: | :----------------: | :-------------------------------------------------: | :---: |
+| 1     | Conv2D                      | bias 있음 (기본값) | $k \times k \times c_{in} \times c_{out} + c_{out}$ | 19    |
+| 2     | Conv2D                      | `use_bias=False`   | $k \times k \times c_{in} \times c_{out}$           | 3     |
+| 3     | Dense                       | bias 있음 (기본값) | $n_{in} \times n_{out} + n_{out}$                   | 15    |
+| 4     | BatchNormalization          | 기본값             | $4c$                                                | 3     |
+| 5     | Flatten, MaxPooling2D, ReLU | weight 없음        | 0                                                   | 24    |
+
+Rows 는 notebook 01, 02, 03 의 summary 표 일곱 개에서 그 case 에 속하는 행의 수이다. 04 와 05 notebook 에는 summary 표가 없다.
+
+한 행의 Param # 는 아래 차례로 구한다.
+
+1. Layer (type) 열에서 layer 의 종류를 읽는다.
+2. Conv2D 이면 code 에서 `use_bias=False` 가 있는지 확인하여 case 1 과 case 2 를 가린다.
+3. 그 행의 Output Shape 마지막 값을 $c_{out}$, $n_{out}$, $c$ 로 쓴다.
+4. 바로 앞 행의 Output Shape 마지막 값을 $c_{in}$, $n_{in}$ 으로 쓴다. 첫 행이면 `keras.Input` 의 `shape` 마지막 값을 쓴다.
+5. Conv2D 이면 code 의 kernel 크기를 $k$ 로 쓴다. Summary 표에는 $k$ 가 없다.
+
+### 5.1 Case 1: Conv2D with Bias
+
+Conv2D 는 shape 이 $(k, k, c_{in}, c_{out})$ 인 kernel 과 원소가 $c_{out}$ 개인 bias 를 가진다 [[1](#ref-1)]. 두 배열의 원소 수를 식 (2) 로 더하면 아래 식이다.
+
+```math
+P_l = k \times k \times c_{in} \times c_{out} + c_{out}
+\hspace{19em} (5)
+```
+
+- $k \times k \times c_{in}$ 은 filter 하나의 weight 수이다. Filter 하나는 입력의 모든 channel 을 함께 보므로 $c_{in}$ 을 곱한다.
+- 뒤의 $c_{out}$ 은 filter 마다 하나씩 있는 bias 의 수이다.
+- 식에 입력 이미지의 높이와 너비, `strides`, `padding` 이 없으므로, 이 값들을 바꾸어도 그 Conv2D 의 Param # 는 같다.
+
+### 5.2 Case 2: Conv2D without Bias
+
+`use_bias=False` 이면 bias 배열이 없으므로 식 (5) 에서 뒤의 $c_{out}$ 이 빠진다.
+
+```math
+P_l = k \times k \times c_{in} \times c_{out}
+\hspace{19em} (6)
+```
+
+03 notebook 의 `batchnorm` model 이 이 case 이다. 바로 뒤의 BatchNormalization 이 shift $\beta$ 를 더하므로 Conv2D 의 bias 를 쓰지 않는다.
+
+### 5.3 Case 3: Dense
+
+Dense 는 shape 이 $(n_{in}, n_{out})$ 인 kernel 과 원소가 $n_{out}$ 개인 bias 를 가진다 [[2](#ref-2)].
+
+```math
+P_l = n_{in} \times n_{out} + n_{out}
+\hspace{19em} (7)
+```
+
+- $n_{in} \times n_{out}$ 은 입력의 모든 값과 모든 unit 을 잇는 weight 의 수이다.
+- 뒤의 $n_{out}$ 은 unit 마다 하나씩 있는 bias 의 수이다.
+
+Flatten 바로 뒤의 Dense 에서는 $n_{in}$ 이 feature map 의 모든 값의 개수이다.
+
+```math
+n_{in} = H \times W \times c_{out}
+\hspace{19em} (8)
+```
+
+식 (8) 의 $c_{out}$ 은 Flatten 앞에 있는 마지막 Conv2D 의 filter 수이다. Conv2D 와 달리 첫 Dense 의 Param # 는 이미지의 높이와 너비에 따라 바뀐다.
+
+### 5.4 Case 4: BatchNormalization
+
+BatchNormalization 은 channel 마다 $\gamma$, $\beta$, moving mean, moving variance 를 하나씩 가지므로, 원소가 $c$ 개인 배열이 네 개이다 [[3](#ref-3)].
+
+```math
+P_l = 4c
+\hspace{19em} (9)
+```
+
+- $\gamma$ 와 $\beta$ 의 $2c$ 개는 optimizer 가 고치므로 Trainable params 에 든다.
+- Moving mean 과 moving variance 의 $2c$ 개는 training 중 batch 의 평균과 분산으로 갱신되고 gradient 로 고치지 않으므로 Non-trainable params 에 든다.
+
+### 5.5 Case 5: Layers without Weights
+
+Flatten, MaxPooling2D, ReLU 는 weight 배열이 없으므로 Param # 가 0 이다.
+
+```math
+P_l = 0
+\hspace{19em} (10)
+```
+
+Flatten 은 값의 배열 모양만 바꾸고, MaxPooling2D 는 영역마다 최댓값을 고르며, ReLU 는 음수를 0 으로 바꾼다. 세 계산에는 학습할 값이 없다.
+
+## 6. Worked Example
+
+꼭지 6.1 부터 꼭지 6.4 까지는 Goal 1 의 계산이고, 꼭지 6.5 는 Goal 2 의 계산이다. Table 3 부터 Table 6 까지에는 notebook 에서 Param # 가 0 이 아닌 40 행이 모두 있다.
+
+### 6.1 Case 1: Conv2D with Bias
+
+`small_cnn` 의 `conv2d_6` 은 `Conv2D(32, 3)` 이고 앞 행의 Output Shape 이 (None, 14, 14, 32) 이므로, $k = 3$, $c_{in} = 32$, $c_{out} = 32$ 를 식 (5) 에 넣는다.
+
+```math
+3 \times 3 \times 32 \times 32 + 32 = 9{,}216 + 32 = 9{,}248
+\hspace{19em} (11)
+```
+
+식 (5) 의 두 항을 `lenet5_cifar10` 의 `conv2d_8` 로 그리면 아래 Fig 1 이다.
+
+<img src="param-count-ko_fig/fig1_conv2d.png" width="800" style="max-width: 100%;" alt="Fig 1">
+
+Fig 1. Param # of Conv2D, `conv2d_8` of `lenet5_cifar10`
+
+- 파란 칸 하나가 kernel 의 weight 하나이다. Filter 하나는 5 × 5 칸이 입력 channel 마다 한 장씩 3 장이므로 75 칸이고, filter 6 개는 450 칸이다.
+- 주황 칸 하나가 bias 하나이다. Filter 마다 하나씩 있으므로 6 칸이고, 모두 더하면 456 이다.
+- `use_bias=False` 이면 주황 칸이 없으므로, 파란 칸의 수가 Param # 이다.
+
+Table 3. Conv2D rows with bias
+
+| #     | Notebook | Model            | Layer       | $k$   | $c_{in}$ | $c_{out}$ | Param #   |
+| :---: | :------: | :--------------: | :---------: | :---: | :------: | :-------: | :-------: |
+| 1     | 01       | `conv_model`     | `conv2d`    | 3     | 1        | 32        | 320       |
+| 2     | 01       | `small_cnn`      | `conv2d_5`  | 3     | 1        | 32        | 320       |
+| 3     | 01       | `small_cnn`      | `conv2d_6`  | 3     | 32       | 32        | 9,248     |
+| 4     | 01       | `small_cnn`      | `conv2d_7`  | 3     | 32       | 32        | 9,248     |
+| 5     | 01       | `lenet5_cifar10` | `conv2d_8`  | 5     | 3        | 6         | 456       |
+| 6     | 01       | `lenet5_cifar10` | `conv2d_9`  | 5     | 6        | 16        | 2,416     |
+| 7     | 02       | `alexnet_like`   | `conv2d`    | 11    | 1        | 48        | 5,856     |
+| 8     | 02       | `alexnet_like`   | `conv2d_1`  | 5     | 48       | 128       | 153,728   |
+| 9     | 02       | `alexnet_like`   | `conv2d_2`  | 3     | 128      | 192       | 221,376   |
+| 10    | 02       | `alexnet_like`   | `conv2d_3`  | 3     | 192      | 192       | 331,968   |
+| 11    | 02       | `alexnet_like`   | `conv2d_4`  | 3     | 192      | 128       | 221,312   |
+| 12    | 02       | `vgg11`          | `conv2d_5`  | 3     | 1        | 64        | 640       |
+| 13    | 02       | `vgg11`          | `conv2d_6`  | 3     | 64       | 128       | 73,856    |
+| 14    | 02       | `vgg11`          | `conv2d_7`  | 3     | 128      | 256       | 295,168   |
+| 15    | 02       | `vgg11`          | `conv2d_8`  | 3     | 256      | 256       | 590,080   |
+| 16    | 02       | `vgg11`          | `conv2d_9`  | 3     | 256      | 512       | 1,180,160 |
+| 17    | 02       | `vgg11`          | `conv2d_10` | 3     | 512      | 512       | 2,359,808 |
+| 18    | 02       | `vgg11`          | `conv2d_11` | 3     | 512      | 512       | 2,359,808 |
+| 19    | 02       | `vgg11`          | `conv2d_12` | 3     | 512      | 512       | 2,359,808 |
+
+`conv2d_8` 은 color image 를 받으므로 첫 layer 인데도 $c_{in}$ 이 3 이다.
+
+### 6.2 Case 2: Conv2D without Bias
+
+`batchnorm` model 의 `conv2d_1` 은 `Conv2D(128, 3, use_bias=False)` 이고 앞 행의 마지막 값이 64 이므로, $k = 3$, $c_{in} = 64$, $c_{out} = 128$ 을 식 (6) 에 넣는다.
+
+```math
+3 \times 3 \times 64 \times 128 = 73{,}728
+\hspace{19em} (12)
+```
+
+Table 4. Conv2D rows without bias
+
+| #     | Notebook | Model       | Layer      | $k$   | $c_{in}$ | $c_{out}$ | Param # |
+| :---: | :------: | :---------: | :--------: | :---: | :------: | :-------: | :-----: |
+| 1     | 03       | `batchnorm` | `conv2d`   | 3     | 1        | 64        | 576     |
+| 2     | 03       | `batchnorm` | `conv2d_1` | 3     | 64       | 128       | 73,728  |
+| 3     | 03       | `batchnorm` | `conv2d_2` | 3     | 128      | 256       | 294,912 |
+
+`vgg11` 의 `conv2d_6` 은 $k$, $c_{in}$, $c_{out}$ 이 식 (12) 와 같고 bias 만 있어서, 128 개 많은 73,856 이다.
+
+### 6.3 Case 3: Dense
+
+`small_cnn` 의 `dense_3` 은 Flatten 뒤에 있고, Flatten 앞의 Output Shape 이 (None, 3, 3, 32) 이다. 식 (8) 로 $n_{in}$ 을 먼저 구한다.
+
+```math
+n_{in} = 3 \times 3 \times 32 = 288
+\hspace{19em} (13)
+```
+
+이 값과 $n_{out} = 10$ 을 식 (7) 에 넣는다.
+
+```math
+288 \times 10 + 10 = 2{,}880 + 10 = 2{,}890
+\hspace{19em} (14)
+```
+
+식 (14) 의 두 항을 그리면 아래 Fig 2 이다.
+
+<img src="param-count-ko_fig/fig2_dense.svg" width="800" style="max-width: 100%;" alt="Fig 2">
+
+Fig 2. Param # of Dense, `dense_3` of `small_cnn`
+
+- 왼쪽에서 파란 선 하나가 weight 하나이다. 입력값 288 개가 unit 10 개와 모두 이어지므로 선은 2,880 개이며, 그림에는 입력값 5 개만 그렸다.
+- 왼쪽에서 주황 칸 하나가 bias 하나이다. Unit 마다 하나씩 있으므로 10 칸이다.
+- 오른쪽은 같은 weight 를 배열로 그린 것이다. Kernel 은 288 행 10 열이고 bias 는 10 칸이므로, 모두 더하면 2,890 이다.
+
+Table 5. Dense rows
+
+| #     | Notebook | Model            | Layer     | $n_{in}$ | $n_{out}$ | Param #    |
+| :---: | :------: | :--------------: | :-------: | :------: | :-------: | :--------: |
+| 1     | 01       | `dense_model`    | `dense`   | 784      | 384       | 301,440    |
+| 2     | 01       | `dense_model`    | `dense_1` | 384      | 10        | 3,850      |
+| 3     | 01       | `conv_model`     | `dense_2` | 2,592    | 10        | 25,930     |
+| 4     | 01       | `small_cnn`      | `dense_3` | 288      | 10        | 2,890      |
+| 5     | 01       | `lenet5_cifar10` | `dense_4` | 400      | 120       | 48,120     |
+| 6     | 01       | `lenet5_cifar10` | `dense_5` | 120      | 84        | 10,164     |
+| 7     | 01       | `lenet5_cifar10` | `dense_6` | 84       | 10        | 850        |
+| 8     | 02       | `alexnet_like`   | `dense`   | 128      | 4,096     | 528,384    |
+| 9     | 02       | `alexnet_like`   | `dense_1` | 4,096    | 4,096     | 16,781,312 |
+| 10    | 02       | `alexnet_like`   | `dense_2` | 4,096    | 10        | 40,970     |
+| 11    | 02       | `vgg11`          | `dense_3` | 2,048    | 4,096     | 8,392,704  |
+| 12    | 02       | `vgg11`          | `dense_4` | 4,096    | 4,096     | 16,781,312 |
+| 13    | 02       | `vgg11`          | `dense_5` | 4,096    | 10        | 40,970     |
+| 14    | 03       | `batchnorm`      | `dense`   | 2,304    | 512       | 1,180,160  |
+| 15    | 03       | `batchnorm`      | `dense_1` | 512      | 10        | 5,130      |
+
+### 6.4 Case 4: BatchNormalization
+
+`batch_normalization` 은 Output Shape 이 (None, 28, 28, 64) 이므로 $c = 64$ 를 식 (9) 에 넣는다.
+
+```math
+4 \times 64 = 256
+\hspace{19em} (15)
+```
+
+식 (15) 의 네 배열을 그리면 아래 Fig 3 이다.
+
+<img src="param-count-ko_fig/fig3_batchnorm.svg" width="800" style="max-width: 100%;" alt="Fig 3">
+
+Fig 3. Param # of BatchNormalization, `batch_normalization` of `batchnorm`
+
+- 칸 하나가 channel 하나의 값이다. 배열마다 64 칸이고 배열이 4 개이므로 256 칸이며, 그림에는 배열마다 7 칸만 그렸다.
+- 파란 두 배열 $\gamma$ 와 $\beta$ 의 128 칸은 Trainable params 에 든다.
+- 회색 두 배열 moving mean 과 moving variance 의 128 칸은 Non-trainable params 에 든다.
+
+Table 6. BatchNormalization rows
+
+| #     | Notebook | Model       | Layer                   | $c$   | Param # | Trainable | Non-trainable |
+| :---: | :------: | :---------: | :---------------------: | :---: | :-----: | :-------: | :-----------: |
+| 1     | 03       | `batchnorm` | `batch_normalization`   | 64    | 256     | 128       | 128           |
+| 2     | 03       | `batchnorm` | `batch_normalization_1` | 128   | 512     | 256       | 256           |
+| 3     | 03       | `batchnorm` | `batch_normalization_2` | 256   | 1,024   | 512       | 512           |
+
+### 6.5 Model Totals
+
+`batchnorm` model 의 Total params 는 식 (3) 으로 Conv2D 행의 합, BatchNormalization 행의 합, Dense 행의 합을 더한 값이다.
+
+```math
+P_{\mathrm{total}} = 369{,}216 + 1{,}792 + 1{,}185{,}290 = 1{,}556{,}298
+\hspace{19em} (16)
+```
+
+Non-trainable params 는 BatchNormalization 행의 합 1,792 의 절반이다.
+
+```math
+P_{\mathrm{non}} = 1{,}792 \div 2 = 896
+\hspace{19em} (17)
+```
+
+Trainable params 는 식 (4) 를 $P_{\mathrm{train}}$ 에 대해 푼 값이다.
+
+```math
+P_{\mathrm{train}} = 1{,}556{,}298 - 896 = 1{,}555{,}402
+\hspace{19em} (18)
+```
+
+Table 7. Totals of the seven models
+
+| #     | Notebook | Model            | Conv2D    | Dense      | BatchNormalization | Total      | Trainable  | Non-trainable |
+| :---: | :------: | :--------------: | :-------: | :--------: | :----------------: | :--------: | :--------: | :-----------: |
+| 1     | 01       | `dense_model`    | 0         | 305,290    | 0                  | 305,290    | 305,290    | 0             |
+| 2     | 01       | `conv_model`     | 320       | 25,930     | 0                  | 26,250     | 26,250     | 0             |
+| 3     | 01       | `small_cnn`      | 18,816    | 2,890      | 0                  | 21,706     | 21,706     | 0             |
+| 4     | 01       | `lenet5_cifar10` | 2,872     | 59,134     | 0                  | 62,006     | 62,006     | 0             |
+| 5     | 02       | `alexnet_like`   | 934,240   | 17,350,666 | 0                  | 18,284,906 | 18,284,906 | 0             |
+| 6     | 02       | `vgg11`          | 9,219,328 | 25,214,986 | 0                  | 34,434,314 | 34,434,314 | 0             |
+| 7     | 03       | `batchnorm`      | 369,216   | 1,185,290  | 1,792              | 1,556,298  | 1,555,402  | 896           |
+
+BatchNormalization 이 없는 여섯 model 은 Non-trainable params 가 0 이다.
+
+Total params 옆의 괄호 안 값은 weight 가 차지하는 memory 이다. Weight 하나는 float32 로 4 byte 이므로, `batchnorm` model 은 $1{,}556{,}298 \times 4 = 6{,}225{,}192$ byte 이고, 이를 $1024^2$ 으로 나눈 5.94 MB 가 화면에 나온다.
+
+## 7. Application
+
+Layer 의 인자를 바꾸면 아래 Table 8 처럼 식이 바뀌거나 그대로이다. 값은 Keras 에서 layer 를 만들어 `count_params()` 로 확인했다.
+
+Table 8. Effect of layer arguments on Param #
+
+| Layer              | Argument                         | Input Shape  | Effect                                     | Param # |
+| :----------------: | :------------------------------: | :----------: | :----------------------------------------: | :-----: |
+| Conv2D             | `filters=32, kernel_size=3`      | (28, 28, 1)  | 식 (5) 그대로                              | 320     |
+| Conv2D             | 위에 `strides=2, padding='same'` | (28, 28, 1)  | 바뀌지 않음                                | 320     |
+| Conv2D             | `filters=32, kernel_size=3`      | (14, 14, 32) | 식 (5) 그대로                              | 9,248   |
+| Conv2D             | 위에 `groups=4`                  | (14, 14, 32) | 식 (5) 의 $c_{in}$ 이 $c_{in} / 4$ 로 바뀜 | 2,336   |
+| Dense              | `units=10`                       | (2592,)      | 식 (7) 그대로                              | 25,930  |
+| Dense              | 위에 `use_bias=False`            | (2592,)      | 식 (7) 에서 뒤의 $n_{out}$ 이 빠짐         | 25,920  |
+| BatchNormalization | 기본값                           | (28, 28, 64) | 식 (9) 그대로                              | 256     |
+| BatchNormalization | `scale=False`                    | (28, 28, 64) | $\gamma$ 가 빠져 $3c$ 로 바뀜              | 192     |
+
+`layer.trainable = False` 로 두면 그 layer 의 Param # 는 그대로이고, 모든 원소가 Trainable params 에서 Non-trainable params 로 옮겨 간다. 이때는 Non-trainable params 가 BatchNormalization 행의 합의 절반이라는 계산이 성립하지 않는다.
+
+## References
+
+<a id="ref-1"></a>
+[1] Keras. [Conv2D layer](https://keras.io/api/layers/convolution_layers/convolution2d/). Keras 3 API documentation.<br>
+<a id="ref-2"></a>
+[2] Keras. [Dense layer](https://keras.io/api/layers/core_layers/dense/). Keras 3 API documentation.<br>
+<a id="ref-3"></a>
+[3] Keras. [BatchNormalization layer](https://keras.io/api/layers/normalization_layers/batch_normalization/). Keras 3 API documentation.
+
+---
+
+## Appendix A. Terminology
+
+- **bias**: filter 나 unit 마다 하나씩 더하는 학습 값
+- **channel**: feature map 이나 image 의 마지막 축을 따라 나뉜 2 차원 배열 하나
+- **feature map**: Conv2D 의 filter 하나가 입력 전체에서 낸 2 차원 출력
+- **filter**: 입력 위를 옮겨 다니며 곱하는 weight 묶음 하나
+- **kernel**: Conv2D 나 Dense 가 입력에 곱하는 weight 전체를 담은 배열
+- **moving mean**: BatchNormalization 이 training 중 batch 의 평균을 지수 이동 평균으로 모은 값
+- **moving variance**: BatchNormalization 이 training 중 batch 의 분산을 지수 이동 평균으로 모은 값
+- **unit**: Dense 의 출력값 하나를 계산하는 단위
+- **weight**: layer 가 저장하고 계산에 쓰는 값
+
+특수 기호는 아래처럼 읽는다.
+
+- $|v|$: 영어로 "size of v", 한국어로 "v 의 원소 수" 라 읽는다.
+- $\sum$: 영어로 "sum", 한국어로 "시그마" 또는 "합" 이라 읽는다.
+- $\prod$: 영어로 "product", 한국어로 "곱" 이라 읽는다.
+- $\in$: 영어로 "in", 한국어로 "속한다" 라 읽는다.
