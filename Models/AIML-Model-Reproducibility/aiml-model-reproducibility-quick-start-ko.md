@@ -1,5 +1,5 @@
 # AI/ML Model Reproducibility Quick Start
-Version 1 | Created: 2026-06-01 | Updated: 2026-12-13 15:35 CST
+Version 2 | Created: 2026-06-01 | Updated: 2026-12-13 15:37 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Taxonomy](#2-taxonomy)
@@ -11,7 +11,7 @@ Version 1 | Created: 2026-06-01 | Updated: 2026-12-13 15:35 CST
 - [5. Remedies](#5-remedies)
     - [5.1 Fix Matrix Multiplication with MKL_CBWR](#51-fix-matrix-multiplication-with-mkl_cbwr)
     - [5.2 Fix Weight Update with fused Adam](#52-fix-weight-update-with-fused-adam)
-    - [5.3 Use the Deployment Image](#53-use-the-deployment-image)
+    - [5.3 Use the Deployment Docker Image](#53-use-the-deployment-docker-image)
 - [6. Models and Libraries](#6-models-and-libraries)
 - [Appendix A. Terminology](#appendix-a-terminology)
 
@@ -129,11 +129,11 @@ import torch
 optimizer = torch.optim.Adam(model.parameters(), lr=1e-3, fused=True)
 ```
 
-### 5.3 Use the Deployment Image
+### 5.3 Use the Deployment Docker Image
 
-Python 과 package version 을 운영 server 의 배포 image (deployment image) 와 같게 둔다. 개발 PC 에 version 을 하나씩 맞추는 것보다, 배포 image (remote image) 를 PyCharm 이나 VS Code 의 Python interpreter 로 쓰는 것이 더 좋다. 그러면 개발 PC 와 운영 server 가 같은 image 에서 code 를 실행한다.
+Python 과 package version 을 운영 server 의 deployment Docker image 와 같게 둔다. 개발 PC 에 version 을 하나씩 맞추는 것보다, deployment Docker image (remote image) 를 PyCharm 이나 VS Code 의 Python interpreter 로 쓰는 것이 더 좋다. 그러면 개발 PC 와 운영 server 가 같은 image 에서 code 를 실행한다.
 
-- PyCharm: `Settings` → `Python Interpreter` → `Add Interpreter` → `On Docker` 에서 배포 image 를 고른다.
+- PyCharm: `Settings` → `Python Interpreter` → `Add Interpreter` → `On Docker` 에서 deployment Docker image 를 고른다.
 - VS Code: Dev Containers extension 을 설치하고, 저장소에 아래 `devcontainer.json` 을 둔 뒤 `Dev Containers: Reopen in Container` 를 실행한다.
 
 ```json
@@ -154,12 +154,12 @@ docker run --rm <DEPLOYMENT_IMAGE> python -c "import sys, importlib.metadata as 
 
 Table 1. Libraries for each remedy
 
-| Method                    | Model               | Library                      | Note                                          |
-| :-----------------------: | :-----------------: | :--------------------------: | :-------------------------------------------: |
-| Element order of set      | All models          | `sorted`                     | set 의 원소를 정렬해 순서를 고정              |
-| Matrix multiplication fix | All models          | `numpy.show_config`          | numpy 가 MKL 을 쓰는지 확인                   |
-| Weight update fix         | Deep learning model | `torch.optim.Adam`           | `fused=True` 로 가중치 update 방식을 고정     |
-| Version match             | All models          | `importlib.metadata.version` | package version 을 읽어 배포 image 와 대조    |
+| Method                    | Model               | Library                      | Note                                                  |
+| :-----------------------: | :-----------------: | :--------------------------: | :---------------------------------------------------: |
+| Element order of set      | All models          | `sorted`                     | set 의 원소를 정렬해 순서를 고정                      |
+| Matrix multiplication fix | All models          | `numpy.show_config`          | numpy 가 MKL 을 쓰는지 확인                           |
+| Weight update fix         | Deep learning model | `torch.optim.Adam`           | `fused=True` 로 가중치 update 방식을 고정             |
+| Version match             | All models          | `importlib.metadata.version` | package version 을 읽어 deployment Docker image 와 대조 |
 
 ---
 
@@ -167,7 +167,7 @@ Table 1. Libraries for each remedy
 
 - **Adam**: gradient 의 1 차, 2 차 moment 추정값으로 가중치를 update 하는 optimizer.
 - **BLAS**: Basic Linear Algebra Subprograms. 행렬 곱셈 같은 선형대수 연산을 제공하는 library 의 표준 interface.
-- **deployment image**: 운영 server 가 code 를 실행하는 docker image.
+- **deployment Docker image**: 운영 server 가 code 를 실행하는 Docker image.
 - **Dev Containers**: VS Code 가 docker container 안에서 code 를 실행하고 편집하게 하는 extension.
 - **hash randomization**: Python 이 process 를 띄울 때마다 `str` 의 hash 값을 바꾸는 동작.
 - **MKL**: Intel Math Kernel Library. BLAS 를 구현한 library 가운데 하나.
