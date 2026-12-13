@@ -1,5 +1,5 @@
 # AI/ML Model Reproducibility Quick Start
-Version 0 | Created: 2026-06-01 | Updated: 2026-12-13 15:29 CST
+Version 1 | Created: 2026-06-01 | Updated: 2026-12-13 15:35 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Taxonomy](#2-taxonomy)
@@ -11,7 +11,7 @@ Version 0 | Created: 2026-06-01 | Updated: 2026-12-13 15:29 CST
 - [5. Remedies](#5-remedies)
     - [5.1 Fix Matrix Multiplication with MKL_CBWR](#51-fix-matrix-multiplication-with-mkl_cbwr)
     - [5.2 Fix Weight Update with fused Adam](#52-fix-weight-update-with-fused-adam)
-    - [5.3 Use the Prefect Flow Image](#53-use-the-prefect-flow-image)
+    - [5.3 Use the Deployment Image](#53-use-the-deployment-image)
 - [6. Models and Libraries](#6-models-and-libraries)
 - [Appendix A. Terminology](#appendix-a-terminology)
 
@@ -28,10 +28,10 @@ AI/ML model 재현성의 세부를 다루지 않는다.
 
 ## 2. Taxonomy
 
-같은 data 와 같은 code 로 학습한 model 의 R² score 가 실행마다 달라지는 원인은 아래 Fig 1 이다.
+같은 data 와 같은 code 로 학습한 model 의 학습 결과가 실행마다 달라지는 원인은 아래 Fig 1 이다.
 
 ```text
-Non-reproducible R² score
+Non-reproducible training result
 ├── Element order of set
 │   └── Set to list            list(set(x))              element order changes per process
 └── Root causes
@@ -40,9 +40,9 @@ Non-reproducible R² score
     └── 3. Version                                       Python, package version differs       (environment)
 ```
 
-Fig 1. Causes of non-reproducible R² score
+Fig 1. Causes of non-reproducible training result
 
-`list(set(x))` 는 한 machine 안에서도 process 마다 결과가 달라지며, `sorted(set(x))` 로 고친다. 근본 원인 셋 가운데 1 과 2 는 code 가 도는 CPU 에, 3 은 code 가 도는 Python 과 package 의 version 에 따라 결과가 달라진다. 네 원인은 서로 독립이므로 네 조치를 모두 적용해야 R² score 가 같아진다.
+`list(set(x))` 는 한 machine 안에서도 process 마다 결과가 달라지며, `sorted(set(x))` 로 고친다. 근본 원인 셋 가운데 1 과 2 는 code 가 도는 CPU 에, 3 은 code 가 도는 Python 과 package 의 version 에 따라 결과가 달라진다. 네 원인은 서로 독립이므로 네 조치를 모두 적용해야 학습 결과가 같아진다.
 
 ## 3. Element Order of set
 
@@ -50,23 +50,23 @@ Fig 1. Causes of non-reproducible R² score
 
 ```python
 # Python
-tools = ["etch", "depo", "cmp", "litho", "etch"]
+colors = ["red", "green", "blue", "yellow", "red"]
 
-columns = list(set(tools))    # order changes with each process
-columns = sorted(set(tools))  # ['cmp', 'depo', 'etch', 'litho'] in every process
+columns = list(set(colors))    # order changes with each process
+columns = sorted(set(colors))  # ['blue', 'green', 'red', 'yellow'] in every process
 ```
 
 아래는 hash seed 를 1, 2, 3 으로 바꾸어 같은 code 를 세 번 실행한 출력이다. 왼쪽이 `list(set(x))`, 오른쪽이 `sorted(set(x))` 이다.
 
 ```text
-['etch', 'depo', 'litho', 'cmp'] ['cmp', 'depo', 'etch', 'litho']
-['depo', 'cmp', 'etch', 'litho'] ['cmp', 'depo', 'etch', 'litho']
-['cmp', 'depo', 'etch', 'litho'] ['cmp', 'depo', 'etch', 'litho']
+['red', 'green', 'yellow', 'blue'] ['blue', 'green', 'red', 'yellow']
+['blue', 'green', 'yellow', 'red'] ['blue', 'green', 'red', 'yellow']
+['blue', 'green', 'yellow', 'red'] ['blue', 'green', 'red', 'yellow']
 ```
 
 ## 4. Root Causes
 
-근본 원인은 행렬 곱셈과 가중치 update 의 CPU 별 연산 방식 차이 (code) 와, Python·package version 차이 (environment) 의 세 가지이다. U2.0 은 딥러닝 model 이므로, 1 과 2 로 생기는 아주 작은 차이가 학습을 여러 번 반복하는 동안 누적되어 최종 R² score 가 달라진다.
+근본 원인은 행렬 곱셈과 가중치 update 의 CPU 별 연산 방식 차이 (code) 와, Python·package version 차이 (environment) 의 세 가지이다. 딥러닝 model 은 학습에서 가중치 update 를 여러 번 반복하므로, 1 과 2 로 생기는 아주 작은 차이가 누적되어 최종 학습 결과가 달라진다.
 
 ### 4.1 Matrix Multiplication per CPU
 
@@ -94,7 +94,7 @@ Adam optimizer 는 학습 step $t$ 마다 가중치를 아래 식 (1) 로 update
 
 ### 4.3 Python and Package Version
 
-개발 PC 와 Prefect server 의 Python, numpy, torch version 이 다르면, 같은 함수라도 안에서 쓰는 구현이 달라 결과가 달라진다.
+개발 PC 와 운영 server 의 Python, numpy, torch version 이 다르면, 같은 함수라도 안에서 쓰는 구현이 달라 결과가 달라진다.
 
 ## 5. Remedies
 
@@ -129,37 +129,37 @@ import torch
 optimizer = torch.optim.Adam(model.parameters(), lr=1e-3, fused=True)
 ```
 
-### 5.3 Use the Prefect Flow Image
+### 5.3 Use the Deployment Image
 
-Python 과 package version 을 Prefect server 의 image 와 같게 둔다. 개발 PC 에 version 을 하나씩 맞추는 것보다, Prefect flow image (remote image) 를 PyCharm 이나 VS Code 의 Python interpreter 로 쓰는 것이 더 좋다. 그러면 개발 PC 와 Prefect server 가 같은 image 에서 code 를 실행한다.
+Python 과 package version 을 운영 server 의 배포 image (deployment image) 와 같게 둔다. 개발 PC 에 version 을 하나씩 맞추는 것보다, 배포 image (remote image) 를 PyCharm 이나 VS Code 의 Python interpreter 로 쓰는 것이 더 좋다. 그러면 개발 PC 와 운영 server 가 같은 image 에서 code 를 실행한다.
 
-- PyCharm: `Settings` → `Python Interpreter` → `Add Interpreter` → `On Docker` 에서 Prefect flow image 를 고른다.
+- PyCharm: `Settings` → `Python Interpreter` → `Add Interpreter` → `On Docker` 에서 배포 image 를 고른다.
 - VS Code: Dev Containers extension 을 설치하고, 저장소에 아래 `devcontainer.json` 을 둔 뒤 `Dev Containers: Reopen in Container` 를 실행한다.
 
 ```json
 // .devcontainer/devcontainer.json
 {
-  "name": "prefect-flow",
-  "image": "<PREFECT_FLOW_IMAGE>"
+  "name": "deployment",
+  "image": "<DEPLOYMENT_IMAGE>"
 }
 ```
 
 Image 의 version 은 아래 명령으로 확인한다.
 
 ```bash
-docker run --rm <PREFECT_FLOW_IMAGE> python -c "import sys, importlib.metadata as m; print(sys.version, m.version('numpy'), m.version('torch'))"
+docker run --rm <DEPLOYMENT_IMAGE> python -c "import sys, importlib.metadata as m; print(sys.version, m.version('numpy'), m.version('torch'))"
 ```
 
 ## 6. Models and Libraries
 
 Table 1. Libraries for each remedy
 
-| Method                    | Model | Library                      | Note                                                 |
-| :-----------------------: | :---: | :--------------------------: | :--------------------------------------------------: |
-| Element order of set      | U2.0  | `sorted`                     | set 의 원소를 정렬해 순서를 고정                     |
-| Matrix multiplication fix | U2.0  | `numpy.show_config`          | numpy 가 MKL 을 쓰는지 확인                          |
-| Weight update fix         | U2.0  | `torch.optim.Adam`           | `fused=True` 로 가중치 update 방식을 고정            |
-| Version match             | U2.0  | `importlib.metadata.version` | package version 을 읽어 Prefect server image 와 대조 |
+| Method                    | Model               | Library                      | Note                                          |
+| :-----------------------: | :-----------------: | :--------------------------: | :-------------------------------------------: |
+| Element order of set      | All models          | `sorted`                     | set 의 원소를 정렬해 순서를 고정              |
+| Matrix multiplication fix | All models          | `numpy.show_config`          | numpy 가 MKL 을 쓰는지 확인                   |
+| Weight update fix         | Deep learning model | `torch.optim.Adam`           | `fused=True` 로 가중치 update 방식을 고정     |
+| Version match             | All models          | `importlib.metadata.version` | package version 을 읽어 배포 image 와 대조    |
 
 ---
 
@@ -167,9 +167,7 @@ Table 1. Libraries for each remedy
 
 - **Adam**: gradient 의 1 차, 2 차 moment 추정값으로 가중치를 update 하는 optimizer.
 - **BLAS**: Basic Linear Algebra Subprograms. 행렬 곱셈 같은 선형대수 연산을 제공하는 library 의 표준 interface.
+- **deployment image**: 운영 server 가 code 를 실행하는 docker image.
 - **Dev Containers**: VS Code 가 docker container 안에서 code 를 실행하고 편집하게 하는 extension.
 - **hash randomization**: Python 이 process 를 띄울 때마다 `str` 의 hash 값을 바꾸는 동작.
 - **MKL**: Intel Math Kernel Library. BLAS 를 구현한 library 가운데 하나.
-- **Prefect**: Python 으로 작성한 workflow (flow) 를 server 에서 실행하고 관리하는 orchestration 도구.
-- **R² score**: model 의 예측값이 target 의 분산을 얼마나 설명하는지를 나타내는 결정계수.
-- **U2.0**: 이 문서가 다루는 딥러닝 model.
