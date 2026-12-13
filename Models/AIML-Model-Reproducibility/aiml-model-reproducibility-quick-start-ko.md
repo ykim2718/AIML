@@ -1,5 +1,5 @@
 # AI/ML Model Reproducibility Quick Start
-Version 2 | Created: 2026-06-01 | Updated: 2026-12-13 15:37 CST
+Version 3 | Created: 2026-06-01 | Updated: 2026-12-13 15:38 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Taxonomy](#2-taxonomy)
@@ -131,7 +131,7 @@ optimizer = torch.optim.Adam(model.parameters(), lr=1e-3, fused=True)
 
 ### 5.3 Use the Deployment Docker Image
 
-Python 과 package version 을 운영 server 의 deployment Docker image 와 같게 둔다. 개발 PC 에 version 을 하나씩 맞추는 것보다, deployment Docker image (remote image) 를 PyCharm 이나 VS Code 의 Python interpreter 로 쓰는 것이 더 좋다. 그러면 개발 PC 와 운영 server 가 같은 image 에서 code 를 실행한다.
+Python 과 package version 을 운영 server 의 deployment Docker image 와 같게 둔다. 개발 PC 에 version 을 하나씩 맞추는 것보다, deployment Docker image (remote image) 를 PyCharm 이나 VS Code 의 Python interpreter 로 쓰는 것이 더 좋다. 그러면 개발 PC 와 운영 server 가 같은 deployment Docker image 에서 code 를 실행한다.
 
 - PyCharm: `Settings` → `Python Interpreter` → `Add Interpreter` → `On Docker` 에서 deployment Docker image 를 고른다.
 - VS Code: Dev Containers extension 을 설치하고, 저장소에 아래 `devcontainer.json` 을 둔 뒤 `Dev Containers: Reopen in Container` 를 실행한다.
@@ -140,14 +140,14 @@ Python 과 package version 을 운영 server 의 deployment Docker image 와 같
 // .devcontainer/devcontainer.json
 {
   "name": "deployment",
-  "image": "<DEPLOYMENT_IMAGE>"
+  "image": "<DEPLOYMENT_DOCKER_IMAGE>"
 }
 ```
 
-Image 의 version 은 아래 명령으로 확인한다.
+Deployment Docker image 의 version 은 아래 명령으로 확인한다.
 
 ```bash
-docker run --rm <DEPLOYMENT_IMAGE> python -c "import sys, importlib.metadata as m; print(sys.version, m.version('numpy'), m.version('torch'))"
+docker run --rm <DEPLOYMENT_DOCKER_IMAGE> python -c "import sys, importlib.metadata as m; print(sys.version, m.version('numpy'), m.version('torch'))"
 ```
 
 ## 6. Models and Libraries
