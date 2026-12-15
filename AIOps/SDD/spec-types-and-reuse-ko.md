@@ -1,5 +1,5 @@
-# Spec Naming and Reuse in Spec-Driven Development
-Version 0 | Created: 2026-12-15 | Updated: 2026-12-15 11:58 CST
+# Spec-Driven Development: Types and Reuse
+Version 1 | Created: 2026-12-15 | Updated: 2026-12-15 12:06 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -65,7 +65,7 @@ Spec Kit 은 Markdown 으로 쓴 명세를 spec 이라 부른다. `spec.md` 라�
 
 Thoughtworks 의 Distinguished Engineer 인 Birgitta Böckeler 는 2025-10-15 에 쓴 SDD 도구 개관에서, 구현을 마친 뒤 spec 을 다루는 방식에 따라 SDD 를 세 수준으로 나눈다 [[3](#ref-3)]. 세 수준의 흐름은 아래 Fig 1 이다.
 
-<img src="spec-naming-and-reuse-ko_fig/sdd-levels.png" width="700" style="max-width: 100%;" alt="Fig 1">
+<img src="spec-types-and-reuse-ko_fig/sdd-levels.png" width="700" style="max-width: 100%;" alt="Fig 1">
 
 Fig 1. Three levels of SDD
 
