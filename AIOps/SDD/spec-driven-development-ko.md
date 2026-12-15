@@ -1,5 +1,5 @@
 # Spec-Driven Development (SDD)
-Version 8 | Created: 2026-09-26 | Updated: 2026-11-07 13:46 UTC
+Version 9 | Created: 2026-09-26 | Updated: 2026-12-15 11:59 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -300,7 +300,7 @@ SDD 는 agent 의 작업 범위와 판정 기준을 고정하는 대가로, spec
 <a id="ref-4"></a>
 [4] Kiro. [Kiro](https://github.com/kirodotdev/Kiro). GitHub repository.<br>
 <a id="ref-5"></a>
-[5] GitHub. [Spec Persistence Models](https://github.com/github/spec-kit/blob/main/docs/concepts/spec-persistence.md). *github/spec-kit* documentation, GitHub repository.
+[5] GitHub. [How to persist specifications after delivery](https://github.com/github/spec-kit/blob/main/docs/how-to/persisting-specs.md). *github/spec-kit* documentation, GitHub repository.
 
 ---
 
