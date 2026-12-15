@@ -1,5 +1,5 @@
 # Spec-Driven Development: Types and Reuse
-Version 3 | Created: 2026-12-15 | Updated: 2026-12-15 12:41 CST
+Version 4 | Created: 2026-12-15 | Updated: 2026-12-15 12:41 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -19,7 +19,7 @@ Version 3 | Created: 2026-12-15 | Updated: 2026-12-15 12:41 CST
 **Goal**:
 
 1. SDD 에서 쓰는 Markdown 파일의 이름과 역할을 공식 출처로 확인한다.
-2. Spec 을 유지하고 재사용하는 정도로 SDD 의 세 유형을 가린다.
+2. 구현 뒤 spec 을 다루는 방식으로 SDD 의 세 유형을 구분한다.
 3. 결과물의 명세 (`spec.md`) 와 작업 방법의 명세 (`SKILL.md`) 를 구분해 부른다.
 
 **Non-Goal**:
@@ -80,13 +80,12 @@ Table 3. Comparison of the three types
 | 1     | Spec written before implementation | O           | O             | O              |
 | 2     | Spec kept for later changes        | 정하지 않음 | O             | O              |
 | 3     | Human edits code                   | O           | O             | X              |
-| 4     | Spec as the only human-edited file | X           | X             | O              |
 
 Spec-anchored 에서는 사람이 code 를 직접 고칠 수 있어, 변경이 spec 과 code 의 두 곳에서 일어난다. 이 분류는 Thoughtworks 의 Distinguished Engineer 인 Böckeler 가 제안한 방법론 분류이며, 표준화 기구가 정한 것은 아니다.
 
 ## 5. Spec and Skill
 
-`spec.md` 와 `SKILL.md` 는 둘 다 Markdown 으로 쓴 명세이며, 명세의 대상이 다르다.
+두 Markdown 명세를 견주면 아래 Table 4 이다.
 
 Table 4. spec.md and SKILL.md
 
@@ -97,7 +96,7 @@ Table 4. spec.md and SKILL.md
 | 3     | Applies to      | 특정 결과물의 개발     | 반복되는 작업의 수행   |
 | 4     | Standardization | Spec Kit 의 관례       | Agent Skills 공개 명세 |
 
-Agent Skills 명세에서 skill 은 `SKILL.md` 를 반드시 담은 directory 이다 [[4](#ref-4)]. `SKILL.md` 는 YAML frontmatter 에 필수 field 인 `name` 과 `description` 을 두고, 그 아래에 Markdown 으로 지시 사항을 적는다. Directory 에는 `scripts/`, `references/`, `assets/` 를 선택으로 더할 수 있다.
+Agent Skills 명세에서 agent skill 은 `SKILL.md` 를 반드시 담은 directory 이다 [[4](#ref-4)]. `SKILL.md` 는 YAML frontmatter 에 필수 field 인 `name` 과 `description` 을 두고, 그 아래에 Markdown 으로 지시 사항을 적는다. Directory 에는 `scripts/`, `references/`, `assets/` 를 선택으로 더할 수 있다.
 
 ## 6. Recommended Terms
 
@@ -132,7 +131,7 @@ AI coding agent 로 결과물을 먼저 만든 경우, 첫 구현은 spec 없이
 
 ## Appendix A. Terminology
 
-- **agent skill**: AI agent 가 반복 작업에 불러 쓰는 지시 사항과 자료의 묶음. `SKILL.md` 를 담은 directory 로 둔다.
+- **agent skill**: AI coding agent 가 반복 작업에 불러 쓰는 지시 사항과 자료의 묶음. `SKILL.md` 를 담은 directory 로 둔다.
 - **AI coding agent**: 파일을 읽고 쓰고 명령을 실행하면서 code 를 구현하는 language model 기반 도구.
 - **constitution**: Spec Kit 에서 모든 기능에 공통으로 적용하는 개발 원칙과 제약을 적은 파일.
 - **edge case**: 입력이 허용 범위의 경계나 예외에 놓인 경우.
@@ -140,7 +139,7 @@ AI coding agent 로 결과물을 먼저 만든 경우, 첫 구현은 spec 없이
 - **functional requirement**: System 이 수행해야 하는 동작을 적은 요구사항.
 - **key entity**: 기능이 다루는 주요 data 대상과 그 속성.
 - **plan**: Spec 을 구현하는 기술적 방법을 적은 파일.
-- **spec**: 만들 결과물의 범위, 요구사항, 성공 판정 기준을 적은 명세 문서.
+- **spec**: 만들 결과물의 사용 scenario, 요구사항, 성공 판정 기준, 가정을 적은 명세 문서.
 - **spec repository**: Spec 파일을 모아 version 관리하는 저장소.
 - **tasks**: Plan 을 agent 가 차례로 실행할 작업 단위로 나눈 목록 파일.
 - **user story**: 사용자가 기능으로 이루려는 일을 사용자 관점에서 적은 문장.
