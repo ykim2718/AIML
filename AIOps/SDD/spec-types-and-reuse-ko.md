@@ -1,5 +1,5 @@
 # Spec-Driven Development: Types and Reuse
-Version 2 | Created: 2026-12-15 | Updated: 2026-12-15 12:34 CST
+Version 3 | Created: 2026-12-15 | Updated: 2026-12-15 12:41 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -41,23 +41,23 @@ Spec Kit 이 쓰는 Markdown 파일은 아래이다.
 
 Table 1. Markdown files in GitHub Spec Kit
 
-| File              | Name                | Role                                | Scope   |
-| :---------------: | :-----------------: | :---------------------------------: | :-----: |
-| `constitution.md` | Constitution        | 모든 기능에 공통인 개발 원칙과 제약 | Project |
-| `spec.md`         | Specification       | 만들 대상과 요구사항                | Feature |
-| `plan.md`         | Implementation plan | 기술적 구현 방법                    | Feature |
-| `tasks.md`        | Tasks               | Agent 가 실행할 작업 단위의 목록    | Feature |
+| #     | File              | Name                | Role                                | Scope   |
+| :---: | :---------------: | :-----------------: | :---------------------------------: | :-----: |
+| 1     | `constitution.md` | Constitution        | 모든 기능에 공통인 개발 원칙과 제약 | Project |
+| 2     | `spec.md`         | Specification       | 만들 대상과 요구사항                | Feature |
+| 3     | `plan.md`         | Implementation plan | 기술적 구현 방법                    | Feature |
+| 4     | `tasks.md`        | Tasks               | Agent 가 실행할 작업 단위의 목록    | Feature |
 
 `spec.md`, `plan.md`, `tasks.md` 는 기능마다 `specs/<branch-name>/` 아래에, `constitution.md` 는 `memory/` 아래에 둔다 [[2](#ref-2)]. `spec.md` 는 Spec Kit 이 정한 파일 이름이며, 국제 표준이 정한 이름은 아니다. `spec.md` 의 꼭지는 Spec Kit 의 spec template 을 따른다 [[5](#ref-5)].
 
 Table 2. Top-level sections of the Spec Kit spec template
 
-| Section                  | Content                              | Required  |
-| :----------------------: | :----------------------------------: | :-------: |
-| User Scenarios & Testing | User story, edge case, 검증 scenario | Mandatory |
-| Requirements             | Functional requirement, key entity   | Mandatory |
-| Success Criteria         | 측정할 수 있는 성공 판정 기준        | Mandatory |
-| Assumptions              | 가정과 전제 조건                     | Optional  |
+| #     | Section                  | Content                              | Required  |
+| :---: | :----------------------: | :----------------------------------: | :-------: |
+| 1     | User Scenarios & Testing | User story, edge case, 검증 scenario | Mandatory |
+| 2     | Requirements             | Functional requirement, key entity   | Mandatory |
+| 3     | Success Criteria         | 측정할 수 있는 성공 판정 기준        | Mandatory |
+| 4     | Assumptions              | 가정과 전제 조건                     | Optional  |
 
 ## 4. SDD Types
 
@@ -75,12 +75,12 @@ Fig 1 은 원문의 분류를 바탕으로 다시 그린 개념도이다. 세 �
 
 Table 3. Comparison of the three types
 
-| Aspect                             | Spec-first  | Spec-anchored | Spec-as-source |
-| :--------------------------------: | :---------: | :-----------: | :------------: |
-| Spec written before implementation | O           | O             | O              |
-| Spec kept for later changes        | 정하지 않음 | O             | O              |
-| Human edits code                   | O           | O             | X              |
-| Spec as the only human-edited file | X           | X             | O              |
+| #     | Aspect                             | Spec-first  | Spec-anchored | Spec-as-source |
+| :---: | :--------------------------------: | :---------: | :-----------: | :------------: |
+| 1     | Spec written before implementation | O           | O             | O              |
+| 2     | Spec kept for later changes        | 정하지 않음 | O             | O              |
+| 3     | Human edits code                   | O           | O             | X              |
+| 4     | Spec as the only human-edited file | X           | X             | O              |
 
 Spec-anchored 에서는 사람이 code 를 직접 고칠 수 있어, 변경이 spec 과 code 의 두 곳에서 일어난다. 이 분류는 Thoughtworks 의 Distinguished Engineer 인 Böckeler 가 제안한 방법론 분류이며, 표준화 기구가 정한 것은 아니다.
 
@@ -90,12 +90,12 @@ Spec-anchored 에서는 사람이 code 를 직접 고칠 수 있어, 변경이 s
 
 Table 4. spec.md and SKILL.md
 
-| Aspect          | `spec.md`              | `SKILL.md`             |
-| :-------------: | :--------------------: | :--------------------: |
-| Specifies       | 결과물 (what)          | 작업 수행 방법 (how)   |
-| Reused asset    | 요구사항과 결과물 정의 | 작업 절차와 전문 지식  |
-| Applies to      | 특정 결과물의 개발     | 반복되는 작업의 수행   |
-| Standardization | Spec Kit 의 관례       | Agent Skills 공개 명세 |
+| #     | Aspect          | `spec.md`              | `SKILL.md`             |
+| :---: | :-------------: | :--------------------: | :--------------------: |
+| 1     | Specifies       | 결과물 (what)          | 작업 수행 방법 (how)   |
+| 2     | Reused asset    | 요구사항과 결과물 정의 | 작업 절차와 전문 지식  |
+| 3     | Applies to      | 특정 결과물의 개발     | 반복되는 작업의 수행   |
+| 4     | Standardization | Spec Kit 의 관례       | Agent Skills 공개 명세 |
 
 Agent Skills 명세에서 skill 은 `SKILL.md` 를 반드시 담은 directory 이다 [[4](#ref-4)]. `SKILL.md` 는 YAML frontmatter 에 필수 field 인 `name` 과 `description` 을 두고, 그 아래에 Markdown 으로 지시 사항을 적는다. Directory 에는 `scripts/`, `references/`, `assets/` 를 선택으로 더할 수 있다.
 
@@ -105,13 +105,13 @@ Agent Skills 명세에서 skill 은 `SKILL.md` 를 반드시 담은 directory �
 
 Table 5. Recommended terms
 
-| Target                                                | Term                          |
-| :---------------------------------------------------: | :---------------------------: |
-| 명세를 기준으로 하는 software 개발                    | Spec-Driven Development (SDD) |
-| Spec 을 원본으로 관리하고 결과물을 다시 생성하는 운용 | Spec-as-source                |
-| 결과물의 Markdown 명세                                | Spec (`spec.md`)              |
-| 작업 방법의 Markdown 명세                             | Agent skill (`SKILL.md`)      |
-| 명세 파일을 모아 둔 저장소                            | Spec repository               |
+| #     | Target                                                | Term                          |
+| :---: | :---------------------------------------------------: | :---------------------------: |
+| 1     | 명세를 기준으로 하는 software 개발                    | Spec-Driven Development (SDD) |
+| 2     | Spec 을 원본으로 관리하고 결과물을 다시 생성하는 운용 | Spec-as-source                |
+| 3     | 결과물의 Markdown 명세                                | Spec (`spec.md`)              |
+| 4     | 작업 방법의 Markdown 명세                             | Agent skill (`SKILL.md`)      |
+| 5     | 명세 파일을 모아 둔 저장소                            | Spec repository               |
 
 AI coding agent 로 결과물을 먼저 만든 경우, 첫 구현은 spec 없이 이루어지므로 spec-first 의 정의에 맞지 않는다. 그 결과물을 spec 으로 정리하고 이후에는 spec 만 고쳐 agent 가 결과물을 다시 생성하게 하면, 그때부터 spec-as-source 에 해당한다.
 
