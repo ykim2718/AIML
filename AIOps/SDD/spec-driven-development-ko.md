@@ -1,5 +1,5 @@
 # Spec-Driven Development (SDD)
-Version 9 | Created: 2026-09-26 | Updated: 2026-12-15 11:59 CST
+Version 10 | Created: 2026-09-26 | Updated: 2026-12-15 12:04 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -32,7 +32,7 @@ Spec-Driven Development (SDD) 는 사람이 구조와 명세 (spec) 를 정하�
 
 Specifier 와 reviewer 는 기존 code writer 가 code 를 쓰기 전과 쓴 뒤에 하던 일이, AI 를 사용함으로써 강조된 역할이다. Code writer 는 code 를 쓰기 전에 무엇을 만들지 정하고, 쓴 뒤에 그 code 가 의도대로 동작하는지 검토했다. AI coding agent 가 그 사이의 code 작성을 맡으면서, 사람의 일은 그 앞의 명세 (specifier) 와 그 뒤의 검수 (reviewer) 에 모인다. Specifier 는 spec 으로 agent 의 작업 범위와 통과 기준을 정하고, reviewer 는 구현 전에 agent 의 plan 과 test 를 승인하며, 구현 뒤에는 test 가 가리지 못한 결함을 찾아 agent 나 specifier 에게 돌려보낸다.
 
-GitHub Spec Kit, Kiro, OpenSpec 같은 SDD 도구는 기능마다 spec, plan, tasks 의 세 파일을 두고, 모든 기능에 공통으로 적용할 project 규칙을 constitution 이나 steering 파일에 따로 둔다 [[1](#ref-1)] [[3](#ref-3)] [[4](#ref-4)]. 요구사항은 번호를 붙인 MUST 문장과 Given-When-Then scenario 로 적고, 정하지 못한 자리는 `[NEEDS CLARIFICATION]` 으로 표시하여 agent 가 추측으로 메우지 못하게 한다 [[2](#ref-2)]. 기능이 끝난 뒤 spec 을 어떻게 다루는가에 따라 SDD 는 spec-first, spec-anchored, spec-as-source 의 세 수준으로 나뉜다 [[5](#ref-5)].
+GitHub Spec Kit, Kiro, OpenSpec 같은 SDD 도구는 기능마다 spec, plan, tasks 의 세 파일을 두고, 모든 기능에 공통으로 적용할 project 규칙을 constitution 이나 steering 파일에 따로 둔다 [[1](#ref-1)] [[2](#ref-2)] [[3](#ref-3)]. 요구사항은 번호를 붙인 MUST 문장과 Given-When-Then scenario 로 적고, 정하지 못한 자리는 `[NEEDS CLARIFICATION]` 으로 표시하여 agent 가 추측으로 메우지 못하게 한다 [[4](#ref-4)]. 기능이 끝난 뒤 spec 을 어떻게 다루는가에 따라 SDD 는 spec-first, spec-anchored, spec-as-source 의 세 수준으로 나뉜다 [[5](#ref-5)].
 
 Spec 파일은 대화 이력 대신 single source of truth 가 되어, LLM 의 hallucination 과 context drift 를 줄인다. 같은 spec 에서는 실행마다 결과가 같은 기준으로 판정되므로, 대규모 codebase 에서도 agent 의 결과를 예측할 수 있다.
 
@@ -109,17 +109,17 @@ Table 2. Requirement notation in SDD tools
 
 | Notation             | Form                             | Purpose                                     | Source                 |
 | :------------------: | :------------------------------: | :-----------------------------------------: | :--------------------: |
-| Numbered requirement | FR-001: System MUST ...          | 요구사항과 test 의 1 대 1 대응              | Spec Kit [[2](#ref-2)] |
-| Acceptance scenario  | Given ..., When ..., Then ...    | 입력 상태, 동작, 기대 결과의 고정           | Spec Kit [[2](#ref-2)] |
+| Numbered requirement | FR-001: System MUST ...          | 요구사항과 test 의 1 대 1 대응              | Spec Kit [[4](#ref-4)] |
+| Acceptance scenario  | Given ..., When ..., Then ...    | 입력 상태, 동작, 기대 결과의 고정           | Spec Kit [[4](#ref-4)] |
 | Clarification marker | [NEEDS CLARIFICATION: ...]       | 정하지 못한 자리의 표시, agent 의 추측 금지 | Spec Kit [[1](#ref-1)] |
-| Delta spec           | ADDED, MODIFIED, REMOVED         | 기존 spec 에 대한 변경분만 기록             | OpenSpec [[3](#ref-3)] |
-| Executable property  | 생성한 입력 전체에서 성립할 조건 | 예시 test 가 놓치는 입력의 검증             | Kiro [[4](#ref-4)]     |
+| Delta spec           | ADDED, MODIFIED, REMOVED         | 기존 spec 에 대한 변경분만 기록             | OpenSpec [[2](#ref-2)] |
+| Executable property  | 생성한 입력 전체에서 성립할 조건 | 예시 test 가 놓치는 입력의 검증             | Kiro [[3](#ref-3)]     |
 
-Clarification marker 는 Phase 1 의 spec 에만 남을 수 있고, Phase 2 로 넘어가기 전에 specifier 가 모두 풀어야 한다. Delta spec 은 이미 운영 중인 pipeline 을 고칠 때 쓴다. 변경이 끝나면 delta 를 본래 spec 에 합쳐, spec 이 언제나 현재 code 의 동작을 적은 상태로 남게 한다 [[3](#ref-3)]. Executable property 는 data science code 에서 "출력 행 수는 입력 행 수와 같다" 처럼 모든 입력에서 성립해야 하는 조건이며, property-based test 로 무작위 입력을 만들어 검증한다 [[4](#ref-4)].
+Clarification marker 는 Phase 1 의 spec 에만 남을 수 있고, Phase 2 로 넘어가기 전에 specifier 가 모두 풀어야 한다. Delta spec 은 이미 운영 중인 pipeline 을 고칠 때 쓴다. 변경이 끝나면 delta 를 본래 spec 에 합쳐, spec 이 언제나 현재 code 의 동작을 적은 상태로 남게 한다 [[2](#ref-2)]. Executable property 는 data science code 에서 "출력 행 수는 입력 행 수와 같다" 처럼 모든 입력에서 성립해야 하는 조건이며, property-based test 로 무작위 입력을 만들어 검증한다 [[3](#ref-3)].
 
 ### 3.4 Persistence Model
 
-SDD 는 구현을 마친 뒤 spec 을 버리는가, code 와 함께 유지하는가, code 대신 spec 만 고치는가에 따라 spec-first, spec-anchored, spec-as-source 의 세 수준으로 나뉜다. Spec Kit 은 martinfowler.com 에 실린 SDD 도구 개관에서 이 분류를 가져와 persistence model 로 소개하며, 어느 수준도 기본값으로 강제하지 않는다 [[5](#ref-5)]. 아래 표는 세 수준을 spec 이 유지되는 범위의 순서로 놓는다.
+SDD 는 구현을 마친 뒤 spec 을 버리는가, code 와 함께 유지하는가, code 대신 spec 만 고치는가에 따라 spec-first, spec-anchored, spec-as-source 의 세 수준으로 나뉜다. Spec Kit 문서는 martinfowler.com 에 실린 SDD 도구 개관에서 이 분류를 가져와, spec 을 얼마나 오래 쓰는가에 따른 세 수준으로 소개한다 [[5](#ref-5)]. 같은 문서는 기능을 마친 뒤 어느 파일을 남기고 어떻게 고쳐 갈지를 flow-back, flow-forward, living spec, constitution-only 의 네 model 로 따로 나누며, 그 가운데 어느 것도 기본값으로 두지 않는다 [[5](#ref-5)]. 이 문서는 세 수준을 persistence model 이라 부른다. 아래 표는 세 수준을 spec 이 유지되는 범위의 순서로 놓는다.
 
 Table 3. Spec persistence models
 
@@ -129,7 +129,7 @@ Table 3. Spec persistence models
 | Spec-anchored  | 구현과 함께 유지, 이후 변경의 기준 | 사람과 agent                  | 요구사항 변경의 이력과 감사 추적이 필요함            | 운영 중인 feature pipeline, 배포한 model code |
 | Spec-as-source | 사람이 고치는 유일한 원본          | Agent 만, spec 에서 다시 생성 | 제품 계약이 안정되어 요구사항과 구현의 일치가 우선함 | Schema 와 동작이 고정된 data 변환 module      |
 
-Fits when 열은 Spec Kit 문서의 기준을 옮긴 것이고 [[5](#ref-5)], use at 열은 그 기준을 data science 작업에 대응시킨 것이다. 이 문서의 workflow 는 spec-anchored 를 전제로 한다. Section 4.6 의 return to specifier 는 결함을 spec 에 먼저 더하고, section 3.3 의 delta spec 은 변경을 본래 spec 에 합쳐, 구현이 끝난 뒤에도 spec 을 code 와 함께 유지한다. Spec-as-source 는 code 를 언제든 spec 에서 다시 만들 수 있어야 하므로, 사람이 code 를 직접 고친 이력이 있는 pipeline 에는 그 이력을 spec 에 먼저 옮긴 뒤에만 쓸 수 있다.
+Fits when 열은 세 수준의 정의에서 이 문서가 끌어낸 적용 조건이고, use at 열은 그 조건을 data science 작업에 대응시킨 것이다. 이 문서의 workflow 는 spec-anchored 를 전제로 한다. Section 4.6 의 return to specifier 는 결함을 spec 에 먼저 더하고, section 3.3 의 delta spec 은 변경을 본래 spec 에 합쳐, 구현이 끝난 뒤에도 spec 을 code 와 함께 유지한다. Spec-as-source 는 code 를 언제든 spec 에서 다시 만들 수 있어야 하므로, 사람이 code 를 직접 고친 이력이 있는 pipeline 에는 그 이력을 spec 에 먼저 옮긴 뒤에만 쓸 수 있다.
 
 ## 4. Workflow
 
@@ -286,7 +286,7 @@ SDD 는 agent 의 작업 범위와 판정 기준을 고정하는 대가로, spec
 
 - **운영 중인 pipeline 의 spec 화**
     - 무엇을 하는가: 이미 운영 중인 feature pipeline 의 현재 동작을 spec 으로 거꾸로 적고, 이후의 변경은 delta spec 으로만 적는다.
-    - 왜 지금인가: OpenSpec 이 기존 codebase 를 대상으로 delta spec 과, delta spec 을 본래 spec 에 합치는 archive 단계를 도구로 제공한다 [[3](#ref-3)].
+    - 왜 지금인가: OpenSpec 이 기존 codebase 를 대상으로 delta spec 과, delta spec 을 본래 spec 에 합치는 archive 단계를 도구로 제공한다 [[2](#ref-2)].
     - 무엇이 필요한가: 기존 pipeline 의 입출력 schema 기록과, 현재 동작을 고정하는 regression test.
 
 ## References
@@ -294,11 +294,11 @@ SDD 는 agent 의 작업 범위와 판정 기준을 고정하는 대가로, spec
 <a id="ref-1"></a>
 [1] GitHub. [Specification-Driven Development (SDD)](https://github.com/github/spec-kit/blob/main/spec-driven.md). *github/spec-kit*, GitHub repository.<br>
 <a id="ref-2"></a>
-[2] GitHub. [Feature Specification Template](https://github.com/github/spec-kit/blob/main/templates/spec-template.md). *github/spec-kit*, GitHub repository.<br>
+[2] Fission AI. [OpenSpec](https://github.com/Fission-AI/OpenSpec). GitHub repository.<br>
 <a id="ref-3"></a>
-[3] Fission AI. [OpenSpec](https://github.com/Fission-AI/OpenSpec). GitHub repository.<br>
+[3] Kiro. [Kiro](https://github.com/kirodotdev/Kiro). GitHub repository.<br>
 <a id="ref-4"></a>
-[4] Kiro. [Kiro](https://github.com/kirodotdev/Kiro). GitHub repository.<br>
+[4] GitHub. [Feature Specification Template](https://github.com/github/spec-kit/blob/main/templates/spec-template.md). *github/spec-kit*, GitHub repository.<br>
 <a id="ref-5"></a>
 [5] GitHub. [How to persist specifications after delivery](https://github.com/github/spec-kit/blob/main/docs/how-to/persisting-specs.md). *github/spec-kit* documentation, GitHub repository.
 
