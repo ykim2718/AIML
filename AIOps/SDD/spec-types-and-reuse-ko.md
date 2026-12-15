@@ -1,5 +1,5 @@
 # Spec-Driven Development: Types and Reuse
-Version 7 | Created: 2026-12-15 | Updated: 2026-12-15 12:51 CST
+Version 8 | Created: 2026-12-15 | Updated: 2026-12-15 12:52 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
