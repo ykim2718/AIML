@@ -1,5 +1,5 @@
 # Multi-Agent Debate (MAD) for Model Specification
-Version 4 | Created: 2026-11-18 | Updated: 2026-11-18 10:45 UTC
+Version 5 | Created: 2026-11-18 | Updated: 2026-12-16 02:40 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -99,7 +99,7 @@ Spec 은 작성자, 비판자, judge 의 세 agent 가 기존 code 를 함께 �
 
 ### 4.1 Spec Prompt
 
-Spec 은 coding agent 에 model build 를 맡길 때 주는 markdown 형식의 prompt 이며, scope, data schema, behavior, acceptance criteria 의 네 요소로 이루어진다. 이 네 요소는 SDD 와 겹치며, 각 요소의 정의는 [Spec-Driven Development (SDD) 3.2 Spec Components](../SDD/spec-driven-development-ko.md#32-spec-components) 에 있다.
+Spec 은 coding agent 에 model build 를 맡길 때 주는 markdown 형식의 prompt 이며, scope, data schema, behavior, acceptance criteria 의 네 요소로 이루어진다. 이 네 요소는 SDD 와 겹치며, 각 요소의 정의는 [Spec-Driven Development (SDD) 3.2 Spec Components](../Spec-Driven-Development/spec-driven-development-ko.md#32-spec-components) 에 있다.
 
 - Scope: 만들 파일, 쓸 library 와 그 version, 다루지 않는 부분.
 - Data schema: 함수의 인자와 반환값, 그 shape 와 type, 중간 행렬의 열 순서.
@@ -177,7 +177,7 @@ Round 상한은 Liang 등 [[2](#ref-2)] 의 실험 설정인 3 회를 쓴다.
 
 ### 4.5 Code-Settled and Human-Settled Defects
 
-기존 model 이 있으면 code 가 동작의 기준이므로, code 에 있는 동작에 관한 결함은 agent 가 code 를 근거로 확정하고, code 에 없는 사실이 필요한 결함과 round 상한까지 판정되지 않은 결함만 사람이 확정한다. `[NEEDS CLARIFICATION]` 표시는 SDD 와 겹치며, 그 표기는 [Spec-Driven Development (SDD) 3.3 Requirement Notation](../SDD/spec-driven-development-ko.md#33-requirement-notation) 에 있다.
+기존 model 이 있으면 code 가 동작의 기준이므로, code 에 있는 동작에 관한 결함은 agent 가 code 를 근거로 확정하고, code 에 없는 사실이 필요한 결함과 round 상한까지 판정되지 않은 결함만 사람이 확정한다. `[NEEDS CLARIFICATION]` 표시는 SDD 와 겹치며, 그 표기는 [Spec-Driven Development (SDD) 3.3 Requirement Notation](../Spec-Driven-Development/spec-driven-development-ko.md#33-requirement-notation) 에 있다.
 
 Table 4. Who settles a defect
 
@@ -211,7 +211,7 @@ Code 에 없는 사실을 agent 끼리 합의로 채우지 않는다. Spec Kit [
 
 ## 5. Spec Verification
 
-Spec 은 기존 code 를 보지 않은 coding agent 가 spec 만으로 다시 build 한 model 이 같은 data 에서 원본과 같은 결과를 줄 때 검증을 통과한다. 단계 5 와 6 은 SDD 와 겹치며, 구현과 자가 검증의 진행은 [Spec-Driven Development (SDD) 4.4 Phase 3: Implementation](../SDD/spec-driven-development-ko.md#44-phase-3-implementation) 과 [4.5 Phase 4: Self-Verification Loop](../SDD/spec-driven-development-ko.md#45-phase-4-self-verification-loop) 에 있다. 이 문서의 검증은 SDD 와 달리 기존 model 이 있으므로, 원본과의 비교를 acceptance criteria 에 넣는다.
+Spec 은 기존 code 를 보지 않은 coding agent 가 spec 만으로 다시 build 한 model 이 같은 data 에서 원본과 같은 결과를 줄 때 검증을 통과한다. 단계 5 와 6 은 SDD 와 겹치며, 구현과 자가 검증의 진행은 [Spec-Driven Development (SDD) 4.4 Phase 3: Implementation](../Spec-Driven-Development/spec-driven-development-ko.md#44-phase-3-implementation) 과 [4.5 Phase 4: Self-Verification Loop](../Spec-Driven-Development/spec-driven-development-ko.md#45-phase-4-self-verification-loop) 에 있다. 이 문서의 검증은 SDD 와 달리 기존 model 이 있으므로, 원본과의 비교를 acceptance criteria 에 넣는다.
 
 ### 5.1 Rebuild
 
@@ -231,7 +231,7 @@ Acceptance criteria 가 실패하면 실패한 출력을 만드는 FR 을 찾아
 - Rebuild 가 FR 문장대로 동작하는데 원본과 다르면 spec 결함이다. 그 FR 을 결함 목록에 넣어 단계 3 의 debate 로 돌아간다.
 - Rebuild 가 FR 문장과 다르게 동작하면 code 결함이다. 어긴 FR 번호를 붙여 단계 5 의 rebuild 로 돌아간다.
 
-이 구분은 SDD 와 겹치며, SDD 의 reviewer 가 결함을 agent 와 specifier 가운데 어디로 돌려보내는지는 [Spec-Driven Development (SDD) 4.6 Phase 5: Review](../SDD/spec-driven-development-ko.md#46-phase-5-review) 에 있다.
+이 구분은 SDD 와 겹치며, SDD 의 reviewer 가 결함을 agent 와 specifier 가운데 어디로 돌려보내는지는 [Spec-Driven Development (SDD) 4.6 Phase 5: Review](../Spec-Driven-Development/spec-driven-development-ko.md#46-phase-5-review) 에 있다.
 
 ## 6. Worked Example: pls_rsm.py
 
