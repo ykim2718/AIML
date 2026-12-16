@@ -1,5 +1,5 @@
 # Spec-Driven Development (SDD)
-Version 10 | Created: 2026-09-26 | Updated: 2026-12-15 12:04 CST
+Version 11 | Created: 2026-09-26 | Updated: 2026-12-16 02:47 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -19,6 +19,7 @@ Version 10 | Created: 2026-09-26 | Updated: 2026-12-15 12:04 CST
 - [6. Further Work](#6-further-work)
 - [References](#references)
 - [Appendix A. Terminology](#appendix-a-terminology)
+- [Appendix B. SPEC Hierarchy](#appendix-b-spec-hierarchy)
 
 ## 1. Purpose
 
@@ -329,3 +330,42 @@ SDD 는 agent 의 작업 범위와 판정 기준을 고정하는 대가로, spec
 - **steering**: Kiro 에서 agent 가 모든 작업에 따르도록 project 관례를 적은 파일.
 - **tasks**: Plan 을 agent 가 차례로 실행할 작업 단위로 나눈 목록 파일.
 - **TDD**: Test-driven development. 구현보다 test 를 먼저 쓰고, 그 test 를 통과시키는 code 를 쓰는 개발 방식.
+
+## Appendix B. SPEC Hierarchy
+
+**1. Scope and Context**
+
+- 1.1 Problem Statement
+- 1.2 Objectives
+- 1.3 Scope and Non-Scope
+- 1.4 Stakeholders and Users
+- 1.5 Constraints and Dependencies
+- 1.6 Assumptions
+
+**2. Data Schema**
+
+- 2.1 Input and Output
+- 2.2 Entities and Relationships
+- 2.3 Data Types and Formats
+- 2.4 Data Constraints and Validation
+- 2.5 Data Quality
+- 2.6 Data Lifecycle
+
+**3. Behavior**
+
+- 3.1 Use Cases and User Stories
+- 3.2 Functional Requirements
+- 3.3 Business Rules
+- 3.4 States and Transitions
+- 3.5 Interface Requirements
+- 3.6 Non-Functional Requirements
+- 3.7 Edge Cases and Exception Handling
+
+**4. Acceptance Criteria**
+
+- 4.1 Success Metrics and Thresholds
+- 4.2 Functional Acceptance Criteria
+- 4.3 Non-Functional Acceptance Criteria
+- 4.4 Verification Methods and Conditions
+- 4.5 Guardrail and Exit Criteria
+- 4.6 Requirements Traceability
