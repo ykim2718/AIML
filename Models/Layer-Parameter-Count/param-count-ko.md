@@ -1,5 +1,5 @@
 # Param # of Keras Layers
-Version 7 | Created: 2026-12-12 | Updated: 2026-12-17 01:00 CST
+Version 8 | Created: 2026-12-12 | Updated: 2026-12-17 01:04 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -129,15 +129,13 @@ Param # 의 계산식은 layer 의 종류와 bias 의 유무로 정해지며, `m
 
 Table 2. Cases of Param #
 
-| Case  | Layer                       | Condition          | Param #                                             | Rows  |
-| :---: | :-------------------------: | :----------------: | :-------------------------------------------------: | :---: |
-| 1     | Conv2D                      | bias 있음 (기본값) | $k \times k \times c_{in} \times c_{out} + c_{out}$ | 19    |
-| 2     | Conv2D                      | `use_bias=False`   | $k \times k \times c_{in} \times c_{out}$           | 3     |
-| 3     | Dense                       | bias 있음 (기본값) | $n_{in} \times n_{out} + n_{out}$                   | 15    |
-| 4     | BatchNormalization          | 기본값             | $4c$                                                | 3     |
-| 5     | Flatten, MaxPooling2D, ReLU | weight 없음        | 0                                                   | 24    |
-
-Rows 는 이 문서가 예로 쓰는 일곱 model (`dense_model`, `conv_model`, `small_cnn`, `lenet5_cifar10`, `alexnet_like`, `vgg11`, `batchnorm`) 의 `model.summary()` 에서 그 case 에 속하는 행의 수이다.
+| Case | Layer                       | Condition          | Param #                                             |
+| :--: | :-------------------------: | :----------------: | :-------------------------------------------------: |
+| 1    | Conv2D                      | bias 있음 (기본값) | $k \times k \times c_{in} \times c_{out} + c_{out}$ |
+| 2    | Conv2D                      | `use_bias=False`   | $k \times k \times c_{in} \times c_{out}$           |
+| 3    | Dense                       | bias 있음 (기본값) | $n_{in} \times n_{out} + n_{out}$                   |
+| 4    | BatchNormalization          | 기본값             | $4c$                                                |
+| 5    | Flatten, MaxPooling2D, ReLU | weight 없음        | 0                                                   |
 
 한 행의 Param # 는 아래 차례로 구한다.
 
@@ -169,7 +167,7 @@ P_l = k \times k \times c_{in} \times c_{out}
 \hspace{19em} (6)
 ```
 
-일곱 model 가운데 `batchnorm` model 의 Conv2D 세 행이 이 case 이다. 바로 뒤의 BatchNormalization 이 shift $\beta$ 를 더하므로 Conv2D 의 bias 를 쓰지 않는다.
+바로 뒤에 BatchNormalization 이 오는 Conv2D 는 `use_bias=False` 로 둘 수 있다. Training 중 BatchNormalization 이 batch 의 평균을 빼므로 그 앞의 bias 는 지워지고, shift $\beta$ 가 bias 를 대신한다.
 
 ### 5.3 Case 3: Dense
 
@@ -217,7 +215,7 @@ Flatten 은 값의 배열 모양만 바꾸고, MaxPooling2D 는 영역마다 최
 
 ### 5.6 Other Layers in keras.layers
 
-[Appendix C](#appendix-c-keras-layers) 의 Table 13 에 있는 다른 layer 도 Param # 는 식 (2) 대로 weight 배열의 원소 수를 더한 값이며, layer 마다 아래 Table 3 의 식이 된다.
+[Appendix C](#appendix-c-keras-layers) 의 Table 9 에 있는 다른 layer 도 Param # 는 식 (2) 대로 weight 배열의 원소 수를 더한 값이며, layer 마다 아래 Table 3 의 식이 된다.
 
 Table 3. Param # of other layers in keras.layers
 
@@ -263,75 +261,97 @@ Table 3. Param # of other layers in keras.layers
 
 ## 6. Worked Example
 
-꼭지 6.1 부터 꼭지 6.4 까지는 Goal 1 의 계산이고, 꼭지 6.5 는 Goal 2, 꼭지 6.6 은 Goal 3 의 계산이다. Table 4 부터 Table 7 까지에는 일곱 model 에서 Param # 가 0 이 아닌 40 행이 모두 있다.
+이 꼭지의 계산은 모두 아래 `example` model 로 한다. 꼭지 6.1 부터 꼭지 6.4 까지는 Goal 1, 꼭지 6.5 는 Goal 2, 꼭지 6.6 은 Goal 3 의 계산이다.
+
+```python
+# Python
+import keras
+from keras import layers
+
+model = keras.Sequential(
+    [
+        keras.Input(shape=(32, 32, 3)),
+        layers.Conv2D(6, 5),
+        layers.Conv2D(64, 3, use_bias=False),
+        layers.BatchNormalization(),
+        layers.ReLU(),
+        layers.MaxPooling2D(2),
+        layers.Conv2D(32, 3),
+        layers.MaxPooling2D(3),
+        layers.Flatten(),
+        layers.Dense(10),
+    ],
+    name="example",
+)
+model.summary()
+```
+
+Keras 3.16.0 과 JAX backend 에서 실행한 `model.summary()` 의 출력은 아래이다.
+
+```text
+Model: "example"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
+┃ Layer (type)                         ┃ Output Shape                ┃         Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
+│ conv2d (Conv2D)                      │ (None, 28, 28, 6)           │             456 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ conv2d_1 (Conv2D)                    │ (None, 26, 26, 64)          │           3,456 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ batch_normalization                  │ (None, 26, 26, 64)          │             256 │
+│ (BatchNormalization)                 │                             │                 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ re_lu (ReLU)                         │ (None, 26, 26, 64)          │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ max_pooling2d (MaxPooling2D)         │ (None, 13, 13, 64)          │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ conv2d_2 (Conv2D)                    │ (None, 11, 11, 32)          │          18,464 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ max_pooling2d_1 (MaxPooling2D)       │ (None, 3, 3, 32)            │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ flatten (Flatten)                    │ (None, 288)                 │               0 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ dense (Dense)                        │ (None, 10)                  │           2,890 │
+└──────────────────────────────────────┴─────────────────────────────┴─────────────────┘
+ Total params: 25,522 (99.70 KB)
+ Trainable params: 25,394 (99.20 KB)
+ Non-trainable params: 128 (512.00 B)
+```
 
 ### 6.1 Case 1: Conv2D with Bias
 
-`small_cnn` 의 `conv2d_6` 은 `Conv2D(32, 3)` 이고 앞 행의 Output Shape 이 (None, 14, 14, 32) 이므로, $k = 3$, $c_{in} = 32$, $c_{out} = 32$ 를 식 (5) 에 넣는다.
+`conv2d` 는 `Conv2D(6, 5)` 이고 입력의 shape 이 (32, 32, 3) 이므로, $k = 5$, $c_{in} = 3$, $c_{out} = 6$ 을 식 (5) 에 넣는다.
 
 ```math
-3 \times 3 \times 32 \times 32 + 32 = 9{,}216 + 32 = 9{,}248
+5 \times 5 \times 3 \times 6 + 6 = 450 + 6 = 456
 \hspace{19em} (11)
 ```
 
-식 (5) 의 두 항을 `lenet5_cifar10` 의 `conv2d_8` 로 그리면 아래 Fig 1 이다.
+식 (11) 의 두 항을 그리면 아래 Fig 1 이다.
 
 <img src="param-count-ko_fig/fig1_conv2d.png" width="800" style="max-width: 100%;" alt="Fig 1">
 
-Fig 1. Param # of Conv2D, `conv2d_8` of `lenet5_cifar10`
+Fig 1. Param # of Conv2D, `conv2d` of `example`
 
 - 파란 칸 하나가 kernel 의 weight 하나이다. Filter 하나는 5 × 5 칸이 입력 channel 마다 한 장씩 3 장이므로 75 칸이고, filter 6 개는 450 칸이다.
 - 주황 칸 하나가 bias 하나이다. Filter 마다 하나씩 있으므로 6 칸이고, 모두 더하면 456 이다.
 - `use_bias=False` 이면 주황 칸이 없으므로, 파란 칸의 수가 Param # 이다.
 
-Table 4. Conv2D rows with bias
-
-| #     | Model            | Layer       | $k$   | $c_{in}$ | $c_{out}$ | Param #   |
-| :---: | :--------------: | :---------: | :---: | :------: | :-------: | :-------: |
-| 1     | `conv_model`     | `conv2d`    | 3     | 1        | 32        | 320       |
-| 2     | `small_cnn`      | `conv2d_5`  | 3     | 1        | 32        | 320       |
-| 3     | `small_cnn`      | `conv2d_6`  | 3     | 32       | 32        | 9,248     |
-| 4     | `small_cnn`      | `conv2d_7`  | 3     | 32       | 32        | 9,248     |
-| 5     | `lenet5_cifar10` | `conv2d_8`  | 5     | 3        | 6         | 456       |
-| 6     | `lenet5_cifar10` | `conv2d_9`  | 5     | 6        | 16        | 2,416     |
-| 7     | `alexnet_like`   | `conv2d`    | 11    | 1        | 48        | 5,856     |
-| 8     | `alexnet_like`   | `conv2d_1`  | 5     | 48       | 128       | 153,728   |
-| 9     | `alexnet_like`   | `conv2d_2`  | 3     | 128      | 192       | 221,376   |
-| 10    | `alexnet_like`   | `conv2d_3`  | 3     | 192      | 192       | 331,968   |
-| 11    | `alexnet_like`   | `conv2d_4`  | 3     | 192      | 128       | 221,312   |
-| 12    | `vgg11`          | `conv2d_5`  | 3     | 1        | 64        | 640       |
-| 13    | `vgg11`          | `conv2d_6`  | 3     | 64       | 128       | 73,856    |
-| 14    | `vgg11`          | `conv2d_7`  | 3     | 128      | 256       | 295,168   |
-| 15    | `vgg11`          | `conv2d_8`  | 3     | 256      | 256       | 590,080   |
-| 16    | `vgg11`          | `conv2d_9`  | 3     | 256      | 512       | 1,180,160 |
-| 17    | `vgg11`          | `conv2d_10` | 3     | 512      | 512       | 2,359,808 |
-| 18    | `vgg11`          | `conv2d_11` | 3     | 512      | 512       | 2,359,808 |
-| 19    | `vgg11`          | `conv2d_12` | 3     | 512      | 512       | 2,359,808 |
-
-`conv2d_8` 은 color image 를 받으므로 첫 layer 인데도 $c_{in}$ 이 3 이다.
+`conv2d_2` 는 `Conv2D(32, 3)` 이고 앞 행의 Output Shape 이 (None, 13, 13, 64) 이므로, 식 (5) 로 $3 \times 3 \times 64 \times 32 + 32 = 18{,}464$ 이다.
 
 ### 6.2 Case 2: Conv2D without Bias
 
-`batchnorm` model 의 `conv2d_1` 은 `Conv2D(128, 3, use_bias=False)` 이고 앞 행의 마지막 값이 64 이므로, $k = 3$, $c_{in} = 64$, $c_{out} = 128$ 을 식 (6) 에 넣는다.
+`conv2d_1` 은 `Conv2D(64, 3, use_bias=False)` 이고 앞 행의 Output Shape 마지막 값이 6 이므로, $k = 3$, $c_{in} = 6$, $c_{out} = 64$ 를 식 (6) 에 넣는다.
 
 ```math
-3 \times 3 \times 64 \times 128 = 73{,}728
+3 \times 3 \times 6 \times 64 = 3{,}456
 \hspace{19em} (12)
 ```
 
-Table 5. Conv2D rows without bias
-
-| #     | Model       | Layer      | $k$   | $c_{in}$ | $c_{out}$ | Param # |
-| :---: | :---------: | :--------: | :---: | :------: | :-------: | :-----: |
-| 1     | `batchnorm` | `conv2d`   | 3     | 1        | 64        | 576     |
-| 2     | `batchnorm` | `conv2d_1` | 3     | 64       | 128       | 73,728  |
-| 3     | `batchnorm` | `conv2d_2` | 3     | 128      | 256       | 294,912 |
-
-`vgg11` 의 `conv2d_6` 은 $k$, $c_{in}$, $c_{out}$ 이 식 (12) 와 같고 bias 만 있어서, 128 개 많은 73,856 이다.
+`use_bias=False` 가 없으면 bias 64 개가 더해져 3,520 이다.
 
 ### 6.3 Case 3: Dense
 
-`small_cnn` 의 `dense_3` 은 Flatten 뒤에 있고, Flatten 앞의 Output Shape 이 (None, 3, 3, 32) 이다. 식 (8) 로 $n_{in}$ 을 먼저 구한다.
+`dense` 는 Flatten 뒤에 있고, Flatten 앞의 Output Shape 이 (None, 3, 3, 32) 이다. 식 (8) 로 $n_{in}$ 을 먼저 구한다.
 
 ```math
 n_{in} = 3 \times 3 \times 32 = 288
@@ -349,35 +369,15 @@ n_{in} = 3 \times 3 \times 32 = 288
 
 <img src="param-count-ko_fig/fig2_dense.svg" width="800" style="max-width: 100%;" alt="Fig 2">
 
-Fig 2. Param # of Dense, `dense_3` of `small_cnn`
+Fig 2. Param # of Dense, `dense` of `example`
 
 - 왼쪽에서 파란 선 하나가 weight 하나이다. 입력값 288 개가 unit 10 개와 모두 이어지므로 선은 2,880 개이며, 그림에는 입력값 5 개만 그렸다.
 - 왼쪽에서 주황 칸 하나가 bias 하나이다. Unit 마다 하나씩 있으므로 10 칸이다.
 - 오른쪽은 같은 weight 를 배열로 그린 것이다. Kernel 은 288 행 10 열이고 bias 는 10 칸이므로, 모두 더하면 2,890 이다.
 
-Table 6. Dense rows
-
-| #     | Model            | Layer     | $n_{in}$ | $n_{out}$ | Param #    |
-| :---: | :--------------: | :-------: | :------: | :-------: | :--------: |
-| 1     | `dense_model`    | `dense`   | 784      | 384       | 301,440    |
-| 2     | `dense_model`    | `dense_1` | 384      | 10        | 3,850      |
-| 3     | `conv_model`     | `dense_2` | 2,592    | 10        | 25,930     |
-| 4     | `small_cnn`      | `dense_3` | 288      | 10        | 2,890      |
-| 5     | `lenet5_cifar10` | `dense_4` | 400      | 120       | 48,120     |
-| 6     | `lenet5_cifar10` | `dense_5` | 120      | 84        | 10,164     |
-| 7     | `lenet5_cifar10` | `dense_6` | 84       | 10        | 850        |
-| 8     | `alexnet_like`   | `dense`   | 128      | 4,096     | 528,384    |
-| 9     | `alexnet_like`   | `dense_1` | 4,096    | 4,096     | 16,781,312 |
-| 10    | `alexnet_like`   | `dense_2` | 4,096    | 10        | 40,970     |
-| 11    | `vgg11`          | `dense_3` | 2,048    | 4,096     | 8,392,704  |
-| 12    | `vgg11`          | `dense_4` | 4,096    | 4,096     | 16,781,312 |
-| 13    | `vgg11`          | `dense_5` | 4,096    | 10        | 40,970     |
-| 14    | `batchnorm`      | `dense`   | 2,304    | 512       | 1,180,160  |
-| 15    | `batchnorm`      | `dense_1` | 512      | 10        | 5,130      |
-
 ### 6.4 Case 4: BatchNormalization
 
-`batch_normalization` 은 Output Shape 이 (None, 28, 28, 64) 이므로 $c = 64$ 를 식 (9) 에 넣는다.
+`batch_normalization` 은 Output Shape 이 (None, 26, 26, 64) 이므로 $c = 64$ 를 식 (9) 에 넣는다.
 
 ```math
 4 \times 64 = 256
@@ -388,58 +388,55 @@ Table 6. Dense rows
 
 <img src="param-count-ko_fig/fig3_batchnorm.svg" width="800" style="max-width: 100%;" alt="Fig 3">
 
-Fig 3. Param # of BatchNormalization, `batch_normalization` of `batchnorm`
+Fig 3. Param # of BatchNormalization, `batch_normalization` of `example`
 
 - 칸 하나가 channel 하나의 값이다. 배열마다 64 칸이고 배열이 4 개이므로 256 칸이며, 그림에는 배열마다 7 칸만 그렸다.
 - 파란 두 배열 $\gamma$ 와 $\beta$ 의 128 칸은 Trainable params 에 든다.
 - 회색 두 배열 moving mean 과 moving variance 의 128 칸은 Non-trainable params 에 든다.
 
-Table 7. BatchNormalization rows
-
-| #     | Model       | Layer                   | $c$   | Param # | Trainable | Non-trainable |
-| :---: | :---------: | :---------------------: | :---: | :-----: | :-------: | :-----------: |
-| 1     | `batchnorm` | `batch_normalization`   | 64    | 256     | 128       | 128           |
-| 2     | `batchnorm` | `batch_normalization_1` | 128   | 512     | 256       | 256           |
-| 3     | `batchnorm` | `batch_normalization_2` | 256   | 1,024   | 512       | 512           |
-
 ### 6.5 Model Totals
 
-`batchnorm` model 의 Total params 는 식 (3) 으로 Conv2D 행의 합, BatchNormalization 행의 합, Dense 행의 합을 더한 값이다.
+`example` 의 행을 case 로 나누면 아래 Table 4 이다.
+
+Table 4. Rows of the example model
+
+| Layer                 | Case | Param # |
+| :-------------------: | :--: | :-----: |
+| `conv2d`              | 1    | 456     |
+| `conv2d_1`            | 2    | 3,456   |
+| `batch_normalization` | 4    | 256     |
+| `re_lu`               | 5    | 0       |
+| `max_pooling2d`       | 5    | 0       |
+| `conv2d_2`            | 1    | 18,464  |
+| `max_pooling2d_1`     | 5    | 0       |
+| `flatten`             | 5    | 0       |
+| `dense`               | 3    | 2,890   |
+
+Total params 는 식 (3) 으로 모든 행의 Param # 를 더한 값이다.
 
 ```math
-P_{\mathrm{total}} = 369{,}216 + 1{,}792 + 1{,}185{,}290 = 1{,}556{,}298
+P_{\mathrm{total}} = 456 + 3{,}456 + 256 + 18{,}464 + 2{,}890 = 25{,}522
 \hspace{19em} (16)
 ```
 
-Non-trainable params 는 BatchNormalization 행을 모두 더한 1,792 의 절반이다.
+Non-trainable params 는 BatchNormalization 행 256 의 절반이다.
 
 ```math
-P_{\mathrm{non}} = 1{,}792 \div 2 = 896
+P_{\mathrm{non}} = 256 \div 2 = 128
 \hspace{19em} (17)
 ```
 
 Trainable params 는 식 (4) 를 $P_{\mathrm{train}}$ 에 대해 푼 값이다.
 
 ```math
-P_{\mathrm{train}} = 1{,}556{,}298 - 896 = 1{,}555{,}402
+P_{\mathrm{train}} = 25{,}522 - 128 = 25{,}394
 \hspace{19em} (18)
 ```
 
-Table 8. Totals of the seven models
+세 값은 위 `model.summary()` 출력의 Total params, Trainable params, Non-trainable params 와 같다.
 
-| #     | Model            | Conv2D    | Dense      | BatchNormalization | Total      | Trainable  | Non-trainable |
-| :---: | :--------------: | :-------: | :--------: | :----------------: | :--------: | :--------: | :-----------: |
-| 1     | `dense_model`    | 0         | 305,290    | 0                  | 305,290    | 305,290    | 0             |
-| 2     | `conv_model`     | 320       | 25,930     | 0                  | 26,250     | 26,250     | 0             |
-| 3     | `small_cnn`      | 18,816    | 2,890      | 0                  | 21,706     | 21,706     | 0             |
-| 4     | `lenet5_cifar10` | 2,872     | 59,134     | 0                  | 62,006     | 62,006     | 0             |
-| 5     | `alexnet_like`   | 934,240   | 17,350,666 | 0                  | 18,284,906 | 18,284,906 | 0             |
-| 6     | `vgg11`          | 9,219,328 | 25,214,986 | 0                  | 34,434,314 | 34,434,314 | 0             |
-| 7     | `batchnorm`      | 369,216   | 1,185,290  | 1,792              | 1,556,298  | 1,555,402  | 896           |
+Total params 옆 괄호 안 값은 weight 가 차지하는 memory 이다. Weight 하나는 float32 로 4 byte 이므로 $25{,}522 \times 4 = 102{,}088$ byte 이고, 이를 1,024 로 나눈 99.70 KB 가 그 괄호 안에 나온다.
 
-BatchNormalization 이 없는 여섯 model 은 Non-trainable params 가 0 이다.
-
-`model.summary()` 의 Total params 옆 괄호 안 값 ([B.2](#b2-example) 의 출력) 은 weight 가 차지하는 memory 이다. Weight 하나는 float32 로 4 byte 이므로, `batchnorm` model 은 $1{,}556{,}298 \times 4 = 6{,}225{,}192$ byte 이고, 이를 $1024^2$ 으로 나눈 5.94 MB 가 그 괄호 안에 나온다.
 
 ### 6.6 Other Layers
 
@@ -457,9 +454,9 @@ MultiHeadAttention 에 query 와 value 로 shape 이 (None, 5, 16) 인 입력을
 \hspace{19em} (20)
 ```
 
-같은 방법으로 구한 값은 아래 Table 9 이며, 모두 Keras 3.16.0 의 `count_params()` 값과 같다.
+같은 방법으로 구한 값은 아래 Table 5 이며, 모두 Keras 3.16.0 의 `count_params()` 값과 같다.
 
-Table 9. Param # of other layers, worked values
+Table 5. Param # of other layers, worked values
 
 | Layer                 | Argument                                               | Input Shape | Param # |
 | :-------------------: | :----------------------------------------------------: | :---------: | :-----: |
@@ -480,9 +477,9 @@ Table 9. Param # of other layers, worked values
 
 ## 7. Application
 
-Layer 의 인자를 바꾸면 아래 Table 10 처럼 식이 바뀌거나 그대로이다. 값은 Keras 3.16.0 에서 layer 를 만들어 `count_params()` 로 확인했다.
+Layer 의 인자를 바꾸면 아래 Table 6 처럼 식이 바뀌거나 그대로이다. 값은 Keras 3.16.0 에서 layer 를 만들어 `count_params()` 로 확인했다.
 
-Table 10. Effect of layer arguments on Param #
+Table 6. Effect of layer arguments on Param #
 
 | Layer              | Argument                         | Input Shape  | Effect                                     | Param # |
 | :----------------: | :------------------------------: | :----------: | :----------------------------------------: | :-----: |
@@ -549,9 +546,9 @@ Table 10. Effect of layer arguments on Param #
 
 ### B.1 Arguments
 
-Keras 의 `model.summary()` 의 인자는 아래 Table 11 의 여섯 개이며, 모두 기본값이 있다 [[4](#ref-4)].
+Keras 의 `model.summary()` 의 인자는 아래 Table 7 의 여섯 개이며, 모두 기본값이 있다 [[4](#ref-4)].
 
-Table 11. Arguments of Model.summary
+Table 7. Arguments of Model.summary
 
 | Argument         | Default | Meaning                                                                           |
 | :--------------: | :-----: | :-------------------------------------------------------------------------------: |
@@ -566,28 +563,12 @@ Keras 3.16.0 의 `Model.summary` docstring 은 build 하기 전의 model 에서 
 
 ### B.2 Example
 
-아래 code 는 Keras 3.16.0 과 JAX backend 에서 실행한 예시이다.
+아래 code 는 [꼭지 6](#6-worked-example) 의 `example` model 에서 `model.summary()` 의 인자를 바꾸어 부른다.
 
 ```python
 # Python
-import keras
-from keras import layers
-
-model = keras.Sequential(
-    [
-        keras.Input(shape=(28, 28, 1)),
-        layers.Conv2D(32, 3, use_bias=False),
-        layers.BatchNormalization(),
-        layers.ReLU(),
-        layers.MaxPooling2D(2),
-        layers.Flatten(),
-        layers.Dense(10),
-    ],
-    name="example",
-)
-
 model.summary(line_length=100, positions=[0.4, 0.7, 0.85, 1.0], show_trainable=True)
-model.summary(layer_range=["conv2d", "re_lu"])
+model.summary(layer_range=["conv2d_1", "re_lu"])
 ```
 
 첫 호출의 출력은 아래이다.
@@ -597,26 +578,31 @@ Model: "example"
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
 ┃ Layer (type)                        ┃ Output Shape               ┃       Param # ┃   Trainable   ┃
 ┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
-│ conv2d (Conv2D)                     │ (None, 26, 26, 32)         │           288 │       Y       │
+│ conv2d (Conv2D)                     │ (None, 28, 28, 6)          │           456 │       Y       │
 ├─────────────────────────────────────┼────────────────────────────┼───────────────┼───────────────┤
-│ batch_normalization                 │ (None, 26, 26, 32)         │           128 │       Y       │
+│ conv2d_1 (Conv2D)                   │ (None, 26, 26, 64)         │         3,456 │       Y       │
+├─────────────────────────────────────┼────────────────────────────┼───────────────┼───────────────┤
+│ batch_normalization                 │ (None, 26, 26, 64)         │           256 │       Y       │
 │ (BatchNormalization)                │                            │               │               │
 ├─────────────────────────────────────┼────────────────────────────┼───────────────┼───────────────┤
-│ re_lu (ReLU)                        │ (None, 26, 26, 32)         │             0 │       -       │
+│ re_lu (ReLU)                        │ (None, 26, 26, 64)         │             0 │       -       │
 ├─────────────────────────────────────┼────────────────────────────┼───────────────┼───────────────┤
-│ max_pooling2d (MaxPooling2D)        │ (None, 13, 13, 32)         │             0 │       -       │
+│ max_pooling2d (MaxPooling2D)        │ (None, 13, 13, 64)         │             0 │       -       │
 ├─────────────────────────────────────┼────────────────────────────┼───────────────┼───────────────┤
-│ flatten (Flatten)                   │ (None, 5408)               │             0 │       -       │
+│ conv2d_2 (Conv2D)                   │ (None, 11, 11, 32)         │        18,464 │       Y       │
 ├─────────────────────────────────────┼────────────────────────────┼───────────────┼───────────────┤
-│ dense (Dense)                       │ (None, 10)                 │        54,090 │       Y       │
+│ max_pooling2d_1 (MaxPooling2D)      │ (None, 3, 3, 32)           │             0 │       -       │
+├─────────────────────────────────────┼────────────────────────────┼───────────────┼───────────────┤
+│ flatten (Flatten)                   │ (None, 288)                │             0 │       -       │
+├─────────────────────────────────────┼────────────────────────────┼───────────────┼───────────────┤
+│ dense (Dense)                       │ (None, 10)                 │         2,890 │       Y       │
 └─────────────────────────────────────┴────────────────────────────┴───────────────┴───────────────┘
- Total params: 54,506 (212.91 KB)
- Trainable params: 54,442 (212.66 KB)
- Non-trainable params: 64 (256.00 B)
+ Total params: 25,522 (99.70 KB)
+ Trainable params: 25,394 (99.20 KB)
+ Non-trainable params: 128 (512.00 B)
 ```
 
-- Param # 의 288, 128, 54,090 은 식 (6), 식 (9), 식 (7) 로 구한 $3 \times 3 \times 1 \times 32$, $4 \times 32$, $5{,}408 \times 10 + 10$ 이다.
-- Trainable 열은 layer 의 `trainable` 값이며, weight 가 없는 layer 는 `-` 이다. `batch_normalization` 은 Y 이지만, 128 개 가운데 moving mean 과 moving variance 의 64 개는 Non-trainable params 에 든다.
+- Trainable 열은 layer 의 `trainable` 값이며, weight 가 없는 layer 는 `-` 이다. `batch_normalization` 은 Y 이지만, 256 개 가운데 moving mean 과 moving variance 의 128 개는 Non-trainable params 에 든다.
 - `positions` 의 마지막 열을 0.85 에서 1.0 까지로 넓혀 Trainable 열 제목이 잘리지 않게 했다. Terminal 폭이 100 글자일 때 `positions` 를 기본값으로 두면 열 제목이 `Traina…` 로 잘려 나왔다.
 
 둘째 호출의 출력은 아래이다.
@@ -626,25 +612,25 @@ Model: "example"
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
 ┃ Layer (type)                         ┃ Output Shape                ┃         Param # ┃
 ┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
-│ conv2d (Conv2D)                      │ (None, 26, 26, 32)          │             288 │
+│ conv2d_1 (Conv2D)                    │ (None, 26, 26, 64)          │           3,456 │
 ├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
-│ batch_normalization                  │ (None, 26, 26, 32)          │             128 │
+│ batch_normalization                  │ (None, 26, 26, 64)          │             256 │
 │ (BatchNormalization)                 │                             │                 │
 ├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
-│ re_lu (ReLU)                         │ (None, 26, 26, 32)          │               0 │
+│ re_lu (ReLU)                         │ (None, 26, 26, 64)          │               0 │
 └──────────────────────────────────────┴─────────────────────────────┴─────────────────┘
- Total params: 54,506 (212.91 KB)
- Trainable params: 54,442 (212.66 KB)
- Non-trainable params: 64 (256.00 B)
+ Total params: 25,522 (99.70 KB)
+ Trainable params: 25,394 (99.20 KB)
+ Non-trainable params: 128 (512.00 B)
 ```
 
-`layer_range` 는 표의 행만 `conv2d` 부터 `re_lu` 까지로 줄이고, 표 아래의 Total params, Trainable params, Non-trainable params 는 model 전체의 값 그대로 보인다.
+`layer_range` 는 표의 행만 `conv2d_1` 부터 `re_lu` 까지로 줄이고, 표 아래의 Total params, Trainable params, Non-trainable params 는 model 전체의 값 그대로 보인다.
 
 ### B.3 Model Types
 
-Keras 의 model 은 만드는 방법에 따라 아래 Table 12 의 세 type 으로 나뉜다 [[4](#ref-4)].
+Keras 의 model 은 만드는 방법에 따라 아래 Table 8 의 세 type 으로 나뉜다 [[4](#ref-4)].
 
-Table 12. Keras model types
+Table 8. Keras model types
 
 | Model Type | Definition                                              | Feature                                                          |
 | :--------: | :-----------------------------------------------------: | :--------------------------------------------------------------: |
@@ -773,9 +759,9 @@ Model: "subclassed_example"
 
 ### C.1 Layer Categories
 
-Keras 3 의 Layers API 문서는 `keras.layers` 의 layer 를 기능에 따라 아래 Table 13 의 12 개 category 로 나눈다 [[5](#ref-5)].
+Keras 3 의 Layers API 문서는 `keras.layers` 의 layer 를 기능에 따라 아래 Table 9 의 12 개 category 로 나눈다 [[5](#ref-5)].
 
-Table 13. Keras layer categories
+Table 9. Keras layer categories
 
 | Category         | Layer                                                                                                            | Function                          |
 | :--------------: | :--------------------------------------------------------------------------------------------------------------: | :-------------------------------: |
@@ -822,13 +808,13 @@ Fig 5. Model types and the layers they hold
 
 - 위 단은 class 의 상속 관계이다. `keras.Sequential` 과 Functional model 의 class 는 `keras.Model` 을 상속하고, Subclassed model 은 사용자가 `keras.Model` 을 상속해 만든 class 이다.
 - 아래 단은 model 이 layer 를 가진 관계이며, model 이 가진 layer 는 `model.layers` 로 읽는다.
-- `keras.Model` 도 `keras.layers.Layer` 를 상속하므로, model 하나를 다른 model 의 layer 로 넣을 수 있다. Table 11 의 `expand_nested` 는 이렇게 넣은 model 의 layer 를 보일지를 정한다.
+- `keras.Model` 도 `keras.layers.Layer` 를 상속하므로, model 하나를 다른 model 의 layer 로 넣을 수 있다. Table 7 의 `expand_nested` 는 이렇게 넣은 model 의 layer 를 보일지를 정한다.
 
 ### C.3 Layer Information
 
-Model 과 layer 의 정보는 아래 Table 14 의 method 와 attribute 로 읽는다.
+Model 과 layer 의 정보는 아래 Table 10 의 method 와 attribute 로 읽는다.
 
-Table 14. Methods and attributes for layer information
+Table 10. Methods and attributes for layer information
 
 | Method or Attribute    | Information                      |
 | :--------------------: | :------------------------------: |
@@ -841,26 +827,10 @@ Table 14. Methods and attributes for layer information
 | `layer.count_params()` | layer 의 Param #                 |
 | `model.get_config()`   | model 구성의 dict                |
 
-아래 code 는 [B.2](#b2-example) 의 `example` model 에서 Table 14 의 method 와 attribute 를 부른다.
+아래 code 는 [꼭지 6](#6-worked-example) 의 `example` model 에서 Table 10 의 method 와 attribute 를 부른다.
 
 ```python
 # Python
-import keras
-from keras import layers
-
-model = keras.Sequential(
-    [
-        keras.Input(shape=(28, 28, 1)),
-        layers.Conv2D(32, 3, use_bias=False),
-        layers.BatchNormalization(),
-        layers.ReLU(),
-        layers.MaxPooling2D(2),
-        layers.Flatten(),
-        layers.Dense(10),
-    ],
-    name="example",
-)
-
 for layer in model.layers:
     print(layer.name, type(layer).__name__, layer.count_params())
 
@@ -873,17 +843,20 @@ print(len(model.get_config()["layers"]))
 출력은 아래이다.
 
 ```text
-conv2d Conv2D 288
-batch_normalization BatchNormalization 128
+conv2d Conv2D 456
+conv2d_1 Conv2D 3456
+batch_normalization BatchNormalization 256
 re_lu ReLU 0
 max_pooling2d MaxPooling2D 0
+conv2d_2 Conv2D 18464
+max_pooling2d_1 MaxPooling2D 0
 flatten Flatten 0
-dense Dense 54090
+dense Dense 2890
 10 True
-[(5408, 10), (10,)]
-7
+[(288, 10), (10,)]
+10
 ```
 
-- `count_params()` 의 288, 128, 0, 0, 0, 54090 은 B.2 의 `model.summary()` 에 나온 Param # 와 같다.
-- `dense` 의 `get_weights()` 는 shape 이 (5408, 10) 인 kernel 과 (10,) 인 bias 이며, 두 배열의 원소 수가 식 (7) 의 $n_{in} \times n_{out}$ 과 $n_{out}$ 이다.
-- `model.get_config()` 의 layer 는 7 개이며, `model.layers` 의 6 개에 `keras.Input` 이 만든 `InputLayer` 하나가 더해진 수이다.
+- `count_params()` 의 값은 꼭지 6 의 `model.summary()` 에 나온 Param # 와 같다.
+- `dense` 의 `get_weights()` 는 shape 이 (288, 10) 인 kernel 과 (10,) 인 bias 이며, 두 배열의 원소 수가 식 (7) 의 $n_{in} \times n_{out}$ 과 $n_{out}$ 이다.
+- `model.get_config()` 의 layer 는 10 개이며, `model.layers` 의 9 개에 `keras.Input` 이 만든 `InputLayer` 하나가 더해진 수이다.
