@@ -1,5 +1,5 @@
 # Param # of Keras Layers
-Version 5 | Created: 2026-12-12 | Updated: 2026-12-17 00:52 CST
+Version 6 | Created: 2026-12-12 | Updated: 2026-12-17 00:56 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -41,7 +41,7 @@ Version 5 | Created: 2026-12-12 | Updated: 2026-12-17 00:52 CST
 
 **Non-Goal**:
 
-- Conv2D, Dense, BatchNormalization, Flatten, MaxPooling2D, ReLU 가 아닌 layer (LayerNormalization, Dropout) 는 다루지 않는다.
+- Weight 를 가진 layer 가운데 Conv2D, Dense, BatchNormalization 이 아닌 layer (LayerNormalization, LSTM) 의 식은 다루지 않는다.
 - Output Shape 를 구하는 방법은 다루지 않는다.
 
 ## 2. Summary
@@ -179,7 +179,7 @@ n_{in} = H \times W \times c_{out}
 \hspace{19em} (8)
 ```
 
-식 (8) 의 $c_{out}$ 은 Flatten 앞에 있는 마지막 Conv2D 의 filter 수이다. Conv2D 와 달리 첫 Dense 의 Param # 는 이미지의 높이와 너비에 따라 바뀐다.
+식 (8) 의 $c_{out}$ 은 Flatten 앞에 있는 마지막 Conv2D 의 filter 수이다. 식 (8) 에 $H$, $W$ 가 있으므로, Conv2D 와 달리 Flatten 바로 뒤 Dense 의 Param # 는 이미지의 높이와 너비에 따라 바뀐다.
 
 ### 5.4 Case 4: BatchNormalization
 
@@ -202,7 +202,7 @@ P_l = 0
 \hspace{19em} (10)
 ```
 
-Flatten 은 값의 배열 모양만 바꾸고, MaxPooling2D 는 영역마다 최댓값을 고르며, ReLU 는 음수를 0 으로 바꾼다. 세 계산에는 학습할 값이 없다.
+Flatten 은 값의 배열 모양만 바꾸고, MaxPooling2D 는 영역마다 최댓값을 고르며, ReLU 는 음수를 0 으로 바꾼다. 세 계산에는 학습할 값이 없다. Dropout 과 [B.3](#b3-model-types) 의 InputLayer, Concatenate 도 weight 배열이 없어 Param # 가 0 이다.
 
 ## 6. Worked Example
 
@@ -382,11 +382,11 @@ Table 7. Totals of the seven models
 
 BatchNormalization 이 없는 여섯 model 은 Non-trainable params 가 0 이다.
 
-Total params 옆의 괄호 안 값은 weight 가 차지하는 memory 이다. Weight 하나는 float32 로 4 byte 이므로, `batchnorm` model 은 $1{,}556{,}298 \times 4 = 6{,}225{,}192$ byte 이고, 이를 $1024^2$ 으로 나눈 5.94 MB 가 `model.summary()` 의 Total params 줄에 나온다.
+`model.summary()` 의 Total params 옆 괄호 안 값 ([B.2](#b2-example) 의 출력) 은 weight 가 차지하는 memory 이다. Weight 하나는 float32 로 4 byte 이므로, `batchnorm` model 은 $1{,}556{,}298 \times 4 = 6{,}225{,}192$ byte 이고, 이를 $1024^2$ 으로 나눈 5.94 MB 가 그 괄호 안에 나온다.
 
 ## 7. Application
 
-Layer 의 인자를 바꾸면 아래 Table 8 처럼 식이 바뀌거나 그대로이다. 값은 Keras 에서 layer 를 만들어 `count_params()` 로 확인했다.
+Layer 의 인자를 바꾸면 아래 Table 8 처럼 식이 바뀌거나 그대로이다. 값은 Keras 3.16.0 에서 layer 를 만들어 `count_params()` 로 확인했다.
 
 Table 8. Effect of layer arguments on Param #
 
@@ -422,13 +422,21 @@ Table 8. Effect of layer arguments on Param #
 
 ## Appendix A. Terminology
 
+- **activation function**: layer 의 출력값마다 적용하는 비선형 함수 (ReLU 처럼)
+- **backend**: Keras 가 계산을 맡기는 library (JAX, PyTorch, TensorFlow)
 - **bias**: filter 나 unit 마다 하나씩 더하는 학습 값
+- **build**: layer 가 입력의 shape 을 받아 weight 배열을 만드는 단계
 - **channel**: feature map 이나 image 의 마지막 축을 따라 나뉜 2 차원 배열 하나
-- **feature map**: Conv2D 의 filter 하나가 입력 전체에서 낸 2 차원 출력
+- **docstring**: Python 의 함수나 class 정의 바로 아래에 둔 설명 문자열
+- **feature map**: Conv2D 의 filter 하나를 입력 전체에 적용해 얻은 2 차원 출력
 - **filter**: 입력 위를 옮겨 다니며 곱하는 weight 묶음 하나
+- **forward pass**: 입력에서 layer 를 차례로 계산해 출력을 얻는 계산
 - **kernel**: Conv2D 나 Dense 가 입력에 곱하는 weight 전체를 담은 배열
 - **moving mean**: BatchNormalization 이 training 중 batch 의 평균을 지수 이동 평균으로 모은 값
 - **moving variance**: BatchNormalization 이 training 중 batch 의 분산을 지수 이동 평균으로 모은 값
+- **overfitting**: training data 에서는 오차가 작지만 새 data 에서는 오차가 커지는 현상
+- **skip connection**: 한 layer 의 출력을 중간 layer 를 건너 뒤 layer 에 더하거나 이어 붙이는 연결
+- **tensor**: Keras 의 layer 가 주고받는 다차원 배열
 - **unit**: Dense 의 출력값 하나를 계산하는 단위
 - **weight**: layer 가 저장하고 계산에 쓰는 값
 
@@ -456,7 +464,7 @@ Table 9. Arguments of Model.summary
 | `show_trainable` | `False` | `True` 이면 layer 마다 `trainable` 값을 보이는 Trainable 열을 더한다              |
 | `layer_range`    | `None`  | 보일 첫 layer 와 마지막 layer 의 이름, 정규 표현식 (regular expression) 도 받는다 |
 
-Docstring 은 build 하기 전의 model 에서 `model.summary()` 를 부르면 `ValueError` 가 난다고 적지만, Keras 3.16.0 에서는 에러 없이 Output Shape 를 `?`, Param # 를 `0 (unbuilt)` 로 보였다.
+Keras 3.16.0 의 `Model.summary` docstring 은 build 하기 전의 model 에서 `model.summary()` 를 부르면 `ValueError` 가 난다고 적지만, Keras 3.16.0 에서는 에러 없이 Output Shape 를 `?`, Param # 를 `0 (unbuilt)` 로 보였다.
 
 ### B.2 Example
 
@@ -511,7 +519,7 @@ Model: "example"
 
 - Param # 의 288, 128, 54,090 은 식 (6), 식 (9), 식 (7) 로 구한 $3 \times 3 \times 1 \times 32$, $4 \times 32$, $5{,}408 \times 10 + 10$ 이다.
 - Trainable 열은 layer 의 `trainable` 값이며, weight 가 없는 layer 는 `-` 이다. `batch_normalization` 은 Y 이지만, 128 개 가운데 moving mean 과 moving variance 의 64 개는 Non-trainable params 에 든다.
-- `positions` 의 마지막 열을 0.85 에서 1.0 까지로 넓혀 Trainable 열 제목이 잘리지 않게 했다. 기본값으로 부르면 열 제목이 `Traina…` 로 잘려 나왔다.
+- `positions` 의 마지막 열을 0.85 에서 1.0 까지로 넓혀 Trainable 열 제목이 잘리지 않게 했다. Terminal 폭이 100 글자일 때 `positions` 를 기본값으로 두면 열 제목이 `Traina…` 로 잘려 나왔다.
 
 둘째 호출의 출력은 아래이다.
 
@@ -549,24 +557,24 @@ Table 10. Keras model types
 세 type 에서 layer 가 이어지는 모양을 그리면 아래 Fig 4 이다.
 
 ```text
- Sequential           Functional                   Subclassed
+ Sequential                Functional                      Subclassed
 
-   Input          Input A      Input B               Input
-     |               |            |                    |
-     v               v            v          +-------------------+
-   Dense           Dense        Dense        | call()            |
-     |               |            |          |   custom layers   |
-     v               +--> Concat <+          |   custom logic    |
-   Dense                    |                +-------------------+
-     |                      v                          |
-     v                    Output                       v
-   Output                                            Output
+   Input          Input A             Input B                 Input
+     |               |                   |                      |
+     v               v                   v            +-------------------+
+   Dense           Dense               Dense          | call()            |
+     |               |                   |            |   custom layers   |
+     v               +---> Concatenate <-+            |   custom logic    |
+   Dense                       |                      +-------------------+
+     |                         v                                |
+     v                       Output                             v
+   Output                                                     Output
 ```
 
 Fig 4. Layer connections of the three model types
 
 - Sequential 은 layer 가 한 줄로 이어지며, [B.2](#b2-example) 의 `example` 이 이 type 이다.
-- Functional 은 두 입력이 각각 Dense 를 지난 뒤 Concat 에서 합쳐진다.
+- Functional 은 두 입력이 각각 Dense 를 지난 뒤 Concatenate 에서 합쳐진다.
 - Subclassed 는 layer 사이의 연결이 `call()` 의 code 안에 있어, Keras 가 model 을 실행하기 전에는 연결을 알 수 없다.
 
 아래 code 는 Fig 4 의 Functional 과 Subclassed 를 만들어 `model.summary()` 를 부른다.
@@ -625,7 +633,7 @@ Model: "functional_example"
 
 - Functional model 에는 Connected to 열이 더해져, 행마다 그 layer 가 입력으로 받는 layer 를 보인다.
 - 두 `InputLayer` 행은 weight 가 없으므로 Param # 가 0 이다.
-- `dense` 와 `dense_1` 의 144 와 80 은 식 (7) 로 구한 $8 \times 16 + 16$ 과 $4 \times 16 + 16$ 이고, `dense_2` 의 33 은 Concat 에서 나온 32 개 값을 받은 $32 \times 1 + 1$ 이다.
+- `dense` 와 `dense_1` 의 144 와 80 은 식 (7) 로 구한 $8 \times 16 + 16$ 과 $4 \times 16 + 16$ 이고, `dense_2` 의 33 은 Concatenate 에서 나온 32 개 값을 받은 $32 \times 1 + 1$ 이다.
 
 Subclassed model 을 실행하기 전에 부른 첫 `summary()` 의 출력은 아래이다.
 
@@ -683,7 +691,7 @@ Table 11. Keras layer categories
 | Attention        | Attention,<br>MultiHeadAttention,<br>AdditiveAttention,<br>GroupedQueryAttention                                 | 위치 사이의 관계 학습             |
 | Reshaping        | Reshape,<br>Flatten,<br>RepeatVector,<br>Permute,<br>Cropping2D,<br>UpSampling2D,<br>ZeroPadding2D               | tensor 의 shape 변환              |
 | Merging          | Concatenate,<br>Add,<br>Subtract,<br>Multiply,<br>Average,<br>Maximum,<br>Minimum,<br>Dot                        | 여러 tensor 의 결합               |
-| Activation       | ReLU,<br>LeakyReLU,<br>PReLU,<br>ELU,<br>Softmax                                                                 | activation 함수 적용              |
+| Activation       | ReLU,<br>LeakyReLU,<br>PReLU,<br>ELU,<br>Softmax                                                                 | activation function 적용          |
 | Backend-specific | TorchModuleWrapper,<br>TFSMLayer,<br>JaxLayer,<br>FlaxLayer                                                      | backend 별 model 을 layer 로 사용 |
 
 - Layer 열에는 category 마다 대표 layer 만 적었으며, 모든 이름이 Keras 3.16.0 의 `keras.layers` 에 있다.
