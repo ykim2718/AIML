@@ -1,5 +1,5 @@
 # Param # of Keras Layers
-Version 3 | Created: 2026-12-12 | Updated: 2026-12-17 00:46 CST
+Version 4 | Created: 2026-12-12 | Updated: 2026-12-17 00:47 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -19,7 +19,10 @@ Version 3 | Created: 2026-12-12 | Updated: 2026-12-17 00:46 CST
     - [6.5 Model Totals](#65-model-totals)
 - [7. Application](#7-application)
 - [Appendix A. Terminology](#appendix-a-terminology)
-- [Appendix B. Arguments of Model.summary](#appendix-b-arguments-of-modelsummary)
+- [Appendix B. Model.summary](#appendix-b-modelsummary)
+    - [B.1 Arguments](#b1-arguments)
+    - [B.2 Example](#b2-example)
+    - [B.3 Model Types](#b3-model-types)
 
 ## 1. Purpose
 
@@ -396,7 +399,7 @@ Table 8. Effect of layer arguments on Param #
 
 `layer.trainable = False` 로 두면 그 layer 의 Param # 는 그대로이고, 모든 원소가 Trainable params 에서 Non-trainable params 로 옮겨 간다. 이때는 Non-trainable params 가 BatchNormalization 행을 모두 더한 값의 절반이라는 계산이 성립하지 않는다.
 
-`model.summary()` 의 인자와 실행 예시는 [Appendix B](#appendix-b-arguments-of-modelsummary) 에 있다.
+`model.summary()` 의 인자, 실행 예시, model type 별 출력은 [Appendix B](#appendix-b-modelsummary) 에 있다.
 
 ## References
 
@@ -430,7 +433,9 @@ Table 8. Effect of layer arguments on Param #
 - $\prod$: 영어로 "product", 한국어로 "곱" 이라 읽는다.
 - $\in$: 영어로 "in", 한국어로 "속한다" 라 읽는다.
 
-## Appendix B. Arguments of Model.summary
+## Appendix B. Model.summary
+
+### B.1 Arguments
 
 `model.summary()` 의 인자는 아래 Table 9 의 여섯 개이며, 모두 기본값이 있다 [[4](#ref-4)].
 
@@ -445,7 +450,9 @@ Table 9. Arguments of Model.summary
 | `show_trainable` | `False` | `True` 이면 layer 마다 `trainable` 값을 보이는 Trainable 열을 더한다              |
 | `layer_range`    | `None`  | 보일 첫 layer 와 마지막 layer 의 이름, 정규 표현식 (regular expression) 도 받는다 |
 
-Model 을 build 하기 전에 `model.summary()` 를 부르면 `ValueError` 가 난다.
+Docstring 은 build 하기 전의 model 에서 `model.summary()` 를 부르면 `ValueError` 가 난다고 적지만, Keras 3.16.0 에서는 에러 없이 Output Shape 를 `?`, Param # 를 `0 (unbuilt)` 로 보였다.
+
+### B.2 Example
 
 아래 code 는 Keras 3.16.0 과 JAX backend 에서 실행한 예시이다.
 
@@ -520,3 +527,133 @@ Model: "example"
 ```
 
 `layer_range` 는 표의 행만 `conv2d` 부터 `re_lu` 까지로 줄이고, 표 아래의 Total params, Trainable params, Non-trainable params 는 model 전체의 값 그대로 보인다.
+
+### B.3 Model Types
+
+Keras 의 model 은 만드는 방법에 따라 아래 Table 10 의 세 type 으로 나뉜다 [[4](#ref-4)].
+
+Table 10. Keras model types
+
+| Model Type | Definition                                              | Feature                                                          |
+| :--------: | :-----------------------------------------------------: | :--------------------------------------------------------------: |
+| Sequential | layer 목록을 받은 `keras.Sequential`                    | 한 입력에서 한 출력까지 layer 를 차례로 잇는다                   |
+| Functional | `keras.Input` 에서 layer 호출을 이어 만든 `keras.Model` | 여러 입력과 출력, 분기, 병합, skip connection 을 만들 수 있다    |
+| Subclassed | `keras.Model` 을 상속한 class                           | `__init__()` 에 layer 를 두고 `call()` 에 forward pass 를 적는다 |
+
+세 type 에서 layer 가 이어지는 모양을 그리면 아래 Fig 4 이다.
+
+```text
+ Sequential           Functional                   Subclassed
+
+   Input          Input A      Input B               Input
+     |               |            |                    |
+     v               v            v          +-------------------+
+   Dense           Dense        Dense        | call()            |
+     |               |            |          |   custom layers   |
+     v               +--> Concat <+          |   custom logic    |
+   Dense                    |                +-------------------+
+     |                      v                          |
+     v                    Output                       v
+   Output                                            Output
+```
+
+Fig 4. Layer connections of the three model types
+
+- Sequential 은 layer 가 한 줄로 이어지며, [B.2](#b2-example) 의 `example` 이 이 type 이다.
+- Functional 은 두 입력이 각각 Dense 를 지난 뒤 Concat 에서 합쳐진다.
+- Subclassed 는 layer 사이의 연결이 `call()` 의 code 안에 있어, Keras 가 model 을 실행하기 전에는 연결을 알 수 없다.
+
+아래 code 는 Fig 4 의 Functional 과 Subclassed 를 만들어 `model.summary()` 를 부른다.
+
+```python
+# Python
+import keras
+from keras import layers
+
+input_a = keras.Input(shape=(8,), name="input_a")
+input_b = keras.Input(shape=(4,), name="input_b")
+merged = layers.Concatenate()([layers.Dense(16)(input_a), layers.Dense(16)(input_b)])
+functional = keras.Model([input_a, input_b], layers.Dense(1)(merged), name="functional_example")
+functional.summary()
+
+
+class SubclassedExample(keras.Model):
+    def __init__(self):
+        super().__init__(name="subclassed_example")
+        self.dense_1 = layers.Dense(16)
+        self.dense_2 = layers.Dense(1)
+
+    def call(self, inputs):
+        return self.dense_2(self.dense_1(inputs))
+
+
+subclassed = SubclassedExample()
+subclassed.summary()
+subclassed(keras.ops.zeros((1, 8)))
+subclassed.summary()
+```
+
+Functional model 의 출력은 아래이다.
+
+```text
+Model: "functional_example"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Layer (type)                  ┃ Output Shape              ┃         Param # ┃ Connected to               ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ input_a (InputLayer)          │ (None, 8)                 │               0 │ -                          │
+├───────────────────────────────┼───────────────────────────┼─────────────────┼────────────────────────────┤
+│ input_b (InputLayer)          │ (None, 4)                 │               0 │ -                          │
+├───────────────────────────────┼───────────────────────────┼─────────────────┼────────────────────────────┤
+│ dense (Dense)                 │ (None, 16)                │             144 │ input_a[0][0]              │
+├───────────────────────────────┼───────────────────────────┼─────────────────┼────────────────────────────┤
+│ dense_1 (Dense)               │ (None, 16)                │              80 │ input_b[0][0]              │
+├───────────────────────────────┼───────────────────────────┼─────────────────┼────────────────────────────┤
+│ concatenate (Concatenate)     │ (None, 32)                │               0 │ dense[0][0], dense_1[0][0] │
+├───────────────────────────────┼───────────────────────────┼─────────────────┼────────────────────────────┤
+│ dense_2 (Dense)               │ (None, 1)                 │              33 │ concatenate[0][0]          │
+└───────────────────────────────┴───────────────────────────┴─────────────────┴────────────────────────────┘
+ Total params: 257 (1.00 KB)
+ Trainable params: 257 (1.00 KB)
+ Non-trainable params: 0 (0.00 B)
+```
+
+- Functional model 에는 Connected to 열이 더해져, 행마다 그 layer 가 입력으로 받는 layer 를 보인다.
+- 두 `InputLayer` 행은 weight 가 없으므로 Param # 가 0 이다.
+- `dense` 와 `dense_1` 의 144 와 80 은 식 (7) 로 구한 $8 \times 16 + 16$ 과 $4 \times 16 + 16$ 이고, `dense_2` 의 33 은 Concat 에서 나온 32 개 값을 받은 $32 \times 1 + 1$ 이다.
+
+Subclassed model 을 실행하기 전에 부른 첫 `summary()` 의 출력은 아래이다.
+
+```text
+Model: "subclassed_example"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
+┃ Layer (type)                         ┃ Output Shape                ┃         Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                      │ ?                           │     0 (unbuilt) │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ dense_4 (Dense)                      │ ?                           │     0 (unbuilt) │
+└──────────────────────────────────────┴─────────────────────────────┴─────────────────┘
+ Total params: 0 (0.00 B)
+ Trainable params: 0 (0.00 B)
+ Non-trainable params: 0 (0.00 B)
+```
+
+Subclassed model 에 shape 이 (1, 8) 인 값을 한 번 넣은 뒤에 부른 둘째 `summary()` 의 출력은 아래이다.
+
+```text
+Model: "subclassed_example"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
+┃ Layer (type)                         ┃ Output Shape                ┃         Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
+│ dense_3 (Dense)                      │ (1, 16)                     │             144 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ dense_4 (Dense)                      │ (1, 1)                      │              17 │
+└──────────────────────────────────────┴─────────────────────────────┴─────────────────┘
+ Total params: 161 (644.00 B)
+ Trainable params: 161 (644.00 B)
+ Non-trainable params: 0 (0.00 B)
+```
+
+- 실행 전에는 layer 의 weight 가 아직 만들어지지 않아 Output Shape 가 `?`, Param # 가 `0 (unbuilt)` 이다.
+- 실행 뒤의 144 와 17 은 식 (7) 로 구한 $8 \times 16 + 16$ 과 $16 \times 1 + 1$ 이다.
+- Output Shape 의 첫 값은 `None` 대신 넣은 값의 batch 크기 1 이다. Subclassed model 에는 `keras.Input` 이 없어, Keras 가 실제로 받은 shape 을 보인다.
+
