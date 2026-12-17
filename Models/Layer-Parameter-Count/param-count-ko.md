@@ -1,5 +1,5 @@
 # Param # of Keras Layers
-Version 1 | Created: 2026-12-12 | Updated: 2026-12-12 15:44 CST
+Version 2 | Created: 2026-12-12 | Updated: 2026-12-17 00:28 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -22,8 +22,9 @@ Version 1 | Created: 2026-12-12 | Updated: 2026-12-12 15:44 CST
 
 ## 1. Purpose
 
-**Problem Statement**:<br>
-Keras 의 `model.summary()` 는 layer 마다 Param # 를 보여 주지만, 그 수가 어떤 계산으로 나왔는지는 보여 주지 않는다.
+**Problem Statement**:
+
+- Keras 의 `model.summary()` 는 layer 마다 Param # 를 보여 주지만, 그 수가 어떤 계산으로 나왔는지는 보여 주지 않는다.
 
 **Goal**:
 
@@ -32,15 +33,15 @@ Keras 의 `model.summary()` 는 layer 마다 Param # 를 보여 주지만, 그 �
 
 **Non-Goal**:
 
-- 이 folder 의 notebook 이 `model.summary()` 로 보여 주지 않은 layer (LayerNormalization, Dropout) 는 다루지 않는다.
+- Conv2D, Dense, BatchNormalization, Flatten, MaxPooling2D, ReLU 가 아닌 layer (LayerNormalization, Dropout) 는 다루지 않는다.
 - Output Shape 를 구하는 방법은 다루지 않는다.
 
 ## 2. Summary
 
-1. Param # 는 layer 가 가진 weight 배열의 원소 수를 모두 더한 값이며, notebook 에 나온 행은 다섯 case 로 나뉜다.
+1. Param # 는 layer 가 가진 weight 배열의 원소 수를 모두 더한 값이며, `model.summary()` 의 행은 layer 의 종류와 bias 의 유무에 따라 다섯 case 로 나뉜다.
     - Conv2D 는 bias 가 있으면 $k \times k \times c_{in} \times c_{out} + c_{out}$ 이고, bias 가 없으면 뒤의 $c_{out}$ 이 빠진다.
     - Dense 는 $n_{in} \times n_{out} + n_{out}$ 이고, BatchNormalization 은 $4c$ 이며, weight 가 없는 layer 는 0 이다.
-2. Total params 는 모든 행의 합이고, Non-trainable params 는 BatchNormalization 행의 합의 절반이며, Trainable params 는 그 둘의 차이다.
+2. Total params 는 모든 행의 합이고, Non-trainable params 는 BatchNormalization 행을 모두 더한 값의 절반이며, Trainable params 는 그 둘의 차이다.
 
 ## 3. Notations and Assumptions
 
@@ -105,7 +106,7 @@ Table 1. Notations
 
 ## 5. Practical Interpretation
 
-Param # 의 계산식은 layer 의 종류와 bias 의 유무로 정해지며, notebook 에 나온 행은 아래 Table 2 의 다섯 case 로 나뉜다.
+Param # 의 계산식은 layer 의 종류와 bias 의 유무로 정해지며, `model.summary()` 의 행은 아래 Table 2 의 다섯 case 로 나뉜다.
 
 Table 2. Cases of Param #
 
@@ -117,7 +118,7 @@ Table 2. Cases of Param #
 | 4     | BatchNormalization          | 기본값             | $4c$                                                | 3     |
 | 5     | Flatten, MaxPooling2D, ReLU | weight 없음        | 0                                                   | 24    |
 
-Rows 는 notebook 01, 02, 03 의 summary 표 일곱 개에서 그 case 에 속하는 행의 수이다. 04 와 05 notebook 에는 summary 표가 없다.
+Rows 는 이 문서가 예로 쓰는 일곱 model (`dense_model`, `conv_model`, `small_cnn`, `lenet5_cifar10`, `alexnet_like`, `vgg11`, `batchnorm`) 의 `model.summary()` 에서 그 case 에 속하는 행의 수이다.
 
 한 행의 Param # 는 아래 차례로 구한다.
 
@@ -149,7 +150,7 @@ P_l = k \times k \times c_{in} \times c_{out}
 \hspace{19em} (6)
 ```
 
-03 notebook 의 `batchnorm` model 이 이 case 이다. 바로 뒤의 BatchNormalization 이 shift $\beta$ 를 더하므로 Conv2D 의 bias 를 쓰지 않는다.
+일곱 model 가운데 `batchnorm` model 의 Conv2D 세 행이 이 case 이다. 바로 뒤의 BatchNormalization 이 shift $\beta$ 를 더하므로 Conv2D 의 bias 를 쓰지 않는다.
 
 ### 5.3 Case 3: Dense
 
@@ -197,7 +198,7 @@ Flatten 은 값의 배열 모양만 바꾸고, MaxPooling2D 는 영역마다 최
 
 ## 6. Worked Example
 
-꼭지 6.1 부터 꼭지 6.4 까지는 Goal 1 의 계산이고, 꼭지 6.5 는 Goal 2 의 계산이다. Table 3 부터 Table 6 까지에는 notebook 에서 Param # 가 0 이 아닌 40 행이 모두 있다.
+꼭지 6.1 부터 꼭지 6.4 까지는 Goal 1 의 계산이고, 꼭지 6.5 는 Goal 2 의 계산이다. Table 3 부터 Table 6 까지에는 일곱 model 에서 Param # 가 0 이 아닌 40 행이 모두 있다.
 
 ### 6.1 Case 1: Conv2D with Bias
 
@@ -220,27 +221,27 @@ Fig 1. Param # of Conv2D, `conv2d_8` of `lenet5_cifar10`
 
 Table 3. Conv2D rows with bias
 
-| #     | Notebook | Model            | Layer       | $k$   | $c_{in}$ | $c_{out}$ | Param #   |
-| :---: | :------: | :--------------: | :---------: | :---: | :------: | :-------: | :-------: |
-| 1     | 01       | `conv_model`     | `conv2d`    | 3     | 1        | 32        | 320       |
-| 2     | 01       | `small_cnn`      | `conv2d_5`  | 3     | 1        | 32        | 320       |
-| 3     | 01       | `small_cnn`      | `conv2d_6`  | 3     | 32       | 32        | 9,248     |
-| 4     | 01       | `small_cnn`      | `conv2d_7`  | 3     | 32       | 32        | 9,248     |
-| 5     | 01       | `lenet5_cifar10` | `conv2d_8`  | 5     | 3        | 6         | 456       |
-| 6     | 01       | `lenet5_cifar10` | `conv2d_9`  | 5     | 6        | 16        | 2,416     |
-| 7     | 02       | `alexnet_like`   | `conv2d`    | 11    | 1        | 48        | 5,856     |
-| 8     | 02       | `alexnet_like`   | `conv2d_1`  | 5     | 48       | 128       | 153,728   |
-| 9     | 02       | `alexnet_like`   | `conv2d_2`  | 3     | 128      | 192       | 221,376   |
-| 10    | 02       | `alexnet_like`   | `conv2d_3`  | 3     | 192      | 192       | 331,968   |
-| 11    | 02       | `alexnet_like`   | `conv2d_4`  | 3     | 192      | 128       | 221,312   |
-| 12    | 02       | `vgg11`          | `conv2d_5`  | 3     | 1        | 64        | 640       |
-| 13    | 02       | `vgg11`          | `conv2d_6`  | 3     | 64       | 128       | 73,856    |
-| 14    | 02       | `vgg11`          | `conv2d_7`  | 3     | 128      | 256       | 295,168   |
-| 15    | 02       | `vgg11`          | `conv2d_8`  | 3     | 256      | 256       | 590,080   |
-| 16    | 02       | `vgg11`          | `conv2d_9`  | 3     | 256      | 512       | 1,180,160 |
-| 17    | 02       | `vgg11`          | `conv2d_10` | 3     | 512      | 512       | 2,359,808 |
-| 18    | 02       | `vgg11`          | `conv2d_11` | 3     | 512      | 512       | 2,359,808 |
-| 19    | 02       | `vgg11`          | `conv2d_12` | 3     | 512      | 512       | 2,359,808 |
+| #     | Model            | Layer       | $k$   | $c_{in}$ | $c_{out}$ | Param #   |
+| :---: | :--------------: | :---------: | :---: | :------: | :-------: | :-------: |
+| 1     | `conv_model`     | `conv2d`    | 3     | 1        | 32        | 320       |
+| 2     | `small_cnn`      | `conv2d_5`  | 3     | 1        | 32        | 320       |
+| 3     | `small_cnn`      | `conv2d_6`  | 3     | 32       | 32        | 9,248     |
+| 4     | `small_cnn`      | `conv2d_7`  | 3     | 32       | 32        | 9,248     |
+| 5     | `lenet5_cifar10` | `conv2d_8`  | 5     | 3        | 6         | 456       |
+| 6     | `lenet5_cifar10` | `conv2d_9`  | 5     | 6        | 16        | 2,416     |
+| 7     | `alexnet_like`   | `conv2d`    | 11    | 1        | 48        | 5,856     |
+| 8     | `alexnet_like`   | `conv2d_1`  | 5     | 48       | 128       | 153,728   |
+| 9     | `alexnet_like`   | `conv2d_2`  | 3     | 128      | 192       | 221,376   |
+| 10    | `alexnet_like`   | `conv2d_3`  | 3     | 192      | 192       | 331,968   |
+| 11    | `alexnet_like`   | `conv2d_4`  | 3     | 192      | 128       | 221,312   |
+| 12    | `vgg11`          | `conv2d_5`  | 3     | 1        | 64        | 640       |
+| 13    | `vgg11`          | `conv2d_6`  | 3     | 64       | 128       | 73,856    |
+| 14    | `vgg11`          | `conv2d_7`  | 3     | 128      | 256       | 295,168   |
+| 15    | `vgg11`          | `conv2d_8`  | 3     | 256      | 256       | 590,080   |
+| 16    | `vgg11`          | `conv2d_9`  | 3     | 256      | 512       | 1,180,160 |
+| 17    | `vgg11`          | `conv2d_10` | 3     | 512      | 512       | 2,359,808 |
+| 18    | `vgg11`          | `conv2d_11` | 3     | 512      | 512       | 2,359,808 |
+| 19    | `vgg11`          | `conv2d_12` | 3     | 512      | 512       | 2,359,808 |
 
 `conv2d_8` 은 color image 를 받으므로 첫 layer 인데도 $c_{in}$ 이 3 이다.
 
@@ -255,11 +256,11 @@ Table 3. Conv2D rows with bias
 
 Table 4. Conv2D rows without bias
 
-| #     | Notebook | Model       | Layer      | $k$   | $c_{in}$ | $c_{out}$ | Param # |
-| :---: | :------: | :---------: | :--------: | :---: | :------: | :-------: | :-----: |
-| 1     | 03       | `batchnorm` | `conv2d`   | 3     | 1        | 64        | 576     |
-| 2     | 03       | `batchnorm` | `conv2d_1` | 3     | 64       | 128       | 73,728  |
-| 3     | 03       | `batchnorm` | `conv2d_2` | 3     | 128      | 256       | 294,912 |
+| #     | Model       | Layer      | $k$   | $c_{in}$ | $c_{out}$ | Param # |
+| :---: | :---------: | :--------: | :---: | :------: | :-------: | :-----: |
+| 1     | `batchnorm` | `conv2d`   | 3     | 1        | 64        | 576     |
+| 2     | `batchnorm` | `conv2d_1` | 3     | 64       | 128       | 73,728  |
+| 3     | `batchnorm` | `conv2d_2` | 3     | 128      | 256       | 294,912 |
 
 `vgg11` 의 `conv2d_6` 은 $k$, $c_{in}$, $c_{out}$ 이 식 (12) 와 같고 bias 만 있어서, 128 개 많은 73,856 이다.
 
@@ -291,23 +292,23 @@ Fig 2. Param # of Dense, `dense_3` of `small_cnn`
 
 Table 5. Dense rows
 
-| #     | Notebook | Model            | Layer     | $n_{in}$ | $n_{out}$ | Param #    |
-| :---: | :------: | :--------------: | :-------: | :------: | :-------: | :--------: |
-| 1     | 01       | `dense_model`    | `dense`   | 784      | 384       | 301,440    |
-| 2     | 01       | `dense_model`    | `dense_1` | 384      | 10        | 3,850      |
-| 3     | 01       | `conv_model`     | `dense_2` | 2,592    | 10        | 25,930     |
-| 4     | 01       | `small_cnn`      | `dense_3` | 288      | 10        | 2,890      |
-| 5     | 01       | `lenet5_cifar10` | `dense_4` | 400      | 120       | 48,120     |
-| 6     | 01       | `lenet5_cifar10` | `dense_5` | 120      | 84        | 10,164     |
-| 7     | 01       | `lenet5_cifar10` | `dense_6` | 84       | 10        | 850        |
-| 8     | 02       | `alexnet_like`   | `dense`   | 128      | 4,096     | 528,384    |
-| 9     | 02       | `alexnet_like`   | `dense_1` | 4,096    | 4,096     | 16,781,312 |
-| 10    | 02       | `alexnet_like`   | `dense_2` | 4,096    | 10        | 40,970     |
-| 11    | 02       | `vgg11`          | `dense_3` | 2,048    | 4,096     | 8,392,704  |
-| 12    | 02       | `vgg11`          | `dense_4` | 4,096    | 4,096     | 16,781,312 |
-| 13    | 02       | `vgg11`          | `dense_5` | 4,096    | 10        | 40,970     |
-| 14    | 03       | `batchnorm`      | `dense`   | 2,304    | 512       | 1,180,160  |
-| 15    | 03       | `batchnorm`      | `dense_1` | 512      | 10        | 5,130      |
+| #     | Model            | Layer     | $n_{in}$ | $n_{out}$ | Param #    |
+| :---: | :--------------: | :-------: | :------: | :-------: | :--------: |
+| 1     | `dense_model`    | `dense`   | 784      | 384       | 301,440    |
+| 2     | `dense_model`    | `dense_1` | 384      | 10        | 3,850      |
+| 3     | `conv_model`     | `dense_2` | 2,592    | 10        | 25,930     |
+| 4     | `small_cnn`      | `dense_3` | 288      | 10        | 2,890      |
+| 5     | `lenet5_cifar10` | `dense_4` | 400      | 120       | 48,120     |
+| 6     | `lenet5_cifar10` | `dense_5` | 120      | 84        | 10,164     |
+| 7     | `lenet5_cifar10` | `dense_6` | 84       | 10        | 850        |
+| 8     | `alexnet_like`   | `dense`   | 128      | 4,096     | 528,384    |
+| 9     | `alexnet_like`   | `dense_1` | 4,096    | 4,096     | 16,781,312 |
+| 10    | `alexnet_like`   | `dense_2` | 4,096    | 10        | 40,970     |
+| 11    | `vgg11`          | `dense_3` | 2,048    | 4,096     | 8,392,704  |
+| 12    | `vgg11`          | `dense_4` | 4,096    | 4,096     | 16,781,312 |
+| 13    | `vgg11`          | `dense_5` | 4,096    | 10        | 40,970     |
+| 14    | `batchnorm`      | `dense`   | 2,304    | 512       | 1,180,160  |
+| 15    | `batchnorm`      | `dense_1` | 512      | 10        | 5,130      |
 
 ### 6.4 Case 4: BatchNormalization
 
@@ -330,11 +331,11 @@ Fig 3. Param # of BatchNormalization, `batch_normalization` of `batchnorm`
 
 Table 6. BatchNormalization rows
 
-| #     | Notebook | Model       | Layer                   | $c$   | Param # | Trainable | Non-trainable |
-| :---: | :------: | :---------: | :---------------------: | :---: | :-----: | :-------: | :-----------: |
-| 1     | 03       | `batchnorm` | `batch_normalization`   | 64    | 256     | 128       | 128           |
-| 2     | 03       | `batchnorm` | `batch_normalization_1` | 128   | 512     | 256       | 256           |
-| 3     | 03       | `batchnorm` | `batch_normalization_2` | 256   | 1,024   | 512       | 512           |
+| #     | Model       | Layer                   | $c$   | Param # | Trainable | Non-trainable |
+| :---: | :---------: | :---------------------: | :---: | :-----: | :-------: | :-----------: |
+| 1     | `batchnorm` | `batch_normalization`   | 64    | 256     | 128       | 128           |
+| 2     | `batchnorm` | `batch_normalization_1` | 128   | 512     | 256       | 256           |
+| 3     | `batchnorm` | `batch_normalization_2` | 256   | 1,024   | 512       | 512           |
 
 ### 6.5 Model Totals
 
@@ -345,7 +346,7 @@ P_{\mathrm{total}} = 369{,}216 + 1{,}792 + 1{,}185{,}290 = 1{,}556{,}298
 \hspace{19em} (16)
 ```
 
-Non-trainable params 는 BatchNormalization 행의 합 1,792 의 절반이다.
+Non-trainable params 는 BatchNormalization 행을 모두 더한 1,792 의 절반이다.
 
 ```math
 P_{\mathrm{non}} = 1{,}792 \div 2 = 896
@@ -361,19 +362,19 @@ P_{\mathrm{train}} = 1{,}556{,}298 - 896 = 1{,}555{,}402
 
 Table 7. Totals of the seven models
 
-| #     | Notebook | Model            | Conv2D    | Dense      | BatchNormalization | Total      | Trainable  | Non-trainable |
-| :---: | :------: | :--------------: | :-------: | :--------: | :----------------: | :--------: | :--------: | :-----------: |
-| 1     | 01       | `dense_model`    | 0         | 305,290    | 0                  | 305,290    | 305,290    | 0             |
-| 2     | 01       | `conv_model`     | 320       | 25,930     | 0                  | 26,250     | 26,250     | 0             |
-| 3     | 01       | `small_cnn`      | 18,816    | 2,890      | 0                  | 21,706     | 21,706     | 0             |
-| 4     | 01       | `lenet5_cifar10` | 2,872     | 59,134     | 0                  | 62,006     | 62,006     | 0             |
-| 5     | 02       | `alexnet_like`   | 934,240   | 17,350,666 | 0                  | 18,284,906 | 18,284,906 | 0             |
-| 6     | 02       | `vgg11`          | 9,219,328 | 25,214,986 | 0                  | 34,434,314 | 34,434,314 | 0             |
-| 7     | 03       | `batchnorm`      | 369,216   | 1,185,290  | 1,792              | 1,556,298  | 1,555,402  | 896           |
+| #     | Model            | Conv2D    | Dense      | BatchNormalization | Total      | Trainable  | Non-trainable |
+| :---: | :--------------: | :-------: | :--------: | :----------------: | :--------: | :--------: | :-----------: |
+| 1     | `dense_model`    | 0         | 305,290    | 0                  | 305,290    | 305,290    | 0             |
+| 2     | `conv_model`     | 320       | 25,930     | 0                  | 26,250     | 26,250     | 0             |
+| 3     | `small_cnn`      | 18,816    | 2,890      | 0                  | 21,706     | 21,706     | 0             |
+| 4     | `lenet5_cifar10` | 2,872     | 59,134     | 0                  | 62,006     | 62,006     | 0             |
+| 5     | `alexnet_like`   | 934,240   | 17,350,666 | 0                  | 18,284,906 | 18,284,906 | 0             |
+| 6     | `vgg11`          | 9,219,328 | 25,214,986 | 0                  | 34,434,314 | 34,434,314 | 0             |
+| 7     | `batchnorm`      | 369,216   | 1,185,290  | 1,792              | 1,556,298  | 1,555,402  | 896           |
 
 BatchNormalization 이 없는 여섯 model 은 Non-trainable params 가 0 이다.
 
-Total params 옆의 괄호 안 값은 weight 가 차지하는 memory 이다. Weight 하나는 float32 로 4 byte 이므로, `batchnorm` model 은 $1{,}556{,}298 \times 4 = 6{,}225{,}192$ byte 이고, 이를 $1024^2$ 으로 나눈 5.94 MB 가 화면에 나온다.
+Total params 옆의 괄호 안 값은 weight 가 차지하는 memory 이다. Weight 하나는 float32 로 4 byte 이므로, `batchnorm` model 은 $1{,}556{,}298 \times 4 = 6{,}225{,}192$ byte 이고, 이를 $1024^2$ 으로 나눈 5.94 MB 가 `model.summary()` 의 Total params 줄에 나온다.
 
 ## 7. Application
 
@@ -392,7 +393,7 @@ Table 8. Effect of layer arguments on Param #
 | BatchNormalization | 기본값                           | (28, 28, 64) | 식 (9) 그대로                              | 256     |
 | BatchNormalization | `scale=False`                    | (28, 28, 64) | $\gamma$ 가 빠져 $3c$ 로 바뀜              | 192     |
 
-`layer.trainable = False` 로 두면 그 layer 의 Param # 는 그대로이고, 모든 원소가 Trainable params 에서 Non-trainable params 로 옮겨 간다. 이때는 Non-trainable params 가 BatchNormalization 행의 합의 절반이라는 계산이 성립하지 않는다.
+`layer.trainable = False` 로 두면 그 layer 의 Param # 는 그대로이고, 모든 원소가 Trainable params 에서 Non-trainable params 로 옮겨 간다. 이때는 Non-trainable params 가 BatchNormalization 행을 모두 더한 값의 절반이라는 계산이 성립하지 않는다.
 
 ## References
 
