@@ -1,5 +1,5 @@
 # Param # of Keras Layers
-Version 4 | Created: 2026-12-12 | Updated: 2026-12-17 00:47 CST
+Version 5 | Created: 2026-12-12 | Updated: 2026-12-17 00:52 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -23,6 +23,10 @@ Version 4 | Created: 2026-12-12 | Updated: 2026-12-17 00:47 CST
     - [B.1 Arguments](#b1-arguments)
     - [B.2 Example](#b2-example)
     - [B.3 Model Types](#b3-model-types)
+- [Appendix C. Keras Layers](#appendix-c-keras-layers)
+    - [C.1 Layer Categories](#c1-layer-categories)
+    - [C.2 Model and Layer Hierarchy](#c2-model-and-layer-hierarchy)
+    - [C.3 Layer Information](#c3-layer-information)
 
 ## 1. Purpose
 
@@ -399,7 +403,7 @@ Table 8. Effect of layer arguments on Param #
 
 `layer.trainable = False` 로 두면 그 layer 의 Param # 는 그대로이고, 모든 원소가 Trainable params 에서 Non-trainable params 로 옮겨 간다. 이때는 Non-trainable params 가 BatchNormalization 행을 모두 더한 값의 절반이라는 계산이 성립하지 않는다.
 
-`model.summary()` 의 인자, 실행 예시, model type 별 출력은 [Appendix B](#appendix-b-modelsummary) 에 있다.
+`model.summary()` 의 인자, 실행 예시, model type 별 출력은 [Appendix B](#appendix-b-modelsummary) 에, Keras layer 의 분류와 layer 정보를 읽는 방법은 [Appendix C](#appendix-c-keras-layers) 에 있다.
 
 ## References
 
@@ -410,7 +414,9 @@ Table 8. Effect of layer arguments on Param #
 <a id="ref-3"></a>
 [3] Keras. [BatchNormalization layer](https://keras.io/api/layers/normalization_layers/batch_normalization/). Keras 3 API documentation.<br>
 <a id="ref-4"></a>
-[4] Keras. [Model class, summary method](https://keras.io/api/models/model/#summary-method). Keras 3 API documentation.
+[4] Keras. [Model class, summary method](https://keras.io/api/models/model/#summary-method). Keras 3 API documentation.<br>
+<a id="ref-5"></a>
+[5] Keras. [Layers API](https://keras.io/api/layers/). Keras 3 API documentation.
 
 ---
 
@@ -437,7 +443,7 @@ Table 8. Effect of layer arguments on Param #
 
 ### B.1 Arguments
 
-`model.summary()` 의 인자는 아래 Table 9 의 여섯 개이며, 모두 기본값이 있다 [[4](#ref-4)].
+Keras 의 `model.summary()` 의 인자는 아래 Table 9 의 여섯 개이며, 모두 기본값이 있다 [[4](#ref-4)].
 
 Table 9. Arguments of Model.summary
 
@@ -657,3 +663,121 @@ Model: "subclassed_example"
 - 실행 뒤의 144 와 17 은 식 (7) 로 구한 $8 \times 16 + 16$ 과 $16 \times 1 + 1$ 이다.
 - Output Shape 의 첫 값은 `None` 대신 넣은 값의 batch 크기 1 이다. Subclassed model 에는 `keras.Input` 이 없어, Keras 가 실제로 받은 shape 을 보인다.
 
+## Appendix C. Keras Layers
+
+### C.1 Layer Categories
+
+Keras 3 의 Layers API 문서는 `keras.layers` 의 layer 를 기능에 따라 아래 Table 11 의 12 개 category 로 나눈다 [[5](#ref-5)].
+
+Table 11. Keras layer categories
+
+| Category         | Layer                                                                                                            | Function                          |
+| :--------------: | :--------------------------------------------------------------------------------------------------------------: | :-------------------------------: |
+| Core             | Dense,<br>Embedding,<br>Lambda,<br>Masking,<br>EinsumDense,<br>Identity                                          | 기본 연산과 feature 변환          |
+| Convolution      | Conv1D,<br>Conv2D,<br>Conv3D,<br>SeparableConv2D,<br>DepthwiseConv2D,<br>Conv2DTranspose                         | 공간에서 국소 pattern 학습        |
+| Pooling          | MaxPooling2D,<br>AveragePooling2D,<br>GlobalMaxPooling2D,<br>GlobalAveragePooling2D,<br>AdaptiveAveragePooling2D | feature map 의 크기 축소          |
+| Recurrent        | SimpleRNN,<br>LSTM,<br>GRU,<br>ConvLSTM2D,<br>Bidirectional,<br>TimeDistributed                                  | 순서가 있는 data 의 pattern 학습  |
+| Preprocessing    | Normalization,<br>Rescaling,<br>Discretization,<br>TextVectorization,<br>StringLookup,<br>CategoryEncoding       | data 전처리                       |
+| Normalization    | BatchNormalization,<br>LayerNormalization,<br>GroupNormalization,<br>UnitNormalization,<br>RMSNormalization      | 출력값의 normalization            |
+| Regularization   | Dropout,<br>SpatialDropout2D,<br>GaussianDropout,<br>GaussianNoise,<br>AlphaDropout                              | overfitting 방지                  |
+| Attention        | Attention,<br>MultiHeadAttention,<br>AdditiveAttention,<br>GroupedQueryAttention                                 | 위치 사이의 관계 학습             |
+| Reshaping        | Reshape,<br>Flatten,<br>RepeatVector,<br>Permute,<br>Cropping2D,<br>UpSampling2D,<br>ZeroPadding2D               | tensor 의 shape 변환              |
+| Merging          | Concatenate,<br>Add,<br>Subtract,<br>Multiply,<br>Average,<br>Maximum,<br>Minimum,<br>Dot                        | 여러 tensor 의 결합               |
+| Activation       | ReLU,<br>LeakyReLU,<br>PReLU,<br>ELU,<br>Softmax                                                                 | activation 함수 적용              |
+| Backend-specific | TorchModuleWrapper,<br>TFSMLayer,<br>JaxLayer,<br>FlaxLayer                                                      | backend 별 model 을 layer 로 사용 |
+
+- Layer 열에는 category 마다 대표 layer 만 적었으며, 모든 이름이 Keras 3.16.0 의 `keras.layers` 에 있다.
+- 이름이 2D 로 끝나는 Pooling, Recurrent, Regularization, Reshaping 의 layer 에는 1D 와 3D 판도 있다 (예: `MaxPooling1D`, `MaxPooling3D`).
+- Keras 3.16.0 source 의 `keras/src/layers/` 아래 folder 11 개가 Backend-specific 을 뺀 11 개 category 와 하나씩 대응한다. Backend-specific 의 네 layer 는 `keras/src/utils/` 와 `keras/src/export/` 에 있다.
+- 이 문서의 layer 는 Conv2D 가 Convolution, Dense 가 Core, BatchNormalization 이 Normalization, MaxPooling2D 가 Pooling, Flatten 이 Reshaping, ReLU 가 Activation, Concatenate 가 Merging 에 든다.
+
+### C.2 Model and Layer Hierarchy
+
+Model 의 세 type 과 그 model 이 가진 layer 의 관계를 그리면 아래 Fig 5 이다.
+
+```text
+                          keras.Model
+                               |
+          +--------------------+--------------------+
+          |                    |                    |
+     Sequential            Functional           Subclassed
+          |                    |                    |
+          +--------------------+--------------------+
+                               |  model.layers
+                               v
+                          keras.layers
+                               |
+   +---------+---------+-------+-------+-----------+---------+
+   |         |         |               |           |         |
+ Dense    Conv2D      LSTM         Attention    Dropout    Others
+```
+
+Fig 5. Model types and the layers they hold
+
+- 위 단은 class 의 상속 관계이다. `keras.Sequential` 과 Functional model 의 class 는 `keras.Model` 을 상속하고, Subclassed model 은 사용자가 `keras.Model` 을 상속해 만든 class 이다.
+- 아래 단은 model 이 layer 를 가진 관계이며, model 이 가진 layer 는 `model.layers` 로 읽는다.
+- `keras.Model` 도 `keras.layers.Layer` 를 상속하므로, model 하나를 다른 model 의 layer 로 넣을 수 있다. Table 9 의 `expand_nested` 는 이렇게 넣은 model 의 layer 를 보일지를 정한다.
+
+### C.3 Layer Information
+
+Model 과 layer 의 정보는 아래 Table 12 의 method 와 attribute 로 읽는다.
+
+Table 12. Methods and attributes for layer information
+
+| Method or Attribute    | Information                      |
+| :--------------------: | :------------------------------: |
+| `model.summary()`      | model 전체 구조의 요약           |
+| `model.layers`         | model 이 가진 layer 의 list      |
+| `layer.name`           | layer 의 이름                    |
+| `type(layer).__name__` | layer 의 class 이름              |
+| `layer.get_config()`   | layer 를 만든 인자의 dict        |
+| `layer.get_weights()`  | layer 가 가진 weight 배열의 list |
+| `layer.count_params()` | layer 의 Param #                 |
+| `model.get_config()`   | model 구성의 dict                |
+
+아래 code 는 [B.2](#b2-example) 의 `example` model 에서 Table 12 의 method 와 attribute 를 부른다.
+
+```python
+# Python
+import keras
+from keras import layers
+
+model = keras.Sequential(
+    [
+        keras.Input(shape=(28, 28, 1)),
+        layers.Conv2D(32, 3, use_bias=False),
+        layers.BatchNormalization(),
+        layers.ReLU(),
+        layers.MaxPooling2D(2),
+        layers.Flatten(),
+        layers.Dense(10),
+    ],
+    name="example",
+)
+
+for layer in model.layers:
+    print(layer.name, type(layer).__name__, layer.count_params())
+
+dense = model.layers[-1]
+print(dense.get_config()["units"], dense.get_config()["use_bias"])
+print([weight.shape for weight in dense.get_weights()])
+print(len(model.get_config()["layers"]))
+```
+
+출력은 아래이다.
+
+```text
+conv2d Conv2D 288
+batch_normalization BatchNormalization 128
+re_lu ReLU 0
+max_pooling2d MaxPooling2D 0
+flatten Flatten 0
+dense Dense 54090
+10 True
+[(5408, 10), (10,)]
+7
+```
+
+- `count_params()` 의 288, 128, 0, 0, 0, 54090 은 B.2 의 `model.summary()` 에 나온 Param # 와 같다.
+- `dense` 의 `get_weights()` 는 shape 이 (5408, 10) 인 kernel 과 (10,) 인 bias 이며, 두 배열의 원소 수가 식 (7) 의 $n_{in} \times n_{out}$ 과 $n_{out}$ 이다.
+- `model.get_config()` 의 layer 는 7 개이며, `model.layers` 의 6 개에 `keras.Input` 이 만든 `InputLayer` 하나가 더해진 수이다.
