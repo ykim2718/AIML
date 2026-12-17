@@ -1,5 +1,5 @@
 # Param # of Keras Layers
-Version 6 | Created: 2026-12-12 | Updated: 2026-12-17 00:56 CST
+Version 7 | Created: 2026-12-12 | Updated: 2026-12-17 01:00 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -11,12 +11,14 @@ Version 6 | Created: 2026-12-12 | Updated: 2026-12-17 00:56 CST
     - [5.3 Case 3: Dense](#53-case-3-dense)
     - [5.4 Case 4: BatchNormalization](#54-case-4-batchnormalization)
     - [5.5 Case 5: Layers without Weights](#55-case-5-layers-without-weights)
+    - [5.6 Other Layers in keras.layers](#56-other-layers-in-keraslayers)
 - [6. Worked Example](#6-worked-example)
     - [6.1 Case 1: Conv2D with Bias](#61-case-1-conv2d-with-bias)
     - [6.2 Case 2: Conv2D without Bias](#62-case-2-conv2d-without-bias)
     - [6.3 Case 3: Dense](#63-case-3-dense)
     - [6.4 Case 4: BatchNormalization](#64-case-4-batchnormalization)
     - [6.5 Model Totals](#65-model-totals)
+    - [6.6 Other Layers](#66-other-layers)
 - [7. Application](#7-application)
 - [Appendix A. Terminology](#appendix-a-terminology)
 - [Appendix B. Model.summary](#appendix-b-modelsummary)
@@ -38,11 +40,10 @@ Version 6 | Created: 2026-12-12 | Updated: 2026-12-17 00:56 CST
 
 1. `model.summary()` 의 한 행이 어느 case 인지 가리고, 그 행의 Param # 를 손으로 구한다.
 2. 표 아래에 나오는 Total params, Trainable params, Non-trainable params 를 손으로 구한다.
+3. `keras.layers` 에 나오는 layer 의 Param # 를 손으로 계산한다.
 
-**Non-Goal**:
-
-- Weight 를 가진 layer 가운데 Conv2D, Dense, BatchNormalization 이 아닌 layer (LayerNormalization, LSTM) 의 식은 다루지 않는다.
-- Output Shape 를 구하는 방법은 다루지 않는다.
+**Non-Goal**:<br>
+Output Shape 를 구하는 방법은 다루지 않는다.
 
 ## 2. Summary
 
@@ -50,6 +51,7 @@ Version 6 | Created: 2026-12-12 | Updated: 2026-12-17 00:56 CST
     - Conv2D 는 bias 가 있으면 $k \times k \times c_{in} \times c_{out} + c_{out}$ 이고, bias 가 없으면 뒤의 $c_{out}$ 이 빠진다.
     - Dense 는 $n_{in} \times n_{out} + n_{out}$ 이고, BatchNormalization 은 $4c$ 이며, weight 가 없는 layer 는 0 이다.
 2. Total params 는 모든 행의 합이고, Non-trainable params 는 BatchNormalization 행을 모두 더한 값의 절반이며, Trainable params 는 그 둘의 차이다.
+3. `keras.layers` 의 다른 layer 도 Param # 는 weight 배열의 원소 수를 더한 값이며, Pooling, Regularization, Reshaping, Merging 의 layer 는 weight 가 없어 0 이다.
 
 ## 3. Notations and Assumptions
 
@@ -57,28 +59,37 @@ Version 6 | Created: 2026-12-12 | Updated: 2026-12-17 00:56 CST
 
 Table 1. Notations
 
-| Symbol          | Meaning                                        | Shape           | Assumption                                                                |
-| :-------------: | :--------------------------------------------: | :-------------: | :-----------------------------------------------------------------------: |
-| $v$             | layer 가 가진 weight 배열 하나                 | $d$ 차원 배열   | kernel, bias, $\gamma$, $\beta$, moving mean, moving variance 가운데 하나 |
-| $d$             | 배열 $v$ 의 축의 개수                          | scalar          | 양의 정수                                                                 |
-| $s_j$           | 배열 $v$ 의 $j$ 번째 축의 크기                 | scalar          | 양의 정수                                                                 |
-| $\mathcal{V}_l$ | $l$ 번째 layer 가 가진 배열의 집합             | 집합            | weight 가 없는 layer 는 공집합                                            |
-| $L$             | model 에 있는 layer 의 개수                    | scalar          | 양의 정수                                                                 |
-| $k$             | filter 의 높이와 너비                          | scalar          | 높이와 너비가 같음                                                        |
-| $c_{in}$        | Conv2D 에 들어가는 channel 의 개수             | scalar          | 앞 행 Output Shape 의 마지막 값                                           |
-| $c_{out}$       | Conv2D 가 가진 filter 의 개수                  | scalar          | 그 행 Output Shape 의 마지막 값                                           |
-| $n_{in}$        | Dense 에 들어가는 값의 개수                    | scalar          | 앞 행 Output Shape 의 마지막 값                                           |
-| $n_{out}$       | Dense 가 가진 unit 의 개수                     | scalar          | 그 행 Output Shape 의 마지막 값                                           |
-| $c$             | BatchNormalization 에 들어가는 channel 의 개수 | scalar          | 그 행 Output Shape 의 마지막 값                                           |
-| $\gamma$        | BatchNormalization 이 학습하는 scale           | $c$ 차원 vector | 학습하는 배열                                                             |
-| $\beta$         | BatchNormalization 이 학습하는 shift           | $c$ 차원 vector | 학습하는 배열                                                             |
-| $H$, $W$        | Flatten 에 들어가는 feature map 의 높이와 너비 | scalar          | 앞 행 Output Shape 의 첫째와 둘째 값                                      |
+| Symbol              | Meaning                                                         | Shape           | Assumption                                                                |
+| :-----------------: | :-------------------------------------------------------------: | :-------------: | :-----------------------------------------------------------------------: |
+| $v$                 | layer 가 가진 weight 배열 하나                                  | $d$ 차원 배열   | kernel, bias, $\gamma$, $\beta$, moving mean, moving variance 가운데 하나 |
+| $d$                 | 배열 $v$ 의 축의 개수                                           | scalar          | 양의 정수                                                                 |
+| $s_j$               | 배열 $v$ 의 $j$ 번째 축의 크기                                  | scalar          | 양의 정수                                                                 |
+| $\mathcal{V}_l$     | $l$ 번째 layer 가 가진 배열의 집합                              | 집합            | weight 가 없는 layer 는 공집합                                            |
+| $L$                 | model 에 있는 layer 의 개수                                     | scalar          | 양의 정수                                                                 |
+| $k$                 | filter 의 높이와 너비                                           | scalar          | 높이와 너비가 같음                                                        |
+| $c_{in}$            | convolution layer 에 들어가는 channel 의 개수                   | scalar          | 앞 행 Output Shape 의 마지막 값                                           |
+| $c_{out}$           | convolution layer 가 가진 filter 의 개수                        | scalar          | 그 행 Output Shape 의 마지막 값                                           |
+| $n_{in}$            | Dense 나 recurrent layer 에 들어가는 값의 마지막 축 크기        | scalar          | 앞 행 Output Shape 의 마지막 값                                           |
+| $n_{out}$           | Dense 가 가진 unit 의 개수                                      | scalar          | 그 행 Output Shape 의 마지막 값                                           |
+| $c$                 | normalization layer 나 PReLU 에 들어가는 channel 의 개수        | scalar          | 그 행 Output Shape 의 마지막 값                                           |
+| $\gamma$            | BatchNormalization 이 학습하는 scale                            | $c$ 차원 vector | 학습하는 배열                                                             |
+| $\beta$             | BatchNormalization 이 학습하는 shift                            | $c$ 차원 vector | 학습하는 배열                                                             |
+| $H$, $W$            | feature map 의 높이와 너비                                      | scalar          | Output Shape 의 첫째와 둘째 값                                            |
+| $m$                 | SeparableConv2D 와 DepthwiseConv2D 의 `depth_multiplier`        | scalar          | 기본값 1                                                                  |
+| $u$                 | recurrent layer 의 unit 의 개수 (`units`)                       | scalar          | 양의 정수                                                                 |
+| $V$                 | Embedding 이 받는 정수의 가짓수 (`input_dim`)                   | scalar          | 양의 정수                                                                 |
+| $D$                 | Embedding 이 내보내는 vector 의 크기 (`output_dim`)             | scalar          | 양의 정수                                                                 |
+| $n_q$, $n_k$, $n_v$ | attention layer 에 들어가는 query, key, value 의 마지막 축 크기 | scalar          | key 가 없으면 $n_k = n_v$                                                 |
+| $h$                 | MultiHeadAttention 의 head 의 개수 (`num_heads`)                | scalar          | 양의 정수                                                                 |
+| $d_k$, $d_v$        | MultiHeadAttention 의 head 하나의 key 와 value 의 크기          | scalar          | `value_dim` 이 없으면 $d_v = d_k$                                         |
+| $h_q$, $h_{kv}$     | GroupedQueryAttention 의 query head 와 key-value head 의 개수   | scalar          | $h_q$ 는 $h_{kv}$ 의 배수                                                 |
+| $d_h$               | GroupedQueryAttention 의 head 하나의 크기 (`head_dim`)          | scalar          | 양의 정수                                                                 |
 
 수식에 쓰는 특수 기호의 읽는 법은 [Appendix A](#appendix-a-terminology) 에 있다.
 
 문서의 식이 성립하는 가정은 아래이다.
 
-- Conv2D 는 `groups=1` 이다.
+- Convolution layer 는 `groups=1` 이다.
 - BatchNormalization 은 `center=True`, `scale=True` 이다.
 - 모든 layer 는 `trainable=True` 이다.
 
@@ -204,9 +215,55 @@ P_l = 0
 
 Flatten 은 값의 배열 모양만 바꾸고, MaxPooling2D 는 영역마다 최댓값을 고르며, ReLU 는 음수를 0 으로 바꾼다. 세 계산에는 학습할 값이 없다. Dropout 과 [B.3](#b3-model-types) 의 InputLayer, Concatenate 도 weight 배열이 없어 Param # 가 0 이다.
 
+### 5.6 Other Layers in keras.layers
+
+[Appendix C](#appendix-c-keras-layers) 의 Table 13 에 있는 다른 layer 도 Param # 는 식 (2) 대로 weight 배열의 원소 수를 더한 값이며, layer 마다 아래 Table 3 의 식이 된다.
+
+Table 3. Param # of other layers in keras.layers
+
+| Layer                           | Category       | Param #                                                                               |
+| :-----------------------------: | :------------: | :-----------------------------------------------------------------------------------: |
+| Embedding                       | Core           | $V \times D$                                                                          |
+| EinsumDense                     | Core           | kernel 과 bias 의 원소 수를 식 (2) 로 더한 값                                         |
+| Lambda,<br>Masking,<br>Identity | Core           | 0                                                                                     |
+| Conv1D                          | Convolution    | $k \times c_{in} \times c_{out} + c_{out}$                                            |
+| Conv3D                          | Convolution    | $k^3 \times c_{in} \times c_{out} + c_{out}$                                          |
+| SeparableConv2D                 | Convolution    | $k^2 \times c_{in} \times m + c_{in} \times m \times c_{out} + c_{out}$               |
+| DepthwiseConv2D                 | Convolution    | $k^2 \times c_{in} \times m + c_{in} \times m$                                        |
+| Conv2DTranspose                 | Convolution    | $k^2 \times c_{out} \times c_{in} + c_{out}$                                          |
+| 모든 layer                      | Pooling        | 0                                                                                     |
+| SimpleRNN                       | Recurrent      | $n_{in} \times u + u^2 + u$                                                           |
+| LSTM                            | Recurrent      | $4 (n_{in} \times u + u^2 + u)$                                                       |
+| GRU                             | Recurrent      | $3 (n_{in} \times u + u^2 + 2u)$                                                      |
+| ConvLSTM2D                      | Recurrent      | $4 (k^2 \times c_{in} \times c_{out} + k^2 \times c_{out}^2 + c_{out})$               |
+| Bidirectional                   | Recurrent      | 감싼 layer 의 Param # 를 2 배 한 값                                                   |
+| TimeDistributed                 | Recurrent      | 감싼 layer 의 Param #                                                                 |
+| Normalization                   | Preprocessing  | $2c + 1$                                                                              |
+| Normalization 을 뺀 layer       | Preprocessing  | 0                                                                                     |
+| LayerNormalization              | Normalization  | $2c$                                                                                  |
+| GroupNormalization              | Normalization  | $2c$                                                                                  |
+| RMSNormalization                | Normalization  | $c$                                                                                   |
+| UnitNormalization               | Normalization  | 0                                                                                     |
+| 모든 layer                      | Regularization | 0                                                                                     |
+| Attention                       | Attention      | 0                                                                                     |
+| AdditiveAttention               | Attention      | $n_q$                                                                                 |
+| MultiHeadAttention              | Attention      | $(n_q + 1) h d_k + (n_k + 1) h d_k + (n_v + 1) h d_v + h d_v n_q + n_q$               |
+| GroupedQueryAttention           | Attention      | $(n_q + 1) h_q d_h + (n_k + 1) h_{kv} d_h + (n_v + 1) h_{kv} d_h + h_q d_h n_q + n_q$ |
+| 모든 layer                      | Reshaping      | 0                                                                                     |
+| 모든 layer                      | Merging        | 0                                                                                     |
+| PReLU                           | Activation     | $H \times W \times c$                                                                 |
+| PReLU 를 뺀 layer               | Activation     | 0                                                                                     |
+
+- 식은 Keras 3.16.0 에서 layer 마다 인자를 정해 `count_params()` 로 구한 값과 견주어 확인했다. Layer 의 인자는 기본값이며. 특히 `use_bias=True`, GRU 의 `reset_after=True`, PReLU 의 `shared_axes=None`, AdditiveAttention 의 `use_scale=True` 이다.
+- LSTM 은 SimpleRNN 과 같은 모양의 kernel, recurrent kernel, bias 를 gate 4 개만큼 가져 4 배가 된다. GRU 는 gate 가 3 개이고, `reset_after=True` 이면 bias 가 gate 마다 $2u$ 개이다.
+- Normalization 의 $2c + 1$ 은 channel 마다의 평균과 분산 $2c$ 개와 표본 수 1 개이며, 모두 Non-trainable params 에 든다.
+- MultiHeadAttention 의 다섯 항은 query, key, value 의 kernel 과 bias, output 의 kernel, output 의 bias 이다. GroupedQueryAttention 은 key 와 value 의 head 수가 $h_{kv}$ 이다.
+- PReLU 의 식은 입력 shape 이 (None, $H$, $W$, $c$) 일 때이며, 입력의 원소마다 기울기 하나를 가진다.
+- Backend-specific layer 는 감싼 model 의 weight 를 그대로 가지므로, Param # 는 layer 의 인자가 아니라 감싼 model 이 정한다.
+
 ## 6. Worked Example
 
-꼭지 6.1 부터 꼭지 6.4 까지는 Goal 1 의 계산이고, 꼭지 6.5 는 Goal 2 의 계산이다. Table 3 부터 Table 6 까지에는 일곱 model 에서 Param # 가 0 이 아닌 40 행이 모두 있다.
+꼭지 6.1 부터 꼭지 6.4 까지는 Goal 1 의 계산이고, 꼭지 6.5 는 Goal 2, 꼭지 6.6 은 Goal 3 의 계산이다. Table 4 부터 Table 7 까지에는 일곱 model 에서 Param # 가 0 이 아닌 40 행이 모두 있다.
 
 ### 6.1 Case 1: Conv2D with Bias
 
@@ -227,7 +284,7 @@ Fig 1. Param # of Conv2D, `conv2d_8` of `lenet5_cifar10`
 - 주황 칸 하나가 bias 하나이다. Filter 마다 하나씩 있으므로 6 칸이고, 모두 더하면 456 이다.
 - `use_bias=False` 이면 주황 칸이 없으므로, 파란 칸의 수가 Param # 이다.
 
-Table 3. Conv2D rows with bias
+Table 4. Conv2D rows with bias
 
 | #     | Model            | Layer       | $k$   | $c_{in}$ | $c_{out}$ | Param #   |
 | :---: | :--------------: | :---------: | :---: | :------: | :-------: | :-------: |
@@ -262,7 +319,7 @@ Table 3. Conv2D rows with bias
 \hspace{19em} (12)
 ```
 
-Table 4. Conv2D rows without bias
+Table 5. Conv2D rows without bias
 
 | #     | Model       | Layer      | $k$   | $c_{in}$ | $c_{out}$ | Param # |
 | :---: | :---------: | :--------: | :---: | :------: | :-------: | :-----: |
@@ -298,7 +355,7 @@ Fig 2. Param # of Dense, `dense_3` of `small_cnn`
 - 왼쪽에서 주황 칸 하나가 bias 하나이다. Unit 마다 하나씩 있으므로 10 칸이다.
 - 오른쪽은 같은 weight 를 배열로 그린 것이다. Kernel 은 288 행 10 열이고 bias 는 10 칸이므로, 모두 더하면 2,890 이다.
 
-Table 5. Dense rows
+Table 6. Dense rows
 
 | #     | Model            | Layer     | $n_{in}$ | $n_{out}$ | Param #    |
 | :---: | :--------------: | :-------: | :------: | :-------: | :--------: |
@@ -337,7 +394,7 @@ Fig 3. Param # of BatchNormalization, `batch_normalization` of `batchnorm`
 - 파란 두 배열 $\gamma$ 와 $\beta$ 의 128 칸은 Trainable params 에 든다.
 - 회색 두 배열 moving mean 과 moving variance 의 128 칸은 Non-trainable params 에 든다.
 
-Table 6. BatchNormalization rows
+Table 7. BatchNormalization rows
 
 | #     | Model       | Layer                   | $c$   | Param # | Trainable | Non-trainable |
 | :---: | :---------: | :---------------------: | :---: | :-----: | :-------: | :-----------: |
@@ -368,7 +425,7 @@ P_{\mathrm{train}} = 1{,}556{,}298 - 896 = 1{,}555{,}402
 \hspace{19em} (18)
 ```
 
-Table 7. Totals of the seven models
+Table 8. Totals of the seven models
 
 | #     | Model            | Conv2D    | Dense      | BatchNormalization | Total      | Trainable  | Non-trainable |
 | :---: | :--------------: | :-------: | :--------: | :----------------: | :--------: | :--------: | :-----------: |
@@ -384,11 +441,48 @@ BatchNormalization 이 없는 여섯 model 은 Non-trainable params 가 0 이다
 
 `model.summary()` 의 Total params 옆 괄호 안 값 ([B.2](#b2-example) 의 출력) 은 weight 가 차지하는 memory 이다. Weight 하나는 float32 로 4 byte 이므로, `batchnorm` model 은 $1{,}556{,}298 \times 4 = 6{,}225{,}192$ byte 이고, 이를 $1024^2$ 으로 나눈 5.94 MB 가 그 괄호 안에 나온다.
 
+### 6.6 Other Layers
+
+이 꼭지는 Goal 3 의 계산이다. LSTM 에 shape 이 (None, 5, 8) 인 입력을 주고 `units=16` 으로 두면, $n_{in} = 8$, $u = 16$ 을 Table 3 의 식에 넣는다.
+
+```math
+4 (8 \times 16 + 16^2 + 16) = 4 \times 400 = 1{,}600
+\hspace{19em} (19)
+```
+
+MultiHeadAttention 에 query 와 value 로 shape 이 (None, 5, 16) 인 입력을 주고 `num_heads=4`, `key_dim=8` 로 두면, $n_q = n_k = n_v = 16$, $h = 4$, $d_k = d_v = 8$ 을 Table 3 의 식에 넣는다.
+
+```math
+3 \times (16 + 1) \times 4 \times 8 + 4 \times 8 \times 16 + 16 = 1{,}632 + 528 = 2{,}160
+\hspace{19em} (20)
+```
+
+같은 방법으로 구한 값은 아래 Table 9 이며, 모두 Keras 3.16.0 의 `count_params()` 값과 같다.
+
+Table 9. Param # of other layers, worked values
+
+| Layer                 | Argument                                               | Input Shape | Param # |
+| :-------------------: | :----------------------------------------------------: | :---------: | :-----: |
+| Embedding             | `input_dim=1000, output_dim=64`                        | (10,)       | 64,000  |
+| Conv1D                | `filters=16, kernel_size=3`                            | (20, 8)     | 400     |
+| SeparableConv2D       | `filters=16, kernel_size=3`                            | (10, 10, 8) | 216     |
+| DepthwiseConv2D       | `kernel_size=3`                                        | (10, 10, 8) | 80      |
+| SimpleRNN             | `units=16`                                             | (5, 8)      | 400     |
+| LSTM                  | `units=16`                                             | (5, 8)      | 1,600   |
+| GRU                   | `units=16`                                             | (5, 8)      | 1,248   |
+| Bidirectional         | `LSTM(16)` 을 감쌈                                     | (5, 8)      | 3,200   |
+| Normalization         | 기본값                                                 | (16,)       | 33      |
+| LayerNormalization    | 기본값                                                 | (10, 16)    | 32      |
+| RMSNormalization      | 기본값                                                 | (10, 16)    | 16      |
+| MultiHeadAttention    | `num_heads=4, key_dim=8`                               | (5, 16)     | 2,160   |
+| GroupedQueryAttention | `head_dim=8, num_query_heads=4, num_key_value_heads=2` | (5, 16)     | 1,616   |
+| PReLU                 | 기본값                                                 | (5, 5, 16)  | 400     |
+
 ## 7. Application
 
-Layer 의 인자를 바꾸면 아래 Table 8 처럼 식이 바뀌거나 그대로이다. 값은 Keras 3.16.0 에서 layer 를 만들어 `count_params()` 로 확인했다.
+Layer 의 인자를 바꾸면 아래 Table 10 처럼 식이 바뀌거나 그대로이다. 값은 Keras 3.16.0 에서 layer 를 만들어 `count_params()` 로 확인했다.
 
-Table 8. Effect of layer arguments on Param #
+Table 10. Effect of layer arguments on Param #
 
 | Layer              | Argument                         | Input Shape  | Effect                                     | Param # |
 | :----------------: | :------------------------------: | :----------: | :----------------------------------------: | :-----: |
@@ -431,10 +525,14 @@ Table 8. Effect of layer arguments on Param #
 - **feature map**: Conv2D 의 filter 하나를 입력 전체에 적용해 얻은 2 차원 출력
 - **filter**: 입력 위를 옮겨 다니며 곱하는 weight 묶음 하나
 - **forward pass**: 입력에서 layer 를 차례로 계산해 출력을 얻는 계산
+- **gate**: LSTM 과 GRU 가 값을 얼마나 남기고 더할지를 정하는 계산 하나. Gate 마다 kernel, recurrent kernel, bias 를 따로 가진다
+- **head**: MultiHeadAttention 과 GroupedQueryAttention 이 query, key, value 를 나누어 따로 계산하는 단위 하나
 - **kernel**: Conv2D 나 Dense 가 입력에 곱하는 weight 전체를 담은 배열
 - **moving mean**: BatchNormalization 이 training 중 batch 의 평균을 지수 이동 평균으로 모은 값
 - **moving variance**: BatchNormalization 이 training 중 batch 의 분산을 지수 이동 평균으로 모은 값
 - **overfitting**: training data 에서는 오차가 작지만 새 data 에서는 오차가 커지는 현상
+- **query, key, value**: attention layer 가 받는 세 입력. Query 와 key 로 가중치를 구하고, 그 가중치로 value 를 더한다
+- **recurrent kernel**: recurrent layer 가 앞 시점의 출력에 곱하는 weight 배열
 - **skip connection**: 한 layer 의 출력을 중간 layer 를 건너 뒤 layer 에 더하거나 이어 붙이는 연결
 - **tensor**: Keras 의 layer 가 주고받는 다차원 배열
 - **unit**: Dense 의 출력값 하나를 계산하는 단위
@@ -451,9 +549,9 @@ Table 8. Effect of layer arguments on Param #
 
 ### B.1 Arguments
 
-Keras 의 `model.summary()` 의 인자는 아래 Table 9 의 여섯 개이며, 모두 기본값이 있다 [[4](#ref-4)].
+Keras 의 `model.summary()` 의 인자는 아래 Table 11 의 여섯 개이며, 모두 기본값이 있다 [[4](#ref-4)].
 
-Table 9. Arguments of Model.summary
+Table 11. Arguments of Model.summary
 
 | Argument         | Default | Meaning                                                                           |
 | :--------------: | :-----: | :-------------------------------------------------------------------------------: |
@@ -544,9 +642,9 @@ Model: "example"
 
 ### B.3 Model Types
 
-Keras 의 model 은 만드는 방법에 따라 아래 Table 10 의 세 type 으로 나뉜다 [[4](#ref-4)].
+Keras 의 model 은 만드는 방법에 따라 아래 Table 12 의 세 type 으로 나뉜다 [[4](#ref-4)].
 
-Table 10. Keras model types
+Table 12. Keras model types
 
 | Model Type | Definition                                              | Feature                                                          |
 | :--------: | :-----------------------------------------------------: | :--------------------------------------------------------------: |
@@ -675,9 +773,9 @@ Model: "subclassed_example"
 
 ### C.1 Layer Categories
 
-Keras 3 의 Layers API 문서는 `keras.layers` 의 layer 를 기능에 따라 아래 Table 11 의 12 개 category 로 나눈다 [[5](#ref-5)].
+Keras 3 의 Layers API 문서는 `keras.layers` 의 layer 를 기능에 따라 아래 Table 13 의 12 개 category 로 나눈다 [[5](#ref-5)].
 
-Table 11. Keras layer categories
+Table 13. Keras layer categories
 
 | Category         | Layer                                                                                                            | Function                          |
 | :--------------: | :--------------------------------------------------------------------------------------------------------------: | :-------------------------------: |
@@ -724,13 +822,13 @@ Fig 5. Model types and the layers they hold
 
 - 위 단은 class 의 상속 관계이다. `keras.Sequential` 과 Functional model 의 class 는 `keras.Model` 을 상속하고, Subclassed model 은 사용자가 `keras.Model` 을 상속해 만든 class 이다.
 - 아래 단은 model 이 layer 를 가진 관계이며, model 이 가진 layer 는 `model.layers` 로 읽는다.
-- `keras.Model` 도 `keras.layers.Layer` 를 상속하므로, model 하나를 다른 model 의 layer 로 넣을 수 있다. Table 9 의 `expand_nested` 는 이렇게 넣은 model 의 layer 를 보일지를 정한다.
+- `keras.Model` 도 `keras.layers.Layer` 를 상속하므로, model 하나를 다른 model 의 layer 로 넣을 수 있다. Table 11 의 `expand_nested` 는 이렇게 넣은 model 의 layer 를 보일지를 정한다.
 
 ### C.3 Layer Information
 
-Model 과 layer 의 정보는 아래 Table 12 의 method 와 attribute 로 읽는다.
+Model 과 layer 의 정보는 아래 Table 14 의 method 와 attribute 로 읽는다.
 
-Table 12. Methods and attributes for layer information
+Table 14. Methods and attributes for layer information
 
 | Method or Attribute    | Information                      |
 | :--------------------: | :------------------------------: |
@@ -743,7 +841,7 @@ Table 12. Methods and attributes for layer information
 | `layer.count_params()` | layer 의 Param #                 |
 | `model.get_config()`   | model 구성의 dict                |
 
-아래 code 는 [B.2](#b2-example) 의 `example` model 에서 Table 12 의 method 와 attribute 를 부른다.
+아래 code 는 [B.2](#b2-example) 의 `example` model 에서 Table 14 의 method 와 attribute 를 부른다.
 
 ```python
 # Python
