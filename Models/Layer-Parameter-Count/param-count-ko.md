@@ -1,5 +1,5 @@
 # Param # of Keras Layers
-Version 10 | Created: 2026-12-12 | Updated: 2026-12-17 01:11 CST
+Version 10 | Created: 2026-12-12 | Updated: 2026-12-17 01:12 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -513,7 +513,9 @@ Table 6. Effect of layer arguments on Param #
 <a id="ref-5"></a>
 [5] Keras. [Model class, summary method](https://keras.io/api/models/model/#summary-method). Keras 3 API documentation.<br>
 <a id="ref-6"></a>
-[6] Keras. [Layers API](https://keras.io/api/layers/). Keras 3 API documentation.
+[6] Keras. [Models API](https://keras.io/api/models/). Keras 3 API documentation.<br>
+<a id="ref-7"></a>
+[7] Keras. [Layers API](https://keras.io/api/layers/). Keras 3 API documentation.
 
 ---
 
@@ -636,7 +638,7 @@ Model: "example"
 
 ### B.3 Model Types
 
-Keras 의 model 은 만드는 방법에 따라 아래 Table 8 의 세 type 으로 나뉜다 [[5](#ref-5)].
+Keras 의 model 은 만드는 방법에 따라 아래 Table 8 의 세 type 으로 나뉜다 [[6](#ref-6)].
 
 Table 8. Keras model types
 
@@ -767,7 +769,7 @@ Model: "subclassed_example"
 
 ### C.1 Layer Categories
 
-Keras 3 의 Layers API 문서는 `keras.layers` 의 layer 를 기능에 따라 아래 Table 9 의 12 개 category 로 나눈다 [[6](#ref-6)].
+Keras 3 의 Layers API 문서는 `keras.layers` 의 layer 를 기능에 따라 아래 Table 9 의 12 개 category 로 나눈다 [[7](#ref-7)].
 
 Table 9. Keras layer categories
 
