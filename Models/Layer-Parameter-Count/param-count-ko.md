@@ -1,5 +1,5 @@
 # Param # of Keras Layers
-Version 2 | Created: 2026-12-12 | Updated: 2026-12-17 00:28 CST
+Version 3 | Created: 2026-12-12 | Updated: 2026-12-17 00:46 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -19,6 +19,7 @@ Version 2 | Created: 2026-12-12 | Updated: 2026-12-17 00:28 CST
     - [6.5 Model Totals](#65-model-totals)
 - [7. Application](#7-application)
 - [Appendix A. Terminology](#appendix-a-terminology)
+- [Appendix B. Arguments of Model.summary](#appendix-b-arguments-of-modelsummary)
 
 ## 1. Purpose
 
@@ -395,6 +396,8 @@ Table 8. Effect of layer arguments on Param #
 
 `layer.trainable = False` 로 두면 그 layer 의 Param # 는 그대로이고, 모든 원소가 Trainable params 에서 Non-trainable params 로 옮겨 간다. 이때는 Non-trainable params 가 BatchNormalization 행을 모두 더한 값의 절반이라는 계산이 성립하지 않는다.
 
+`model.summary()` 의 인자와 실행 예시는 [Appendix B](#appendix-b-arguments-of-modelsummary) 에 있다.
+
 ## References
 
 <a id="ref-1"></a>
@@ -402,7 +405,9 @@ Table 8. Effect of layer arguments on Param #
 <a id="ref-2"></a>
 [2] Keras. [Dense layer](https://keras.io/api/layers/core_layers/dense/). Keras 3 API documentation.<br>
 <a id="ref-3"></a>
-[3] Keras. [BatchNormalization layer](https://keras.io/api/layers/normalization_layers/batch_normalization/). Keras 3 API documentation.
+[3] Keras. [BatchNormalization layer](https://keras.io/api/layers/normalization_layers/batch_normalization/). Keras 3 API documentation.<br>
+<a id="ref-4"></a>
+[4] Keras. [Model class, summary method](https://keras.io/api/models/model/#summary-method). Keras 3 API documentation.
 
 ---
 
@@ -424,3 +429,94 @@ Table 8. Effect of layer arguments on Param #
 - $\sum$: 영어로 "sum", 한국어로 "시그마" 또는 "합" 이라 읽는다.
 - $\prod$: 영어로 "product", 한국어로 "곱" 이라 읽는다.
 - $\in$: 영어로 "in", 한국어로 "속한다" 라 읽는다.
+
+## Appendix B. Arguments of Model.summary
+
+`model.summary()` 의 인자는 아래 Table 9 의 여섯 개이며, 모두 기본값이 있다 [[4](#ref-4)].
+
+Table 9. Arguments of Model.summary
+
+| Argument         | Default | Meaning                                                                           |
+| :--------------: | :-----: | :-------------------------------------------------------------------------------: |
+| `line_length`    | `None`  | 출력 한 줄의 전체 글자 수                                                         |
+| `positions`      | `None`  | 한 줄 안에서 열마다 끝나는 위치, `None` 이면 `[0.3, 0.6, 0.70, 1.]`               |
+| `print_fn`       | `None`  | 출력을 한 줄씩 받는 함수, `None` 이면 `stdout` 에 쓴다                            |
+| `expand_nested`  | `False` | `True` 이면 layer 로 든 model 의 layer 도 한 행씩 보인다                          |
+| `show_trainable` | `False` | `True` 이면 layer 마다 `trainable` 값을 보이는 Trainable 열을 더한다              |
+| `layer_range`    | `None`  | 보일 첫 layer 와 마지막 layer 의 이름, 정규 표현식 (regular expression) 도 받는다 |
+
+Model 을 build 하기 전에 `model.summary()` 를 부르면 `ValueError` 가 난다.
+
+아래 code 는 Keras 3.16.0 과 JAX backend 에서 실행한 예시이다.
+
+```python
+# Python
+import keras
+from keras import layers
+
+model = keras.Sequential(
+    [
+        keras.Input(shape=(28, 28, 1)),
+        layers.Conv2D(32, 3, use_bias=False),
+        layers.BatchNormalization(),
+        layers.ReLU(),
+        layers.MaxPooling2D(2),
+        layers.Flatten(),
+        layers.Dense(10),
+    ],
+    name="example",
+)
+
+model.summary(line_length=100, positions=[0.4, 0.7, 0.85, 1.0], show_trainable=True)
+model.summary(layer_range=["conv2d", "re_lu"])
+```
+
+첫 호출의 출력은 아래이다.
+
+```text
+Model: "example"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                        ┃ Output Shape               ┃       Param # ┃   Trainable   ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ conv2d (Conv2D)                     │ (None, 26, 26, 32)         │           288 │       Y       │
+├─────────────────────────────────────┼────────────────────────────┼───────────────┼───────────────┤
+│ batch_normalization                 │ (None, 26, 26, 32)         │           128 │       Y       │
+│ (BatchNormalization)                │                            │               │               │
+├─────────────────────────────────────┼────────────────────────────┼───────────────┼───────────────┤
+│ re_lu (ReLU)                        │ (None, 26, 26, 32)         │             0 │       -       │
+├─────────────────────────────────────┼────────────────────────────┼───────────────┼───────────────┤
+│ max_pooling2d (MaxPooling2D)        │ (None, 13, 13, 32)         │             0 │       -       │
+├─────────────────────────────────────┼────────────────────────────┼───────────────┼───────────────┤
+│ flatten (Flatten)                   │ (None, 5408)               │             0 │       -       │
+├─────────────────────────────────────┼────────────────────────────┼───────────────┼───────────────┤
+│ dense (Dense)                       │ (None, 10)                 │        54,090 │       Y       │
+└─────────────────────────────────────┴────────────────────────────┴───────────────┴───────────────┘
+ Total params: 54,506 (212.91 KB)
+ Trainable params: 54,442 (212.66 KB)
+ Non-trainable params: 64 (256.00 B)
+```
+
+- Param # 의 288, 128, 54,090 은 식 (6), 식 (9), 식 (7) 로 구한 $3 \times 3 \times 1 \times 32$, $4 \times 32$, $5{,}408 \times 10 + 10$ 이다.
+- Trainable 열은 layer 의 `trainable` 값이며, weight 가 없는 layer 는 `-` 이다. `batch_normalization` 은 Y 이지만, 128 개 가운데 moving mean 과 moving variance 의 64 개는 Non-trainable params 에 든다.
+- `positions` 의 마지막 열을 0.85 에서 1.0 까지로 넓혀 Trainable 열 제목이 잘리지 않게 했다. 기본값으로 부르면 열 제목이 `Traina…` 로 잘려 나왔다.
+
+둘째 호출의 출력은 아래이다.
+
+```text
+Model: "example"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
+┃ Layer (type)                         ┃ Output Shape                ┃         Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
+│ conv2d (Conv2D)                      │ (None, 26, 26, 32)          │             288 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ batch_normalization                  │ (None, 26, 26, 32)          │             128 │
+│ (BatchNormalization)                 │                             │                 │
+├──────────────────────────────────────┼─────────────────────────────┼─────────────────┤
+│ re_lu (ReLU)                         │ (None, 26, 26, 32)          │               0 │
+└──────────────────────────────────────┴─────────────────────────────┴─────────────────┘
+ Total params: 54,506 (212.91 KB)
+ Trainable params: 54,442 (212.66 KB)
+ Non-trainable params: 64 (256.00 B)
+```
+
+`layer_range` 는 표의 행만 `conv2d` 부터 `re_lu` 까지로 줄이고, 표 아래의 Total params, Trainable params, Non-trainable params 는 model 전체의 값 그대로 보인다.
