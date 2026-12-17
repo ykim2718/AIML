@@ -1,5 +1,5 @@
 # Param # of Keras Layers
-Version 9 | Created: 2026-12-12 | Updated: 2026-12-17 01:08 CST
+Version 10 | Created: 2026-12-12 | Updated: 2026-12-17 01:11 CST
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -39,7 +39,7 @@ Version 9 | Created: 2026-12-12 | Updated: 2026-12-17 01:08 CST
 **Goal**:
 
 1. Conv2D, Dense, BatchNormalization, weight 가 없는 layer 의 행이 어느 case 인지 가리고, 그 행의 Param # 를 손으로 구한다.
-2. 표 아래에 나오는 Total params, Trainable params, Non-trainable params 를 손으로 구한다.
+2. `model.summary()` 표 아래에 나오는 Total params, Trainable params, Non-trainable params 를 손으로 구한다.
 3. `keras.layers` 에 나오는 layer 의 Param # 를 손으로 계산한다.
 
 **Non-Goal**:<br>
@@ -51,7 +51,7 @@ Output Shape 를 구하는 방법은 다루지 않는다.
     - Conv2D 는 bias 가 있으면 $k \times k \times c_{in} \times c_{out} + c_{out}$ 이고, bias 가 없으면 뒤의 $c_{out}$ 이 빠진다.
     - Dense 는 $n_{in} \times n_{out} + n_{out}$ 이고, BatchNormalization 은 $4c$ 이며, weight 가 없는 layer 는 0 이다.
 2. Total params 는 모든 행의 합이고, Non-trainable params 는 BatchNormalization 의 moving mean 과 moving variance 처럼 gradient 로 고치지 않는 배열의 원소 수를 더한 값이며, Trainable params 는 그 둘의 차이다.
-3. `keras.layers` 의 다른 layer 는 가진 배열의 shape 이 layer 의 인자와 입력의 마지막 축 크기로 정해지며, Pooling, Regularization, Reshaping, Merging 의 layer 는 weight 가 없어 Param # 가 0 이다.
+3. `keras.layers` 의 다른 layer 는 가진 배열의 shape 이 layer 의 인자와 입력의 shape 으로 정해지며, Pooling, Regularization, Reshaping, Merging 의 layer 는 weight 가 없어 Param # 가 0 이다.
 
 ## 3. Notations and Assumptions
 
@@ -59,31 +59,31 @@ Output Shape 를 구하는 방법은 다루지 않는다.
 
 Table 1. Notations
 
-| Symbol              | Meaning                                                         | Shape           | Assumption                               |
-| :-----------------: | :-------------------------------------------------------------: | :-------------: | :--------------------------------------: |
-| $v$                 | layer 가 가진 weight 배열 하나                                  | $d$ 차원 배열   | kernel, bias 처럼 layer 가 저장하는 배열 |
-| $d$                 | 배열 $v$ 의 축의 개수                                           | scalar          | 양의 정수                                |
-| $s_j$               | 배열 $v$ 의 $j$ 번째 축의 크기                                  | scalar          | 양의 정수                                |
-| $\mathcal{V}_l$     | $l$ 번째 layer 가 가진 배열의 집합                              | 집합            | weight 가 없는 layer 는 공집합           |
-| $L$                 | model 에 있는 layer 의 개수                                     | scalar          | 양의 정수                                |
-| $k$                 | filter 한 변의 크기 (`kernel_size`)                             | scalar          | 모든 변의 크기가 같음                    |
-| $c_{in}$            | convolution layer 에 들어가는 channel 의 개수                   | scalar          | 앞 행 Output Shape 의 마지막 값          |
-| $c_{out}$           | convolution layer 가 가진 filter 의 개수                        | scalar          | 그 행 Output Shape 의 마지막 값          |
-| $n_{in}$            | Dense 나 recurrent layer 에 들어가는 값의 마지막 축 크기        | scalar          | 앞 행 Output Shape 의 마지막 값          |
-| $n_{out}$           | Dense 가 가진 unit 의 개수                                      | scalar          | 그 행 Output Shape 의 마지막 값          |
-| $c$                 | normalization layer 나 PReLU 에 들어가는 channel 의 개수        | scalar          | 그 행 Output Shape 의 마지막 값          |
-| $\gamma$            | BatchNormalization 이 학습하는 scale                            | $c$ 차원 vector | 학습하는 배열                            |
-| $\beta$             | BatchNormalization 이 학습하는 shift                            | $c$ 차원 vector | 학습하는 배열                            |
-| $H$, $W$            | feature map 의 높이와 너비                                      | scalar          | Output Shape 에서 `None` 다음의 두 값    |
-| $m$                 | SeparableConv2D 와 DepthwiseConv2D 의 `depth_multiplier`        | scalar          | 기본값 1                                 |
-| $u$                 | recurrent layer 가 가진 unit 의 개수 (`units`)                  | scalar          | 양의 정수                                |
-| $V$                 | Embedding 이 받는 정수의 가짓수 (`input_dim`)                   | scalar          | 양의 정수                                |
-| $D$                 | Embedding 이 내보내는 vector 의 크기 (`output_dim`)             | scalar          | 양의 정수                                |
-| $n_q$, $n_k$, $n_v$ | attention layer 에 들어가는 query, key, value 의 마지막 축 크기 | scalar          | key 가 없으면 $n_k = n_v$                |
-| $h$                 | MultiHeadAttention 이 가진 head 의 개수 (`num_heads`)           | scalar          | 양의 정수                                |
-| $d_k$, $d_v$        | MultiHeadAttention 의 head 하나의 key 와 value 의 크기          | scalar          | `value_dim` 이 없으면 $d_v = d_k$        |
-| $h_q$, $h_{kv}$     | GroupedQueryAttention 의 query head 와 key-value head 의 개수   | scalar          | $h_q$ 는 $h_{kv}$ 의 배수                |
-| $d_h$               | GroupedQueryAttention 의 head 하나의 크기 (`head_dim`)          | scalar          | 양의 정수                                |
+| Symbol              | Meaning                                                         | Shape           | Assumption                            |
+| :-----------------: | :-------------------------------------------------------------: | :-------------: | :-----------------------------------: |
+| $v$                 | kernel, bias 처럼 layer 가 가진 weight 배열 하나                | $d$ 차원 배열   | -                                     |
+| $d$                 | 배열 $v$ 의 축의 개수                                           | scalar          | 양의 정수                             |
+| $s_j$               | 배열 $v$ 의 $j$ 번째 축의 크기                                  | scalar          | 양의 정수                             |
+| $\mathcal{V}_l$     | $l$ 번째 layer 가 가진 배열의 집합                              | 집합            | weight 가 없는 layer 는 공집합        |
+| $L$                 | model 에 있는 layer 의 개수                                     | scalar          | 양의 정수                             |
+| $k$                 | filter 한 변의 크기 (`kernel_size`)                             | scalar          | 모든 변의 크기가 같음                 |
+| $c_{in}$            | convolution layer 에 들어가는 channel 의 개수                   | scalar          | 앞 행 Output Shape 의 마지막 값       |
+| $c_{out}$           | convolution layer 가 가진 filter 의 개수                        | scalar          | 그 행 Output Shape 의 마지막 값       |
+| $n_{in}$            | Dense 나 recurrent layer 에 들어가는 값의 마지막 축 크기        | scalar          | 앞 행 Output Shape 의 마지막 값       |
+| $n_{out}$           | Dense 가 가진 unit 의 개수                                      | scalar          | 그 행 Output Shape 의 마지막 값       |
+| $c$                 | normalization layer 나 PReLU 에 들어가는 channel 의 개수        | scalar          | 그 행 Output Shape 의 마지막 값       |
+| $\gamma$            | BatchNormalization 이 학습하는 scale                            | $c$ 차원 vector | `scale=True` 일 때 있음               |
+| $\beta$             | BatchNormalization 이 학습하는 shift                            | $c$ 차원 vector | `center=True` 일 때 있음              |
+| $H$, $W$            | feature map 의 높이와 너비                                      | scalar          | Output Shape 에서 `None` 다음의 두 값 |
+| $m$                 | SeparableConv2D 와 DepthwiseConv2D 의 `depth_multiplier`        | scalar          | 기본값 1                              |
+| $u$                 | recurrent layer 가 가진 unit 의 개수 (`units`)                  | scalar          | 양의 정수                             |
+| $V$                 | Embedding 이 받는 정수의 가짓수 (`input_dim`)                   | scalar          | 양의 정수                             |
+| $D$                 | Embedding 이 내보내는 vector 의 크기 (`output_dim`)             | scalar          | 양의 정수                             |
+| $n_q$, $n_k$, $n_v$ | attention layer 에 들어가는 query, key, value 의 마지막 축 크기 | scalar          | key 가 없으면 $n_k = n_v$             |
+| $h$                 | MultiHeadAttention 이 가진 head 의 개수 (`num_heads`)           | scalar          | 양의 정수                             |
+| $d_k$, $d_v$        | MultiHeadAttention 의 head 하나의 key 와 value 의 크기          | scalar          | `value_dim` 이 없으면 $d_v = d_k$     |
+| $h_q$, $h_{kv}$     | GroupedQueryAttention 의 query head 와 key-value head 의 개수   | scalar          | $h_q$ 는 $h_{kv}$ 의 배수             |
+| $d_h$               | GroupedQueryAttention 의 head 하나의 크기 (`head_dim`)          | scalar          | 양의 정수                             |
 
 수식에 쓰는 특수 기호의 읽는 법은 [Appendix A](#appendix-a-terminology) 에 있다.
 
@@ -119,7 +119,7 @@ Table 1. Notations
 > **Definition: Non-trainable params**<br>
 > Non-trainable params 는 gradient 로 고치지 않는 배열의 원소 수를 model 전체에서 더한 값 $P_{\mathrm{non}}$ 이다.
 
-배열 하나는 optimizer 가 고치는 배열과 고치지 않는 배열 가운데 하나에만 들므로, 아래 식이 성립한다.
+배열 하나는 gradient 로 고치는 배열과 고치지 않는 배열 가운데 하나에만 들므로, 아래 식이 성립한다.
 
 ```math
 P_{\mathrm{total}} = P_{\mathrm{train}} + P_{\mathrm{non}}
@@ -132,13 +132,13 @@ Param # 의 계산식은 layer 의 종류와 bias 의 유무로 정해지며, Co
 
 Table 2. Cases of Param #
 
-| Case | Layer                       | Condition          | Param #                                             |
-| :--: | :-------------------------: | :----------------: | :-------------------------------------------------: |
-| 1    | Conv2D                      | bias 있음 (기본값) | $k \times k \times c_{in} \times c_{out} + c_{out}$ |
-| 2    | Conv2D                      | `use_bias=False`   | $k \times k \times c_{in} \times c_{out}$           |
-| 3    | Dense                       | bias 있음 (기본값) | $n_{in} \times n_{out} + n_{out}$                   |
-| 4    | BatchNormalization          | 기본값             | $4c$                                                |
-| 5    | Flatten, MaxPooling2D, ReLU | weight 없음        | 0                                                   |
+| Case | Layer                | Condition          | Param #                                             |
+| :--: | :------------------: | :----------------: | :-------------------------------------------------: |
+| 1    | Conv2D               | bias 있음 (기본값) | $k \times k \times c_{in} \times c_{out} + c_{out}$ |
+| 2    | Conv2D               | `use_bias=False`   | $k \times k \times c_{in} \times c_{out}$           |
+| 3    | Dense                | bias 있음 (기본값) | $n_{in} \times n_{out} + n_{out}$                   |
+| 4    | BatchNormalization   | 기본값             | $4c$                                                |
+| 5    | weight 가 없는 layer | 모든 인자          | 0                                                   |
 
 한 행의 Param # 는 아래 차례로 구한다.
 
@@ -146,7 +146,7 @@ Table 2. Cases of Param #
 2. Conv2D 이면 code 에서 `use_bias=False` 가 있는지 확인하여 case 1 과 case 2 를 가린다.
 3. 그 행의 Output Shape 마지막 값을 $c_{out}$, $n_{out}$, $c$ 로 쓴다.
 4. 바로 앞 행의 Output Shape 마지막 값을 $c_{in}$, $n_{in}$ 으로 쓴다. 첫 행이면 `keras.Input` 의 `shape` 마지막 값을 쓴다.
-5. Conv2D 이면 code 의 kernel 크기를 $k$ 로 쓴다. Summary 표에는 $k$ 가 없다.
+5. Conv2D 이면 code 의 `kernel_size` 를 $k$ 로 쓴다. `model.summary()` 의 표에는 $k$ 가 없다.
 
 ### 5.1 Case 1: Conv2D with Bias
 
@@ -218,14 +218,14 @@ Flatten 은 값의 배열 모양만 바꾸고, MaxPooling2D 는 영역마다 최
 
 ### 5.6 Other Layers in keras.layers
 
-[Appendix C](#appendix-c-keras-layers) 의 Table 9 에 있는 다른 layer 도 Param # 는 식 (2) 대로 weight 배열의 원소 수를 더한 값이며, layer 마다 아래 Table 3 의 식이 된다.
+[Appendix C](#appendix-c-keras-layers) 의 Table 9 에 있는 다른 layer 의 Param # 는 아래 Table 3 이다.
 
 Table 3. Param # of other layers in keras.layers
 
 | Layer                           | Category       | Param #                                                                               |
 | :-----------------------------: | :------------: | :-----------------------------------------------------------------------------------: |
 | Embedding                       | Core           | $V \times D$                                                                          |
-| EinsumDense                     | Core           | kernel 과 bias 의 원소 수를 식 (2) 로 더한 값                                         |
+| EinsumDense                     | Core           | `equation` 과 `output_shape` 이 정한 kernel 의 원소 수                                |
 | Lambda,<br>Masking,<br>Identity | Core           | 0                                                                                     |
 | Conv1D                          | Convolution    | $k \times c_{in} \times c_{out} + c_{out}$                                            |
 | Conv3D                          | Convolution    | $k^3 \times c_{in} \times c_{out} + c_{out}$                                          |
@@ -255,7 +255,7 @@ Table 3. Param # of other layers in keras.layers
 | PReLU                           | Activation     | $H \times W \times c$                                                                 |
 | PReLU 를 뺀 layer               | Activation     | 0                                                                                     |
 
-- 식은 Keras 3.16.0 에서 layer 마다 인자를 정해 `count_params()` 로 구한 값과 견주어 확인했다. Layer 의 인자는 기본값이며, 특히 `use_bias=True`, GRU 의 `reset_after=True`, PReLU 의 `shared_axes=None`, AdditiveAttention 의 `use_scale=True` 이다.
+- 식은 Keras 3.16.0 에서 layer 마다 인자를 정해 `count_params()` 로 구한 값과 견주어 확인했다. Layer 의 인자는 기본값이며, 특히 `use_bias=True`, EinsumDense 의 `bias_axes=None`, GRU 의 `reset_after=True`, PReLU 의 `shared_axes=None`, AdditiveAttention 의 `use_scale=True` 이다.
 - LSTM 은 SimpleRNN 과 같은 모양의 kernel, recurrent kernel, bias 를 gate 4 개만큼 가져 4 배가 된다. GRU 는 gate 가 3 개이고, `reset_after=True` 이면 bias 가 gate 마다 $2u$ 개이다.
 - Normalization 의 $2c + 1$ 은 channel 마다의 평균과 분산 $2c$ 개와 표본 수 1 개이며, 모두 Non-trainable params 에 든다.
 - MultiHeadAttention 의 다섯 항은 query, key, value 의 kernel 과 bias, output 의 kernel, output 의 bias 이다. GroupedQueryAttention 은 key 와 value 의 head 수가 $h_{kv}$ 이다.
