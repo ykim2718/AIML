@@ -1,6 +1,6 @@
 # Image Generator for Tabular Data
-Version 2 | Created: 2026-12-22 | Updated: 2026-12-22 11:08 CST<br>
-총 705 줄 | 읽기 약 40 분 | 이해 약 2.5 시간 (이공계 학부 4학년 기준)
+Version 3 | Created: 2026-12-22 | Updated: 2026-12-22 11:15 CST<br>
+총 827 줄 | 읽기 약 50 분 | 이해 약 3 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -32,6 +32,11 @@ Version 2 | Created: 2026-12-22 | Updated: 2026-12-22 11:08 CST<br>
 - [Appendix B. Derivation](#appendix-b-derivation)
     - [B.1 QAP](#b1-qap)
     - [B.2 Spearman Correlation](#b2-spearman-correlation)
+- [Appendix C. Public Implementations](#appendix-c-public-implementations)
+    - [C.1 Official IGTD](#c1-official-igtd)
+    - [C.2 TINTOlib](#c2-tintolib)
+    - [C.3 Related Repositories](#c3-related-repositories)
+    - [C.4 Comparison](#c4-comparison)
 
 ## 1. Purpose
 
@@ -523,7 +528,7 @@ Table 9. Ablation experiments
 
 ## 9. Implementation
 
-[src/igtd.py](src/igtd.py) 의 `IGTD` class 는 [6.3](#63-feature-swapping) 의 절차를 구현한 학습용 code 이다. 원 논문의 저자가 공개한 code 와는 별개이며, 기본 설정은 Table 3 의 값이다. 한 반복에서 $N - 1$ 개 후보의 $\Delta E_{ab}$ 를 $O(N^2)$ 로 구한다.
+[src/igtd.py](src/igtd.py) 의 `IGTD` class 는 [6.3](#63-feature-swapping) 의 절차를 구현한 학습용 code 이다. 원 논문의 저자가 공개한 code 와는 별개이며, 기본 설정은 Table 3 의 값이다. 공개된 구현과 그 사용 예는 [Appendix C](#appendix-c-public-implementations) 에 있다. 한 반복에서 $N - 1$ 개 후보의 $\Delta E_{ab}$ 를 $O(N^2)$ 로 구한다.
 
 Feature 100 개를 10 × 10 image 로 바꾸는 사용 예는 아래이다. `src/` folder 에서 실행하며, `scikit-learn` 이 더 필요하다.
 
@@ -601,7 +606,13 @@ D^{F}_{ij} = a D^{\mathrm{stat}}_{ij} + b D^{\mathrm{phys}}_{ij} + c D^{\mathrm{
 <a id="ref-3"></a>[3] Bazgir, O., Zhang, R., Dhruba, S. R., Rahman, R., Ghosh, S., & Pal, R. (2020). [Representation of features as images with neighborhood dependencies for compatibility with convolutional neural networks](https://doi.org/10.1038/s41467-020-18197-y). *Nature Communications*, 11, 4391.<br>
 <a id="ref-4"></a>[4] Sahni, S., & Gonzalez, T. (1976). [P-Complete Approximation Problems](https://doi.org/10.1145/321958.321975). *Journal of the ACM*, 23(3), 555–565.<br>
 <a id="ref-5"></a>[5] Lin, Y.-R., & Wu, H.-M. (2026). [Image generator for tabular data based on non-Euclidean metrics for CNN-based classification](https://doi.org/10.1371/journal.pone.0340005). *PLOS One*, 21(1), e0340005.<br>
-<a id="ref-6"></a>[6] Mena, G., Belanger, D., Linderman, S., & Snoek, J. (2018). [Learning Latent Permutations with Gumbel-Sinkhorn Networks](https://arxiv.org/abs/1802.08665). arXiv:1802.08665.
+<a id="ref-6"></a>[6] Mena, G., Belanger, D., Linderman, S., & Snoek, J. (2018). [Learning Latent Permutations with Gumbel-Sinkhorn Networks](https://arxiv.org/abs/1802.08665). arXiv:1802.08665.<br>
+<a id="ref-7"></a>[7] Zhu, Y. [IGTD](https://github.com/zhuyitan/IGTD). GitHub.<br>
+<a id="ref-8"></a>[8] oeg-upm. [TINTOlib](https://github.com/oeg-upm/TINTOlib). GitHub.<br>
+<a id="ref-9"></a>[9] CBIIT. [NCI-DOE-Collab-Pilot1-Image-Generator-for-Tabular-Data](https://github.com/CBIIT/NCI-DOE-Collab-Pilot1-Image-Generator-for-Tabular-Data). GitHub.<br>
+<a id="ref-10"></a>[10] Wu, H.-M. (2026). [S-IGTD: supervised tabular-to-image topology learning via between-group correlation for multiclass classification of biological data](https://doi.org/10.64898/2026.05.19.726105). *bioRxiv*.<br>
+<a id="ref-11"></a>[11] shenghaowang. [VitaScreen](https://github.com/shenghaowang/VitaScreen). GitHub.<br>
+<a id="ref-12"></a>[12] oeg-upm. [TINTOlib Crash Course](https://github.com/oeg-upm/TINTOlib-Crash_Course). GitHub.
 
 ---
 
@@ -628,6 +639,7 @@ D^{F}_{ij} = a D^{\mathrm{stat}}_{ij} + b D^{\mathrm{phys}}_{ij} + c D^{\mathrm{
 ### A.2 Abbreviations
 
 - **AUROC**: Area Under the Receiver Operating Characteristic curve
+- **BIE**: Binary Image Encoding
 - **CNN**: Convolutional Neural Network
 - **dCor**: distance Correlation
 - **GAT**: Graph Attention Network
@@ -638,10 +650,12 @@ D^{F}_{ij} = a D^{\mathrm{stat}}_{ij} + b D^{\mathrm{phys}}_{ij} + c D^{\mathrm{
 - **NMI**: Normalized Mutual Information
 - **NP**: Neighborhood Preservation (식 (14)), Nondeterministic Polynomial time (NP-hard)
 - **PCA**: Principal Component Analysis
+- **PNG**: Portable Network Graphics
 - **QAP**: Quadratic Assignment Problem
 - **REFINED**: REpresentation of Features as Images with NEighborhood Dependencies
 - **RF**: Radio Frequency
 - **RMSE**: Root Mean Squared Error
+- **S-IGTD**: Supervised Image Generator for Tabular Data
 - **SHAP**: SHapley Additive exPlanations
 - **t-SNE**: t-distributed Stochastic Neighbor Embedding
 
@@ -703,3 +717,111 @@ $\mathbf{r}$ 과 $\mathbf{q}$ 는 순위이므로 이 상관계수가 Spearman �
 ```
 
 격자에는 거리가 같은 쌍이 많으므로 식 (24) 대신 평균 순위의 Pearson 상관계수를 계산한다.
+
+## Appendix C. Public Implementations
+
+원 논문의 algorithm 을 분석하고 재현할 때는 공식 IGTD 를, 여러 변환 방법을 같은 CNN 에서 비교할 때는 TINTOlib 을 쓴다. 저장소의 상태와 실행 결과는 2026-12-22 에 확인한 것이다.
+
+### C.1 Official IGTD
+
+원 논문의 저자가 공개한 Python 구현이며, license 는 MIT 이다 [[7](#ref-7)]. Script 는 branch 마다 다르고, 아래 Table 10 의 다섯 파일이 모두 있는 branch 는 `MultiChannel_Image` 이다. `main` branch 에는 `IGTD_Functions.py` 와 `Example_Run.py` 만 있다.
+
+Table 10. Scripts of the official repository
+
+| Script | Role |
+| :---: | :---: |
+| `IGTD_Functions.py` | IGTD 의 거리 순위, 맞바꾸기, image 생성 함수 |
+| `Examples_Of_Table_To_Image_Conversion.py` | Table 하나를 1 channel image 로 변환 |
+| `Examples_Of_Multi_Table_To_Image_Conversion.py` | Table 여럿을 multi-channel image 로 변환 |
+| `Prediction_Modeling_Functions.py` | CNN regression 과 classification 함수 |
+| `Examples_Of_Prediction_On_Images.py` | CNN 의 학습과 예측 |
+
+암 세포주 100 개의 유전자 1,600 개를 담은 gene expression data 가 `Data/` folder 에 있어, 아래 명령으로 변환 예제를 실행한다. 예제는 분산이 큰 feature 900 개를 골라 30 × 30 image 로 바꾼다.
+
+```bash
+# bash
+git clone --branch MultiChannel_Image https://github.com/zhuyitan/IGTD.git
+cd IGTD/Scripts
+conda env create --file environment.yml
+conda activate IGTD
+python Examples_Of_Table_To_Image_Conversion.py
+```
+
+- **실행 환경**: `environment.yml` 은 NumPy 1.18.1 과 TensorFlow 1.14.0 을 지정한다. NumPy 2.5.5 에서 `table_to_image` 를 실행하면 `np.int` 가 없어 `AttributeError` 가 난다.
+- **새 data 의 변환**: `table_to_image` 는 받은 data 로 배열을 정하고 바로 image 를 만든다. Training set 의 배열을 test set 에 적용하려면 `IGTD` 함수가 돌려준 반복별 배열 가운데 rank error 가 가장 작은 것을 `generate_image_data` 의 `index` 로 넘긴다.
+
+### C.2 TINTOlib
+
+IGTD 를 포함한 여러 변환 방법을 `fit` 과 `transform` 으로 쓰는 Python library 이며, license 는 Apache 2.0 이다 [[8](#ref-8)]. IGTD 외에 DeepInsight, REFINED, SuperTML, TINTO, BarGraph, DistanceMatrix, Combination, FeatureWrap, BIE, Fotomics, Clusters 를 지원한다.
+
+```bash
+# bash
+pip install TINTOlib
+```
+
+Feature 100 개를 10 × 10 image 로 바꾸는 예는 아래이며, version 1.4.1 에서 실행했다. DataFrame 의 마지막 열이 target 이다.
+
+```python
+# Python
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from TINTOlib.igtd import IGTD
+
+rng = np.random.default_rng(seed=0)
+data = pd.DataFrame(rng.normal(size=(200, 100)), columns=[f"x{i}" for i in range(100)])  # replace with your data
+data["y"] = data["x0"] + rng.normal(scale=0.1, size=200)  # the last column is the target
+train_df, test_df = train_test_split(data, test_size=0.2, random_state=0)
+
+model = IGTD(
+    problem="regression",
+    scale=[10, 10],
+    fea_dist_method="Pearson",
+    image_dist_method="Euclidean",
+    error="squared",
+    max_step=1000,
+    random_seed=42,
+)
+model.fit(train_df)  # learns the scaler and the arrangement from the training set only
+model.transform(train_df, "train_images")
+model.transform(test_df, "test_images")
+```
+
+- **출력**: Folder 마다 `images/` 에 sample 당 PNG 하나, `regression.csv` 에 image 경로와 target, `features_positions.csv` 에 feature 마다의 행과 열을 저장한다.
+- **거리**: `fea_dist_method="Pearson"` 의 거리는 1 에서 상관계수를 뺀 값이다. `error="squared"` 는 L2, `error="abs"` 는 L1 rank error 이다.
+- **Pixel 의 수**: Feature 가 pixel 보다 적어도 실행되며, 남는 pixel 은 255 로 채운다. Feature 가 더 많으면 에러를 낸다.
+- **밝기**: 기본 출력에서 feature 값이 클수록 pixel 이 어둡다.
+- **값의 척도**: PNG 는 image 마다 최솟값을 0, 최댓값을 255 로 바꾸어 저장하므로, sample 사이의 크기 차이가 사라진다. `format="npy"` 는 `transform` 에 넘긴 data 전체의 최솟값과 최댓값으로 바꾸므로, 같은 sample 도 함께 넘긴 행에 따라 값이 달라진다. 척도를 training set 에 맞추려면 `features_positions.csv` 의 행과 열에 training set 으로 fit 한 scaler 의 출력을 직접 넣는다.
+
+### C.3 Related Repositories
+
+공식 구현에서 갈라진 저장소와 응용은 아래 Table 11 이다.
+
+Table 11. Related repositories
+
+| Name | Content |
+| :---: | :---: |
+| NCI-DOE-Collab-Pilot1 [[9](#ref-9)] | 미국 국립암연구소가 공식 구현을 fork 한 저장소, CNN script 없음 |
+| S-IGTD [[10](#ref-10)] | 상관 거리를 class 평균 사이의 상관으로 바꾼 supervised 확장 |
+| VitaScreen [[11](#ref-11)] | IGTD image 와 CNN 으로 당뇨병 위험을 예측하는 응용 |
+| TINTOlib Crash Course [[12](#ref-12)] | TINTOlib 의 regression 과 classification 실습 notebook |
+
+S-IGTD 의 논문이 적은 GitHub 주소는 열리지 않아, Table 11 의 내용은 논문 초록을 따랐다.
+
+### C.4 Comparison
+
+두 구현의 차이는 아래 Table 12 이다.
+
+Table 12. Official IGTD and TINTOlib
+
+| Criterion | Official IGTD | TINTOlib |
+| :---: | :---: | :---: |
+| 용도 | 원리 분석, 논문 재현 | Pipeline 구축, 방법 비교 |
+| 설치 | `git clone` 과 conda 환경 | `pip install TINTOlib` |
+| 변환 방법 | IGTD | IGTD 외 11 가지 |
+| 새 data 의 변환 | `index` 를 직접 전달 | `transform` |
+| Multi-channel image | `multi_table_to_image` | IGTD class 에 없음 |
+| CNN code | Script 로 제공 | 별도 notebook 으로 제공 |
+| License | MIT | Apache 2.0 |
+
+TINTOlib 에서는 data 분할과 CNN 구조를 그대로 두고 변환 class 만 바꾸어 IGTD, DeepInsight, REFINED 의 예측 점수를 비교할 수 있다. 비교의 조건은 [8.5](#85-ablation-study) 와 같다.
