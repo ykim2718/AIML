@@ -1,6 +1,6 @@
 # Time Series Inference Server
-Version 37 | Created: 2026-08-28 | Updated: 2026-12-22 11:22 CST<br>
-313 lines | Reading: ~20 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
+Version 38 | Created: 2026-08-28 | Updated: 2026-12-22 11:27 CST<br>
+총 313 줄 | 읽기 약 20 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Scope](#1-scope)
 - [2. Structure](#2-structure)

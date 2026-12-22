@@ -1,6 +1,6 @@
 # Semiconductor Equipment Trace Integral Summary Statistics
-Version 27 | Created: 2026-07-29 | Updated: 2026-12-22 11:22 CST<br>
-423 lines | Reading: ~30 min | Understanding: ~1.5 h (senior science and engineering undergraduate)
+Version 28 | Created: 2026-07-29 | Updated: 2026-12-22 11:27 CST<br>
+총 423 줄 | 읽기 약 30 분 | 이해 약 1.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Integral Statistics](#1-integral-statistics)
   - [1.1 Plain AUC Carries No Information](#11-plain-auc-carries-no-information)

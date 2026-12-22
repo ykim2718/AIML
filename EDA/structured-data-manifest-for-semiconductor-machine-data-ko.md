@@ -1,6 +1,6 @@
 # Structured Data Manifest for Semiconductor Machine Data
-Version 77 | Created: 2026-08-07 | Updated: 2026-12-22 11:22 CST<br>
-514 lines | Reading: ~60 min | Understanding: ~3 h (senior science and engineering undergraduate)
+Version 78 | Created: 2026-08-07 | Updated: 2026-12-22 11:27 CST<br>
+총 514 줄 | 읽기 약 60 분 | 이해 약 3 시간 (이공계 학부 4학년 기준)
 
 - [1. Manifest Files](#1-manifest-files)
 - [2. Catalog](#2-catalog)
@@ -299,7 +299,7 @@ Table 9. Trace quantum labels
 
 Trace shape 는 trace 의 모양을 나눈다. 각 규칙에 나오는 임계값은 판정 configuration 이며, 5 절의 `thresholds` 에 함께 기록한다.
 
-[semiconductor-machine-signal-parameterization-shape-taxonomy.md](semiconductor-machine-signal-parameterization-shape-taxonomy.md) 가 같은 label 을 더 자세히 다룬다. 임계값의 기본값, 규칙을 시험하는 순서, 그리고 각 label 이 어떤 형상 모델족에 대응하는지가 그 문서에 있다.
+[semiconductor-machine-signal-parameterization-shape-taxonomy-ko.md](semiconductor-machine-signal-parameterization-shape-taxonomy-ko.md) 가 같은 label 을 더 자세히 다룬다. 임계값의 기본값, 규칙을 시험하는 순서, 그리고 각 label 이 어떤 형상 모델족에 대응하는지가 그 문서에 있다.
 
 규칙에 나오는 window 는 판정 대상으로 삼는 시간 구간이고, trace 의 전체일 수도 일부일 수도 있다. 따로 정하지 않으면 trace 전체이다. 앞뒤의 대기 구간을 떼어 내는 것처럼 일부만 보아야 할 이유가 있으면 그 구간을 `thresholds` 안의 `window` 에 적는다.
 

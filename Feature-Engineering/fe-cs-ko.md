@@ -1,6 +1,6 @@
 # 🗺️ Feature Engineering (FE) — Cross-sectional
-Version 3 | Created: 2026-06-27 | Updated: 2026-12-22 11:22 CST<br>
-76 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
+Version 4 | Created: 2026-06-27 | Updated: 2026-12-22 11:27 CST<br>
+총 76 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 > 행끼리 독립 (i.i.d.) 인 정형 데이터 기준 — 한 시점의 snapshot 처럼 행 순서가 정보가 아니다.
 

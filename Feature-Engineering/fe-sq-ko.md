@@ -1,6 +1,6 @@
 # 🗺️ Feature Engineering (FE) — Sequence
-Version 4 | Created: 2026-06-27 | Updated: 2026-12-22 11:22 CST<br>
-130 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
+Version 5 | Created: 2026-06-27 | Updated: 2026-12-22 11:27 CST<br>
+총 130 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 순서형은 행 단위로 독립이 아니라 **시간 순서가 곧 정보**다. 과거 값을 끌어와 변수로 굳히는 방식이 핵심이다.
 
@@ -123,7 +123,7 @@ MTS FE  (W wafers × J sensors × K steps)
 - **Intra-wafer (빠른 결, K 축)**: trace 를 step 으로 분할하거나 wavelet 으로 거친 결–고운 결 분해
 - **Inter-wafer (느린 결, W 축)**: wafer → lot → 장기 drift 를 여러 창으로 동시에
 
-> ⚠️ **차원 폭발**: J 센서 × trace-stat 종류 × 창 수 → 변수가 곱으로 불어난다. 생성 뒤 **Feature Selection / Extraction ([fe-cs.md](fe-cs.md) 꼭지 4)** 으로 반드시 추려낸다.
+> ⚠️ **차원 폭발**: J 센서 × trace-stat 종류 × 창 수 → 변수가 곱으로 불어난다. 생성 뒤 **Feature Selection / Extraction ([fe-cs-ko.md](fe-cs-ko.md) 꼭지 4)** 으로 반드시 추려낸다.
 >
 > ⚠️ **정렬 (alignment)**: trace 길이 K 가 웨이퍼마다 다를 수 있다. step (recipe) 기준 정렬 또는 DTW·resample 로 길이를 맞춘 뒤 요약·비교한다.
 >

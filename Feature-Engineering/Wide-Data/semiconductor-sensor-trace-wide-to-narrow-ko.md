@@ -1,6 +1,6 @@
 # Semiconductor Sensor Trace Wide-to-Narrow Conversion
-Version 5 | Created: 2026-07-29 | Updated: 2026-12-22 11:22 CST<br>
-272 lines | Reading: ~20 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
+Version 6 | Created: 2026-07-29 | Updated: 2026-12-22 11:27 CST<br>
+총 272 줄 | 읽기 약 20 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Problem Definition](#1-problem-definition)
   - [1.1 Data Structure and Scale](#11-data-structure-and-scale)

@@ -1,5 +1,5 @@
 __author__ = 'yRocket'
-__version__ = "0.1.2.2026.8.15"  # Semantic Versioning: Major.Minor.Patch.Date(YYYY.M.D)
+__version__ = "0.1.3.2026.12.22"  # Semantic Versioning: Major.Minor.Patch.Date(YYYY.M.D)
 """
 Render a 5 x 5 matrix chart of sine traces with additive white noise and report the three roughness
 features on each panel.
@@ -26,7 +26,7 @@ NOISE_LIST = [0.0, 0.05, 0.2, 0.6, 2.0]          # noise sigma relative to the a
 DEAD_BAND_FACTOR = 2.0                           # hysteresis width in units of sigma_st
 PROMINENCE_FACTOR = 0.25                         # peak threshold in units of the trace range
 SEED = 0
-DOC_STEM = 'semiconductor-equipment-trace-non-integral-summary-statistics'
+DOC_STEM = 'semiconductor-equipment-trace-non-integral-summary-statistics-ko'
 OUT_PATH = pathlib.Path(__file__).parent / f"{DOC_STEM}_fig" / 'fig1.png'
 
 LINE_COLOR = TABLEAU_COLORS['tab:blue']
