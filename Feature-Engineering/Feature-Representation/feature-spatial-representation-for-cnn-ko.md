@@ -1,6 +1,6 @@
 # Feature Spatial Representation for CNN
-Version 5 | Created: 2026-12-21 | Updated: 2026-12-21 22:24 CST<br>
-총 597 줄 | 읽기 약 30 분 | 이해 약 2 시간 (이공계 학부 4학년 기준)
+Version 6 | Created: 2026-12-21 | Updated: 2026-12-21 22:34 CST<br>
+총 611 줄 | 읽기 약 30 분 | 이해 약 2 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -21,13 +21,14 @@ Version 5 | Created: 2026-12-21 | Updated: 2026-12-21 22:24 CST<br>
 - [9. Order-independent Models](#9-order-independent-models)
     - [9.1 Deep Sets](#91-deep-sets)
     - [9.2 Set Transformer](#92-set-transformer)
-    - [9.3 Graph Attention Network](#93-graph-attention-network)
+    - [9.3 GAT](#93-gat)
 - [10. Sensitivity Evaluation](#10-sensitivity-evaluation)
 - [11. Application to Wafer Prediction](#11-application-to-wafer-prediction)
 - [References](#references)
 - [Appendix A. Terminology](#appendix-a-terminology)
     - [A.1 Glossary](#a1-glossary)
-    - [A.2 Symbol Pronunciation](#a2-symbol-pronunciation)
+    - [A.2 Abbreviations](#a2-abbreviations)
+    - [A.3 Symbol Pronunciation](#a3-symbol-pronunciation)
 
 ## 1. Purpose
 
@@ -59,8 +60,8 @@ Feature 9 개 (A 부터 I) 를 3 × 3 image 에 배열한 두 예는 아래 Fig 
 
 1. CNN 의 kernel 은 이웃한 pixel 만 묶어 계산하므로, 배열이 바뀌면 함께 계산되는 feature 조합이 바뀌고, 다시 학습해도 그 차이가 남는다 ([꼭지 6](#6-permutation-sensitivity)).
 2. 해결 방법은 배열을 고르는 것, 여러 배열을 함께 쓰는 것, 배열을 쓰지 않는 것의 세 갈래이다 ([꼭지 5](#5-taxonomy-and-its-hierarchy)).
-    - CNN 을 유지하려면 IGTD (Image Generator for Tabular Data) 와 learnable feature arrangement 를 먼저 검토한다 ([꼭지 11](#11-application-to-wafer-prediction)).
-    - 배열 의존성을 없애려면 GAT (Graph Attention Network) 와 Set Transformer 를 먼저 검토한다 ([꼭지 11](#11-application-to-wafer-prediction)).
+    - CNN 을 유지하려면 IGTD 와 learnable feature arrangement 를 먼저 검토한다 ([꼭지 11](#11-application-to-wafer-prediction)).
+    - 배열 의존성을 없애려면 GAT 와 Set Transformer 를 먼저 검토한다 ([꼭지 11](#11-application-to-wafer-prediction)).
 3. 배열 민감도는 여러 배열에서 얻은 $R^2$ 의 표준편차로 평가한다 ([꼭지 10](#10-sensitivity-evaluation)).
 
 ## 3. Notation
@@ -87,7 +88,7 @@ Table 1. Symbols
 | $K$ | scalar | 민감도 평가에서 비교하는 배열의 개수 |
 | $R^2_k$ | scalar | 민감도 평가의 $k$ 번째 배열로 학습한 model 의 결정계수 |
 
-기호를 읽는 법은 [A.2](#a2-symbol-pronunciation) 에 있다.
+기호를 읽는 법은 [A.3](#a3-symbol-pronunciation) 에 있다.
 
 ## 4. Assumptions
 
@@ -267,7 +268,7 @@ f_{\theta}(\mathcal{R}(\mathbf{x})) \neq f_{\theta}(\mathcal{R}(\mathbf{P}\mathb
 
 #### What
 
-Feature 간 거리를 2D 에서도 유지하고, pixel 하나에 feature 를 하나만 둔다 (2020) [[2](#ref-2)]. REFINED 는 REpresentation of Features as Images with NEighborhood Dependencies 의 약자이다.
+Feature 간 거리를 2D 에서도 유지하고, pixel 하나에 feature 를 하나만 둔다 (2020) [[2](#ref-2)].
 
 개념도는 아래 Fig 5 이다.
 
@@ -282,7 +283,7 @@ Feature 간 거리를 2D 에서도 유지하고, pixel 하나에 feature 를 하
 절차의 출처는 [[9](#ref-9)] 이다.
 
 1. Feature 사이의 Euclidean 거리 행렬을 구한다.
-2. MDS (multidimensional scaling) 로 초기 2D 좌표를 구한다.
+2. MDS 로 초기 2D 좌표를 구한다.
 3. Bayesian MDS 로 pixel 하나에 feature 가 하나 이하라는 제약을 넣어 좌표를 추정한다.
 4. Hill climbing 으로 이웃한 feature 의 위치를 맞바꾸며, 2D 거리와 추정한 feature 거리의 절대 차이를 줄인다.
 
@@ -474,11 +475,11 @@ Self-attention 으로 모든 feature 쌍의 관계를 계산한다 [[6](#ref-6)]
 
 상호작용을 attention layer 에서 직접 학습한다. 계산량은 $d^2$ 에 비례하며, inducing point 를 쓰는 layer 로 바꾸면 $d$ 에 비례한다 [[6](#ref-6)]. 순서에 따라 값이 정해지는 positional encoding 을 넣으면 식 (7) 은 성립하지 않는다.
 
-### 9.3 Graph Attention Network
+### 9.3 GAT
 
 #### What
 
-Feature 를 node 로, feature 간 관계를 edge 로 둔 graph 에서 이웃 node 의 정보를 attention 으로 모은다 [[7](#ref-7)]. GAT 는 graph neural network (GNN) 의 한 종류이다. 물리적 관계를 edge 로 직접 넣을 수 있다.
+Feature 를 node 로, feature 간 관계를 edge 로 둔 graph 에서 이웃 node 의 정보를 attention 으로 모은다 [[7](#ref-7)]. GAT 는 GNN 의 한 종류이다. 물리적 관계를 edge 로 직접 넣을 수 있다.
 
 #### How
 
@@ -576,15 +577,28 @@ Table 3 은 기존 CNN 이 있는 경우의 순서이다. 조건에 따라 시�
 - **Inducing point**: 모든 token 쌍 대신 token 과의 attention 을 계산하는, 개수가 고정된 학습 가능한 vector.
 - **Kernel**: convolution layer 에서 이웃한 pixel 의 값에 곱해 더하는 작은 weight 행렬. 모든 위치에서 같은 값을 쓴다.
 - **Kernel PCA**: 표본 사이의 kernel 함수 값으로 만든 행렬을 고유값 분해하여 비선형 주성분을 구하는 차원 축소. 이 kernel 함수는 CNN 의 kernel 과 다르다.
-- **MDS**: multidimensional scaling. 점 사이의 거리와 저차원 좌표 사이의 거리의 차이를 최소화하는 좌표를 구하는 방법.
-- **NCI60**: 미국 National Cancer Institute 가 사람의 암 cell line 60 종에서 약물 반응을 측정한 data.
+- **MDS**: 점 사이의 거리와 저차원 좌표 사이의 거리의 차이를 최소화하는 좌표를 구하는 방법.
+- **NCI60**: 사람의 암 cell line 60 종에서 약물 반응을 측정한 data.
 - **Permutation equivariance**: 원소의 순서를 바꾸면 출력의 순서도 똑같이 바뀌는 성질. $g(\mathbf{P}\mathbf{x}) = \mathbf{P}g(\mathbf{x})$.
 - **Permutation invariance**: 원소의 순서를 바꾸어도 출력이 같은 성질. $g(\mathbf{P}\mathbf{x}) = g(\mathbf{x})$.
 - **Permutation matrix**: 행마다, 열마다 1 이 하나씩 있고 나머지가 0 인 정사각 행렬.
 - **t-SNE**: 고차원에서 점 쌍이 이웃일 확률과 저차원에서 이웃일 확률 사이의 Kullback-Leibler divergence 를 최소화하는 좌표를 구하는 차원 축소.
 - **Temperature**: 지수를 취하기 전에 점수를 나누는 양수. 작을수록 정규화한 값이 0 과 1 에 가까워진다.
 
-### A.2 Symbol Pronunciation
+### A.2 Abbreviations
+
+- **CNN**: Convolutional Neural Network
+- **GAT**: Graph Attention Network
+- **GNN**: Graph Neural Network
+- **IGTD**: Image Generator for Tabular Data
+- **MDS**: Multidimensional Scaling
+- **NCI60**: National Cancer Institute 60 human tumor cell lines
+- **PCA**: Principal Component Analysis
+- **REFINED**: REpresentation of Features as Images with NEighborhood Dependencies
+- **SEM**: Scanning Electron Microscope
+- **t-SNE**: t-distributed Stochastic Neighbor Embedding
+
+### A.3 Symbol Pronunciation
 
 - $\mathcal{R}$: 영어로 "script R", 한국어로 "스크립트 알" 이라 읽는다.
 - $\mathcal{L}$: 영어로 "script L", 한국어로 "스크립트 엘" 이라 읽는다.
