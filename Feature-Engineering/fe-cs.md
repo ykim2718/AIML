@@ -1,5 +1,6 @@
 # 🗺️ Feature Engineering (FE) — Cross-sectional
-Version 2 | Created: 2026-06-27 | Updated: 2026-11-07 13:46 UTC
+Version 3 | Created: 2026-06-27 | Updated: 2026-12-22 11:22 CST<br>
+76 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 > 행끼리 독립 (i.i.d.) 인 정형 데이터 기준 — 한 시점의 snapshot 처럼 행 순서가 정보가 아니다.
 

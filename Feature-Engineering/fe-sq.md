@@ -1,5 +1,6 @@
 # 🗺️ Feature Engineering (FE) — Sequence
-Version 3 | Created: 2026-06-27 | Updated: 2026-11-07 13:46 UTC
+Version 4 | Created: 2026-06-27 | Updated: 2026-12-22 11:22 CST<br>
+130 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 순서형은 행 단위로 독립이 아니라 **시간 순서가 곧 정보**다. 과거 값을 끌어와 변수로 굳히는 방식이 핵심이다.
 

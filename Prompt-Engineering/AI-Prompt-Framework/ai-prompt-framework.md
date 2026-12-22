@@ -1,5 +1,6 @@
 # AI Prompt Framework
-Version 1 | Created: 2026-01-24 | Updated: 2026-12-21 03:33 UTC
+Version 2 | Created: 2026-01-24 | Updated: 2026-12-22 11:22 CST<br>
+62 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 An AI prompt framework is a **structured mental model or "recipe**" used to craft instructions that help Large Language Models (LLMs) like Gemini, ChatGPT, or Claude produce more accurate, relevant, and useful results.
 

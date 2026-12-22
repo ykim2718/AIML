@@ -1,5 +1,6 @@
 # Medallion architecture in practice: six stages from raw source files to a model-ready dataset
-Version 29 | Created: 2026-06-23 | Updated: 2026-11-07 13:46 UTC
+Version 30 | Created: 2026-06-23 | Updated: 2026-12-22 11:22 CST<br>
+135 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 - [1. Overview](#1-overview)
 - [2. Medallion Architecture Mapping](#2-medallion-architecture-mapping)

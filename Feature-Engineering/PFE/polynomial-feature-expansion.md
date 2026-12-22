@@ -1,5 +1,6 @@
 # Polynomial Feature Expansion
-Version 88 | Created: 2026-09-09 | Updated: 2026-11-07 13:46 UTC
+Version 89 | Created: 2026-09-09 | Updated: 2026-12-22 11:22 CST<br>
+518 lines | Reading: ~70 min | Understanding: ~3 h (senior science and engineering undergraduate)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)

@@ -1,5 +1,6 @@
 # CAI (Center Alignment Index)
-Version 9 | Created: 2026-07-16 | Updated: 2026-11-07 13:46 UTC
+Version 10 | Created: 2026-07-16 | Updated: 2026-12-22 11:22 CST<br>
+12 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 1:1 line 위에서 두 변수의 데이터 중심이 일치하는 정도를 0~1 scale로 평가하는 지표다.
 

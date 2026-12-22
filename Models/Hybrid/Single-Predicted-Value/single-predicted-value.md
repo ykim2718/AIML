@@ -1,5 +1,6 @@
 # Single Predicted Value From Two Models
-Version 31 | Created: 2026-09-11 | Updated: 2026-11-07 13:46 UTC
+Version 32 | Created: 2026-09-11 | Updated: 2026-12-22 11:22 CST<br>
+437 lines | Reading: ~60 min | Understanding: ~3.5 h (senior science and engineering undergraduate)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)

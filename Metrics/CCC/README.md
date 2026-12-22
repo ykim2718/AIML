@@ -1,5 +1,6 @@
 # 📊 CCC & Bland-Altman Analysis Guide
-Version 5 | Created: 2026-04-09 | Updated: 2026-11-07 13:46 UTC
+Version 6 | Created: 2026-04-09 | Updated: 2026-12-22 11:22 CST<br>
+449 lines | Reading: ~50 min | Understanding: ~2.5 h (senior science and engineering undergraduate)
 
 - [What is CCC?](#what-is-ccc)
   - [Formula](#formula)

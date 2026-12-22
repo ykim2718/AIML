@@ -1,5 +1,6 @@
 # Debugging을 위한 ChatGPT 사용 방법
-Version 0 | Created: 2025-12-23 | Updated: 2026-12-21 03:33 UTC
+Version 1 | Created: 2025-12-23 | Updated: 2026-12-22 11:22 CST<br>
+총 108 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 목표: **답변 길이 ↓, 정확도·재사용성 ↑**
 

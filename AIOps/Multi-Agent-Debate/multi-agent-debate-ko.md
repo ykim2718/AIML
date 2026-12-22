@@ -1,5 +1,6 @@
 # Multi-Agent Debate (MAD) for Model Specification
-Version 5 | Created: 2026-11-18 | Updated: 2026-12-16 02:40 CST
+Version 6 | Created: 2026-11-18 | Updated: 2026-12-22 11:22 CST<br>
+총 455 줄 | 읽기 약 40 분 | 이해 약 2.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)

@@ -1,5 +1,6 @@
 # AI Deployment Locations For Semiconductor Equipment
-Version 2 | Created: 2026-10-17 | Updated: 2026-11-07 13:46 UTC
+Version 3 | Created: 2026-10-17 | Updated: 2026-12-22 11:22 CST<br>
+93 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 ## 1. Purpose
 

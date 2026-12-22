@@ -1,5 +1,6 @@
 # PCA Algorithm
-Version 9 | Created: 2026-08-11 | Updated: 2026-11-07 13:46 UTC
+Version 10 | Created: 2026-08-11 | Updated: 2026-12-22 11:22 CST<br>
+153 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 - [1. Notation](#1-notation)
 - [2. The Procedure](#2-the-procedure)

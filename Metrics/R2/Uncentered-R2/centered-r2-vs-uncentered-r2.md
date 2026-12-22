@@ -1,5 +1,6 @@
 # Centered R² vs Uncentered R²
-Version 21 | Created: 2026-04-25 | Updated: 2026-11-07 13:46 UTC
+Version 22 | Created: 2026-04-25 | Updated: 2026-12-22 11:22 CST<br>
+416 lines | Reading: ~40 min | Understanding: ~2 h (senior science and engineering undergraduate)
 
 - [1. Introduction: R² and Its Relation to RSQ](#1-introduction-r²-and-its-relation-to-rsq)
 - [2. Comparison of the Two Formulas](#2-comparison-of-the-two-formulas)

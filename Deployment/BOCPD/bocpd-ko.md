@@ -1,5 +1,6 @@
 # Bayesian Online Change Point Detection (BOCPD)
-Version 0 | Created: 2026-11-08 | Updated: 2026-11-08 02:51 CST
+Version 1 | Created: 2026-11-08 | Updated: 2026-12-22 11:22 CST<br>
+총 332 줄 | 읽기 약 20 분 | 이해 약 1 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)

@@ -1,5 +1,6 @@
 # Semiconductor Equipment Trace Non-Integral Summary Statistics
-Version 30 | Created: 2026-07-29 | Updated: 2026-11-07 13:46 UTC
+Version 31 | Created: 2026-07-29 | Updated: 2026-12-22 11:22 CST<br>
+386 lines | Reading: ~40 min | Understanding: ~1.5 h (senior science and engineering undergraduate)
 
 - [1. Non-Integral Statistics](#1-non-integral-statistics)
   - [1.1 Closed-Form Statistics](#11-closed-form-statistics)

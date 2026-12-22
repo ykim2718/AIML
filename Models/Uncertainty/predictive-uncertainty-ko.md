@@ -1,5 +1,6 @@
 # Predictive Uncertainty
-Version 6 | Created: 2026-09-10 | Updated: 2026-11-07 13:46 UTC
+Version 7 | Created: 2026-09-10 | Updated: 2026-12-22 11:22 CST<br>
+총 472 줄 | 읽기 약 50 분 | 이해 약 3 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)

@@ -1,5 +1,6 @@
 # Semiconductor Machine Signal Parameterization for ML Modeling: Continuous Signals
-Version 10 | Created: 2026-07-31 | Updated: 2026-11-07 13:46 UTC
+Version 11 | Created: 2026-07-31 | Updated: 2026-12-22 11:22 CST<br>
+362 lines | Reading: ~20 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 - [1. Scope And Framing](#1-scope-and-framing)
   - [1.1 Two Regimes](#11-two-regimes)

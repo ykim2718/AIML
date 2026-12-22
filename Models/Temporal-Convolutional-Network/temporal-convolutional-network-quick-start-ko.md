@@ -1,5 +1,6 @@
 # Temporal Convolutional Network Quick Start
-Version 11 | Created: 2026-10-23 | Updated: 2026-11-07 13:46 UTC
+Version 12 | Created: 2026-10-23 | Updated: 2026-12-22 11:22 CST<br>
+총 306 줄 | 읽기 약 40 분 | 이해 약 2 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Taxonomy](#2-taxonomy)

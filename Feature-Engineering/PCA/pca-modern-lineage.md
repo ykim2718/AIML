@@ -1,5 +1,6 @@
 # PCA Modern Lineage
-Version 4 | Created: 2026-08-11 | Updated: 2026-11-07 13:46 UTC
+Version 5 | Created: 2026-08-11 | Updated: 2026-12-22 11:22 CST<br>
+112 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 - [1. Reading The Map](#1-reading-the-map)
 - [2. Collapse Prevention And Whitening](#2-collapse-prevention-and-whitening)

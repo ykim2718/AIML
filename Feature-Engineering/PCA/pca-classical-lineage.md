@@ -1,5 +1,6 @@
 # PCA Classical Lineage
-Version 6 | Created: 2026-08-11 | Updated: 2026-11-07 13:46 UTC
+Version 7 | Created: 2026-08-11 | Updated: 2026-12-22 11:22 CST<br>
+228 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 - [1. Reading The Map](#1-reading-the-map)
 - [2. Root](#2-root)

@@ -1,5 +1,6 @@
 # Wide-to-Narrow Practice
-Version 5 | Created: 2026-07-29 | Updated: 2026-11-07 13:46 UTC
+Version 6 | Created: 2026-07-29 | Updated: 2026-12-22 11:22 CST<br>
+283 lines | Reading: ~30 min | Understanding: ~1 h (senior science and engineering undergraduate)
 
 - [1. Scope and Premise](#1-scope-and-premise)
 - [2. Weight-Shared Channel-Independent Encoding](#2-weight-shared-channel-independent-encoding)

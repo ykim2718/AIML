@@ -1,5 +1,6 @@
 # Bayesian Optimization for Semiconductor Process Tuning
-Version 3 | Created: 2026-08-27 | Updated: 2026-11-07 13:46 UTC
+Version 4 | Created: 2026-08-27 | Updated: 2026-12-22 11:22 CST<br>
+119 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 - [1. Problem Setting](#1-problem-setting)
 - [2. Method](#2-method)

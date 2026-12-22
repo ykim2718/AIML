@@ -1,5 +1,6 @@
 # Non-Linear Data Modeling Basics
-Version 15 | Created: 2026-09-23 | Updated: 2026-11-07 13:46 UTC
+Version 16 | Created: 2026-09-23 | Updated: 2026-12-22 11:22 CST<br>
+233 lines | Reading: ~20 min | Understanding: ~1 h (senior science and engineering undergraduate)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)

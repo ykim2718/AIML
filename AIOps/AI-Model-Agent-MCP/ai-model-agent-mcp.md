@@ -1,5 +1,6 @@
 # AI Model Vs AI Agent Vs Model Context Protocol (MCP)
-Version 3 | Created: 2026-01-17 | Updated: 2026-12-21 03:33 UTC
+Version 4 | Created: 2026-01-17 | Updated: 2026-12-22 11:22 CST<br>
+36 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 The relationship between AI models, AI agents, and the Model Context Protocol (MCP) is defined by their distinct roles in a hierarchy of intelligence, execution, and connectivity.
 

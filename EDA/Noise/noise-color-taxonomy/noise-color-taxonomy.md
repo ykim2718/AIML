@@ -1,5 +1,6 @@
 # Noise Color Taxonomy
-Version 12 | Created: 2026-08-20 | Updated: 2026-11-07 13:46 UTC
+Version 13 | Created: 2026-08-20 | Updated: 2026-12-22 11:22 CST<br>
+193 lines | Reading: ~20 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 - [1. Waveform](#1-waveform)
 - [2. Spectral Slope](#2-spectral-slope)

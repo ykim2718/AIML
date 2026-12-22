@@ -1,5 +1,6 @@
 # 🗺️ Wide Time Series (WTS) — Capability Map
-Version 2 | Created: 2026-06-27 | Updated: 2026-11-07 13:46 UTC
+Version 3 | Created: 2026-06-27 | Updated: 2026-12-22 11:22 CST<br>
+117 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 A consolidated map of techniques for handling **wide (p≫n) time-series data**, grounded in semiconductor FDC / DOE / metrology practice.
 

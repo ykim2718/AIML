@@ -1,5 +1,6 @@
 # Ensemble Learning
-Version 9 | Created: 2026-09-10 | Updated: 2026-11-07 13:46 UTC
+Version 10 | Created: 2026-09-10 | Updated: 2026-12-22 11:22 CST<br>
+753 lines | Reading: ~80 min | Understanding: ~4.5 h (senior science and engineering undergraduate)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)

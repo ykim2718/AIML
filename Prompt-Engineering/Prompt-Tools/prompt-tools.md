@@ -1,5 +1,6 @@
 # Popular software tools for systematic AI prompt
-Version 0 | Created: 2026-01-24 | Updated: 2026-12-21 03:33 UTC
+Version 1 | Created: 2026-01-24 | Updated: 2026-12-22 11:22 CST<br>
+47 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 Building a systematic AI prompt framework—like the one you've structured in your Markdown document—often requires more than just a text editor. To manage versioning, testing, and deployment of these "Prompt Assets," professional prompt engineers use specialized software tools.
 

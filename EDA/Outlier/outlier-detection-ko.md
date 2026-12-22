@@ -1,5 +1,6 @@
 # Outlier Detection Methods
-Version 17 | Created: 2026-09-09 | Updated: 2026-11-07 13:46 UTC
+Version 18 | Created: 2026-09-09 | Updated: 2026-12-22 11:22 CST<br>
+총 664 줄 | 읽기 약 40 분 | 이해 약 1.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Scope](#1-scope)
 - [2. Taxonomy of Outliers](#2-taxonomy-of-outliers)

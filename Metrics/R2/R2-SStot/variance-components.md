@@ -1,5 +1,6 @@
 # Variance Components in $R^2$
-Version 20 | Created: 2026-04-08 | Updated: 2026-11-07 13:46 UTC
+Version 21 | Created: 2026-04-08 | Updated: 2026-12-22 11:22 CST<br>
+179 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 - [1. Executive Summary](#1-executive-summary)
 - [2. Mathematical Definition Of $R^2$](#2-mathematical-definition-of-r2)

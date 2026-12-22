@@ -1,5 +1,6 @@
 # Time Series Inference Server
-Version 36 | Created: 2026-08-28 | Updated: 2026-11-07 13:46 UTC
+Version 37 | Created: 2026-08-28 | Updated: 2026-12-22 11:22 CST<br>
+313 lines | Reading: ~20 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 - [1. Scope](#1-scope)
 - [2. Structure](#2-structure)

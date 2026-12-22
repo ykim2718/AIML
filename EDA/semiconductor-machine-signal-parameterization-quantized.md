@@ -1,5 +1,6 @@
 # Semiconductor Machine Signal Parameterization for ML Modeling: Quantized Signals
-Version 7 | Created: 2026-08-01 | Updated: 2026-11-07 13:46 UTC
+Version 8 | Created: 2026-08-01 | Updated: 2026-12-22 11:22 CST<br>
+378 lines | Reading: ~20 min | Understanding: ~1 h (senior science and engineering undergraduate)
 
 - [1. Scope And Framing](#1-scope-and-framing)
   - [1.1 When This Document Applies](#11-when-this-document-applies)

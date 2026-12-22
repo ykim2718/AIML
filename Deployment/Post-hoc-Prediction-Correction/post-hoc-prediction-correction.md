@@ -1,5 +1,6 @@
 # Post-hoc Prediction Correction: Long-Term Bias & Short-Term Drift
-Version 4 | Created: 2026-04-18 | Updated: 2026-12-21 03:33 UTC
+Version 5 | Created: 2026-04-18 | Updated: 2026-12-22 11:22 CST<br>
+108 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 A trained regressor that performs well on historical data often drifts in production for two distinct reasons:
 

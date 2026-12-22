@@ -1,5 +1,6 @@
 # Outlier Detection Methods
-Version 34 | Created: 2026-08-25 | Updated: 2026-11-07 13:46 UTC
+Version 35 | Created: 2026-08-25 | Updated: 2026-12-22 11:22 CST<br>
+802 lines | Reading: ~50 min | Understanding: ~2 h (senior science and engineering undergraduate)
 
 - [1. Scope](#1-scope)
 - [2. Taxonomy of Outliers](#2-taxonomy-of-outliers)

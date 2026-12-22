@@ -1,5 +1,6 @@
 # Within-Wafer and Wafer-to-Wafer Variance Decomposition
-Version 129 | Created: 2026-09-01 | Updated: 2026-11-07 13:46 UTC
+Version 130 | Created: 2026-09-01 | Updated: 2026-12-22 11:22 CST<br>
+총 411 줄 | 읽기 약 50 분 | 이해 약 2.5 시간 (이공계 학부 4학년 기준)
 
 - [1. One-Way Variance Components](#1-one-way-variance-components)
   - [1.1 Notation](#11-notation)

@@ -1,5 +1,6 @@
 # Prompting techniques designed to help large language models (LLMs)
-Version 5 | Created: 2025-10-20 | Updated: 2026-12-21 03:33 UTC
+Version 6 | Created: 2025-10-20 | Updated: 2026-12-22 11:22 CST<br>
+141 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 ## Analysis of Advanced Reasoning Techniques in Large Language Models: Chain of Thought, Chain of Table, and Emergent Methodologies
 

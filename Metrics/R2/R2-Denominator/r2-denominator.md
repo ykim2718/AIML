@@ -1,5 +1,6 @@
 # Referenced R² — Choosing the Baseline in the R² Denominator
-Version 15 | Created: 2026-08-15 | Updated: 2026-11-07 13:46 UTC
+Version 16 | Created: 2026-08-15 | Updated: 2026-12-22 11:22 CST<br>
+353 lines | Reading: ~30 min | Understanding: ~1.5 h (senior science and engineering undergraduate)
 
 - [1. Question](#1-question)
 - [2. Structure](#2-structure)

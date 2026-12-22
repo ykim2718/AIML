@@ -1,5 +1,6 @@
 # What is Vibe Coding?
-Version 0 | Created: 2026-01-16 | Updated: 2026-12-21 03:33 UTC
+Version 1 | Created: 2026-01-16 | Updated: 2026-12-22 11:22 CST<br>
+55 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 **Vibe coding** is a software development methodology where developers—and non-developers—build applications by describing their goals in natural language to AI agents rather than writing code line-by-line \[1\]. The term was popularized by AI researcher **Andrej Karpathy** in February 2025 to describe a workflow where the human "fully gives in to the vibes" and "forgets that the code even exists," relying on the AI to handle the implementation \[2, 3\].
 

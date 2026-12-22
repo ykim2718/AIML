@@ -1,5 +1,6 @@
 # PCA Applications
-Version 15 | Created: 2026-08-11 | Updated: 2026-11-07 13:46 UTC
+Version 16 | Created: 2026-08-11 | Updated: 2026-12-22 11:22 CST<br>
+233 lines | Reading: ~20 min | Understanding: ~1 h (senior science and engineering undergraduate)
 
 - [1. Four Directions Of Extension](#1-four-directions-of-extension)
 - [2. Semiconductor Measurement Data](#2-semiconductor-measurement-data)

@@ -1,5 +1,6 @@
 # Multivariate Feature Selection
-Version 12 | Created: 2026-09-14 | Updated: 2026-11-07 13:46 UTC
+Version 13 | Created: 2026-09-14 | Updated: 2026-12-22 11:22 CST<br>
+313 lines | Reading: ~30 min | Understanding: ~1 h (senior science and engineering undergraduate)
 
 - [1. Purpose](#1-purpose)
   - [1.1 Motivation](#11-motivation)
