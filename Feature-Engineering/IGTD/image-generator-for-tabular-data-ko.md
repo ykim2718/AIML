@@ -1,5 +1,5 @@
 # Image Generator for Tabular Data
-Version 0 | Created: 2026-12-22 | Updated: 2026-12-22 02:24 CST<br>
+Version 1 | Created: 2026-12-22 | Updated: 2026-12-22 09:40 CST<br>
 총 705 줄 | 읽기 약 40 분 | 이해 약 2.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
@@ -317,7 +317,7 @@ $t_{\mathrm{swap}}$ 이 0 이상이면 탐색은 rank error 를 늘리지 않는
 
 ## 7. Worked Example
 
-두 예제는 모두 [src/igtd.py](src/igtd.py) 와 같은 식으로 검산했다. 같은 예제에서 feature 의 위치를 직접 바꾸어 보는 실습은 [강의 slide](IGTD_Lecture_Slides.html) 의 16 쪽과 24 쪽에 있다. Slide 는 파일을 내려받아 browser 로 연다.
+두 예제는 모두 [src/igtd.py](src/igtd.py) 와 같은 식으로 검산했다. 같은 예제에서 feature 의 위치를 직접 바꾸어 보는 실습은 [강의 slide](https://ykim2718.github.io/AIML/Feature-Engineering/IGTD/IGTD_Lecture_Slides.html) 의 16 쪽과 24 쪽에 있다.
 
 ### 7.1 Four Features
 
