@@ -1,5 +1,5 @@
 # Spec-Driven Development: Types and Reuse
-Version 9 | Created: 2026-12-15 | Updated: 2026-12-22 11:22 CST<br>
+Version 10 | Created: 2026-12-15 | Updated: 2026-12-22 11:55 CST<br>
 총 146 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
@@ -64,7 +64,7 @@ Table 2. Top-level sections of the Spec Kit spec template
 
 Birgitta Böckeler 는 2025-10-15 에 쓴 SDD 도구 개관에서 SDD 를 세 유형으로 나눈다 [[3](#ref-3)]. 나누는 기준은 구현을 마친 뒤 spec 을 다루는 방식이며, 원문은 세 유형을 level 이라 부른다. 세 유형의 흐름은 아래 Fig 1 이다.
 
-<img src="spec-types-and-reuse-ko_fig/sdd-levels.svg" width="700" style="max-width: 100%;" alt="Fig 1">
+<img src="spec-types-and-reuse-ko_fig/fig1.svg" width="606" style="max-width: 100%;" alt="Fig 1">
 
 Fig 1. Three types of SDD
 
