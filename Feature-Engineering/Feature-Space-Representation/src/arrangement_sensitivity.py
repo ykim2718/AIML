@@ -13,7 +13,7 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 matplotlib.use('Agg')
 
 __author__ = 'yRocket'
-__version__ = "0.0.2+20261222"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.0.3+20261222"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 __all__ = ['ArrangementSensitivity']
 
 
@@ -28,7 +28,8 @@ class ArrangementSensitivity:
 
     CARD: Final[str] = 'none'  # transparent, so the page background shows through
     LINE: Final[str] = '#8b949e'
-    TEXT: Final[str] = '#757a83'  # readable on both a white and a dark page
+    TEXT: Final[str] = '#1f2328'  # on a light page
+    TEXT_ON_DARK: Final[str] = '#f0f6fc'  # on a dark page, switched by the style sheet inside the SVG
     DARK: Final[str] = '#1f2a37'
     KERNEL: Final[str] = '#e53935'
     GROUP_COLORS: Final[dict[str, str]] = {'ABC': '#d6e4ff', 'DEF': '#d5eddf', 'GHI': '#fde3c8'}
@@ -54,7 +55,6 @@ class ArrangementSensitivity:
         self.ax = fig.add_axes((0, 0, 1, 1))
         self.ax.set(xlim=(0, self.WIDTH), ylim=(self.HEIGHT, 0))
         self.ax.axis('off')
-        self._box(x=1, y=1, width=self.WIDTH - 2, height=self.HEIGHT - 2, radius=20, face=self.CARD, edge=self.LINE)
         self._feature_vector()
         for number, (rows, center) in enumerate(zip(self.ARRANGEMENTS, self.PANEL_CENTERS, strict=True), start=1):
             self._panel(number=number, rows=rows, center=center)
@@ -66,7 +66,18 @@ class ArrangementSensitivity:
         path = self.output_folder / self.FILE_NAME
         fig.savefig(path, transparent=True, metadata={'Date': None})
         plt.close(fig)
+        self._add_dark_style(path=path)
         return path
+
+    def _add_dark_style(self, path: pathlib.Path) -> None:
+        """Switch the text color when the page around the figure is dark."""
+        rules = ''.join(f'[style*="{name}: {self.TEXT}"]{{{name}: {self.TEXT_ON_DARK} !important}}'
+                        for name in ('fill', 'stroke'))
+        svg = path.read_text(encoding='utf-8')
+        if svg.count('</style>') != 1:
+            raise ValueError(f'expected one style sheet in {path}')
+        path.write_text(svg.replace('</style>', f'@media (prefers-color-scheme: dark){{{rules}}}</style>'),
+                        encoding='utf-8')
 
     def _text(self, x: float, y: float, text: str, role: str = 'text', color: str = TEXT,
               weight: str = 'normal', align: str = 'center') -> None:

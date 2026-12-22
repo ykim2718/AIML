@@ -11,7 +11,7 @@ import sys
 from typing import Final, Literal, TypeAlias, get_args
 
 __author__ = 'yRocket'
-__version__ = "0.0.1+20261222"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.0.2+20261222"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 __all__ = ['ArrangementConcept']
 
 
@@ -24,7 +24,6 @@ class ArrangementConcept:
     CELL: Final[int] = 32  # pitch of one image pixel, in SVG units
     GAP: Final[int] = 4  # space between two image pixels
     MARGIN: Final[int] = 16
-    BACKGROUND: Final[str] = '#000000'
     MARK: Final[str] = '#ededed'
 
     FILE_NAMES: Final[dict[Algorithm, str]] = {
@@ -78,7 +77,6 @@ class ArrangementConcept:
         size = 2 * self.MARGIN + 8 * self.CELL - self.GAP
         svg = '\n'.join([
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">',
-            f'<rect width="{size}" height="{size}" fill="{self.BACKGROUND}"/>',
             *self._pixels(), *marks[self.algorithm](), '</svg>', ''])
         path = self.output_folder / self.FILE_NAMES[self.algorithm]
         self.output_folder.mkdir(parents=True, exist_ok=True)
@@ -112,7 +110,7 @@ class ArrangementConcept:
     def _swap_marks(self) -> list[str]:
         (x0, y0), (x1, y1) = (self._center(pixel=pixel) for pixel in self.SWAP_PIXELS)
         dx = x1 - x0
-        half = self.CELL // 2 - 1
+        half = (self.CELL - self.GAP) // 2 - 2  # the frame stays inside the pixel, as the background is transparent
         curves = [f'M{x0} {y0}C{x0 + dx * 0.55:g} {y0 - 26} {x1 - 8} {y0 + 2} {x1} {y1}',
                   f'M{x1} {y1}C{x1 - dx * 0.5:g} {y1 + 62} {x0 + 10} {y1 + 50} {x0} {y0}']
         frames = [f'<rect x="{x - half}" y="{y - half}" width="{2 * half}" height="{2 * half}" fill="none" '
