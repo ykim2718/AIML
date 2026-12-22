@@ -1,4 +1,4 @@
-# Feature-Engineering/Feature-Representation/src/arrangement_sensitivity.py
+# Feature-Engineering/Feature-Space-Representation/src/arrangement_sensitivity.py
 """Draw how two arrangements of the same features put different features inside one CNN kernel."""
 
 import argparse
@@ -13,7 +13,7 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 matplotlib.use('Agg')
 
 __author__ = 'yRocket'
-__version__ = "0.0.0+20261221"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.0.1+20261222"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 __all__ = ['ArrangementSensitivity']
 
 

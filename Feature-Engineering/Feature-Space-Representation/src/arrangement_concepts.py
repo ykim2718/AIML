@@ -1,4 +1,4 @@
-# Feature-Engineering/Feature-Representation/src/arrangement_concepts.py
+# Feature-Engineering/Feature-Space-Representation/src/arrangement_concepts.py
 """Draw the concept figures of DeepInsight, REFINED and IGTD as SVG files.
 
 Each figure is an 8 x 8 image whose colors mark groups of similar features. The marks on top show
@@ -11,7 +11,7 @@ import sys
 from typing import Final, Literal, TypeAlias, get_args
 
 __author__ = 'yRocket'
-__version__ = "0.0.0+20261221"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.0.1+20261222"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 __all__ = ['ArrangementConcept']
 
 
