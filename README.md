@@ -1,5 +1,5 @@
 # AIML
-Version 148 | Created: 2026-08-07 | Updated: 2026-12-21 21:59 CST
+Version 149 | Created: 2026-08-07 | Updated: 2026-12-22 02:25 CST
 
 - [1. Scope](#1-scope)
 - [2. Repository Map](#2-repository-map)
@@ -91,6 +91,7 @@ Table 4. Feature engineering documents
 | [Feature-Engineering/PFE/polynomial-feature-expansion.md](Feature-Engineering/PFE/polynomial-feature-expansion.md) | It covers the expansion of the input columns into products and powers, arranged around the two things it buys — a non-linear relationship inside one variable and an interaction between variables — and the two it charges for them — a column count that invites overfitting and coefficients a penalty has to steady — with the centring that keeps the design matrix solvable, the heredity rule that keeps a product term meaningful, the failure modes the expansion does not report, and the spline, kernel and factorization alternatives it hands off to. |
 | [Feature-Engineering/PFE/polynomial-feature-expansion-ko.md](Feature-Engineering/PFE/polynomial-feature-expansion-ko.md) | It is the Korean edition of the polynomial expansion document, carrying the same equations, tables, figure and references, with the headings and captions left in English. |
 | [Feature-Engineering/Feature-Representation/feature-spatial-representation-for-cnn-ko.md](Feature-Engineering/Feature-Representation/feature-spatial-representation-for-cnn-ko.md) | It explains in Korean why a CNN trained on tabular data turned into an image depends on the order of the features, sorts the remedies into optimizing one arrangement, using several arrangements, and dropping the arrangement altogether, and gives a procedure that scores the sensitivity by the spread of R² over shuffled orders. |
+| [Feature-Engineering/Feature-Representation/image-generator-for-tabular-data-ko.md](Feature-Engineering/Feature-Representation/image-generator-for-tabular-data-ko.md) | It explains in Korean how IGTD places features on a pixel grid by matching the ranks of feature distances and pixel distances, works a four-feature and a nine-feature example against every possible arrangement, and covers the choice of distance, evaluation, data leakage and virtual metrology, with the search code kept in `src/` and the lecture slides beside it. |
 | [Feature-Engineering/PCA/README.md](Feature-Engineering/PCA/README.md) | It indexes the PCA folder, which treats PCA as a lineage of variants — the classical branches, their selection for semiconductor data, and the modern reinterpretation in representation learning. |
 | [Feature-Engineering/Wide-Data/README.md](Feature-Engineering/Wide-Data/README.md) | It indexes the Wide-Data folder, which surveys how the (wafer, feature, trace) sensor tensor is compressed into a narrow per-wafer table while preserving information. |
 
