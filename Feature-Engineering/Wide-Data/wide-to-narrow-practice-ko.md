@@ -1,6 +1,6 @@
 # Wide-to-Narrow Practice
-Version 6 | Created: 2026-07-29 | Updated: 2026-12-22 11:22 CST<br>
-283 lines | Reading: ~30 min | Understanding: ~1 h (senior science and engineering undergraduate)
+Version 7 | Created: 2026-07-29 | Updated: 2026-12-22 11:27 CST<br>
+총 283 줄 | 읽기 약 30 분 | 이해 약 1 시간 (이공계 학부 4학년 기준)
 
 - [1. Scope and Premise](#1-scope-and-premise)
 - [2. Weight-Shared Channel-Independent Encoding](#2-weight-shared-channel-independent-encoding)

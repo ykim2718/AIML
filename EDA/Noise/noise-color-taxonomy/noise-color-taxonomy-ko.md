@@ -1,6 +1,6 @@
 # Noise Color Taxonomy
-Version 13 | Created: 2026-08-20 | Updated: 2026-12-22 11:22 CST<br>
-193 lines | Reading: ~20 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
+Version 14 | Created: 2026-08-20 | Updated: 2026-12-22 11:27 CST<br>
+총 193 줄 | 읽기 약 20 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Waveform](#1-waveform)
 - [2. Spectral Slope](#2-spectral-slope)
@@ -20,7 +20,7 @@ Version 13 | Created: 2026-08-20 | Updated: 2026-12-22 11:22 CST<br>
 
 네 색을 같은 길이와 같은 세로 눈금으로 그리면 차이가 바로 드러난다.
 
-![Fig 1](noise-color-taxonomy_fig/fig1_waveform.png)
+![Fig 1](noise-color-taxonomy-ko_fig/fig1_waveform.png)
 
 Fig 1. Waveform of each noise color
 
@@ -49,7 +49,7 @@ Slope 열은 색마다 붙은 이름값이고, Slope range 열은 잰 기울기�
 
 네 값이 모두 같은 무게를 갖지는 않는다. Pink 는 음향 기기 측정에 쓰는 시험 신호로 IEC 60268-1 에 -3 dB/octave 로 올라 있다 [1](#ref-1). White, Pink, Blue 라는 이름 자체는 Federal Standard 1037C 의 통신 용어집에 항목으로 실려 있으나, 그 용어집은 이름을 풀이할 뿐 기울기 값을 정하지는 않는다 [2](#ref-2). Red 의 -6 은 Brownian motion 의 스펙트럼에서 나온 관례일 뿐 그 값을 정하는 규격 문서가 없다. 거듭제곱 잡음을 규격으로 다루는 IEEE Std 1139 는 같은 기울기들을 색 이름 대신 white, flicker, random walk 로 부른다 [3](#ref-3). 그러므로 네 값은 널리 쓰이는 관례이고, 그중 Pink 만 측정 규격이 값까지 정해 둔다.
 
-![Fig 2](noise-color-taxonomy_fig/fig2_psd.png)
+![Fig 2](noise-color-taxonomy-ko_fig/fig2_psd.png)
 
 Fig 2. Power spectral density and fitted slope of each noise color
 
@@ -77,7 +77,7 @@ Pink 는 저주파 성분이 살아 있어 뭉침이 남고, Red 는 저주파�
 
 Blue 는 저주파 성분이 가장 약하므로 뭉침이 생기지 않는다. 점들이 서로 밀어내는 것처럼 고르게 흩어진다.
 
-![Fig 3](noise-color-taxonomy_fig/fig3_point_pattern.png)
+![Fig 3](noise-color-taxonomy-ko_fig/fig3_point_pattern.png)
 
 Fig 3. Point pattern of white and blue noise sampling
 

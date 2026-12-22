@@ -1,6 +1,6 @@
 # CLTS (Continual Learning for Time Series)
-Version 34 | Created: 2026-08-12 | Updated: 2026-12-22 11:22 CST<br>
-651 lines | Reading: ~80 min | Understanding: ~4 h (senior science and engineering undergraduate)
+Version 35 | Created: 2026-08-12 | Updated: 2026-12-22 11:27 CST<br>
+총 651 줄 | 읽기 약 80 분 | 이해 약 4 시간 (이공계 학부 4학년 기준)
 
 - [1. Taxonomy](#1-taxonomy)
 - [2. Learning Method: How to Learn](#2-learning-method-how-to-learn)

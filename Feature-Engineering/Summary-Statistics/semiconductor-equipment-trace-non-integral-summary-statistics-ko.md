@@ -1,6 +1,6 @@
 # Semiconductor Equipment Trace Non-Integral Summary Statistics
-Version 31 | Created: 2026-07-29 | Updated: 2026-12-22 11:22 CST<br>
-386 lines | Reading: ~40 min | Understanding: ~1.5 h (senior science and engineering undergraduate)
+Version 32 | Created: 2026-07-29 | Updated: 2026-12-22 11:27 CST<br>
+총 386 줄 | 읽기 약 40 분 | 이해 약 1.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Non-Integral Statistics](#1-non-integral-statistics)
   - [1.1 Closed-Form Statistics](#11-closed-form-statistics)
@@ -300,7 +300,7 @@ $\sigma_{\text{st}}$ 를 $\sqrt{\mathrm{MSSD}/2}$ 로 정의하는 이유가 여
 
 Roughness 축의 세 특징이 파형에 따라 어떤 값을 갖는지 보이기 위해, 진폭 1인 sine에 백색잡음을 더해 가며 계산했다. Trace 길이는 300 sample이고, 열은 trace 구간에 담기는 sine 의 cycle 수, 행은 진폭 대비 잡음 표준편차다. `zcr` 과 `cycle_count` 의 문턱값은 §1.2의 기본값을 그대로 썼다.
 
-![Fig 1](semiconductor-equipment-trace-non-integral-summary-statistics_fig/fig1.png)
+![Fig 1](semiconductor-equipment-trace-non-integral-summary-statistics-ko_fig/fig1.png)
 
 Fig 1. Sine 주파수와 잡음 수준에 따른 Roughness 축 세 특징. 열은 왼쪽부터 1, 2, 5, 12, 30 주기이고, 행은 위에서부터 잡음 표준편차 0, 0.05, 0.20, 0.60, 2.00이다. 각 panel에 그 파형에서 계산한 `slsr`, `zcr`, `cycle_count` 를 적었다.
 

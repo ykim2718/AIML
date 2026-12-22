@@ -1,6 +1,6 @@
 # Wide and Narrow DOE for Semiconductor Process Models
-Version 14 | Created: 2026-08-27 | Updated: 2026-12-22 11:22 CST<br>
-121 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
+Version 15 | Created: 2026-08-27 | Updated: 2026-12-22 11:27 CST<br>
+총 121 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Proposition](#1-proposition)
 - [2. Range](#2-range)
@@ -38,7 +38,7 @@ Table 1. Wide DOE and narrow DOE
 | Inference | Normal 가동에서는 드물다 | 추론의 대부분을 차지한다 |
 | When it runs | 장비와 공정을 들일 때 | 양산이 도는 동안 |
 
-<img src="wide-and-narrow-doe-for-semiconductor_fig/fig1_doe_range.png" width="800" style="max-width: 100%;" alt="Fig 1">
+<img src="wide-and-narrow-doe-for-semiconductor-ko_fig/fig1_doe_range.png" width="800" style="max-width: 100%;" alt="Fig 1">
 
 Fig 1. Process window, process cliff and the two DOE designs
 

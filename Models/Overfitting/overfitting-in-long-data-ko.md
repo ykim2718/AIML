@@ -1,6 +1,6 @@
 # Overfitting In Long Data
-Version 21 | Created: 2026-09-07 | Updated: 2026-12-22 11:22 CST<br>
-449 lines | Reading: ~30 min | Understanding: ~1.5 h (senior science and engineering undergraduate)
+Version 22 | Created: 2026-09-07 | Updated: 2026-12-22 11:27 CST<br>
+총 449 줄 | 읽기 약 30 분 | 이해 약 1.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -124,7 +124,7 @@ Table 3. The same failure from two different causes
 
 앞의 두 경로를 모의 실험으로 재면 아래 [Fig 3](#fig-3) 과 같다.
 
-<img src="overfitting-in-long-data_fig/long-data-overfitting.png" width="1100" style="max-width: 100%;" alt="Fig 3">
+<img src="overfitting-in-long-data-ko_fig/long-data-overfitting.png" width="1100" style="max-width: 100%;" alt="Fig 3">
 
 <a id="fig-3"></a>Fig 3. Capacity, split choice, and the direction in which rows are added
 

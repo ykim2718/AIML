@@ -1,6 +1,6 @@
 # Time-Series ML Model Validation Checklist
-Version 10 | Created: 2026-09-20 | Updated: 2026-12-22 11:22 CST<br>
-173 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
+Version 11 | Created: 2026-09-20 | Updated: 2026-12-22 11:27 CST<br>
+총 173 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -87,7 +87,7 @@ Data split stage 의 두 check 가 Table 1 의 맨 위에 있다. Data split 이
 
 Fig 2 는 Table 1 의 stage 를 순서대로 놓고 각 stage 의 check 를 그 아래에 붙인 것이다.
 
-<img src="time-series-ml-model-validation-checklist_fig/pipeline-stages.png" width="900" style="max-width: 100%;" alt="Fig 2">
+<img src="time-series-ml-model-validation-checklist-ko_fig/pipeline-stages.png" width="900" style="max-width: 100%;" alt="Fig 2">
 
 <a id="fig-2"></a>
 Fig 2. Placement of the twelve checks on the six pipeline stages

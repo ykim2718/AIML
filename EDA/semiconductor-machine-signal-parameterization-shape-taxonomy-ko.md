@@ -1,6 +1,6 @@
 # Semiconductor Machine Signal Parameterization for ML Modeling: Shape-based Taxonomy
-Version 183 | Created: 2026-08-01 | Updated: 2026-12-22 11:22 CST<br>
-1628 lines | Reading: ~60 min | Understanding: ~2.5 h (senior science and engineering undergraduate)
+Version 184 | Created: 2026-08-01 | Updated: 2026-12-22 11:27 CST<br>
+총 1628 줄 | 읽기 약 60 분 | 이해 약 2.5 시간 (이공계 학부 4학년 기준)
 
 - [Goals](#goals)
 - [1. Shape Vocabulary](#1-shape-vocabulary)

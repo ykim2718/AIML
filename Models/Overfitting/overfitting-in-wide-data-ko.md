@@ -1,6 +1,6 @@
 # Overfitting In Wide Data
-Version 10 | Created: 2026-09-06 | Updated: 2026-12-22 11:22 CST<br>
-321 lines | Reading: ~20 min | Understanding: ~1 h (senior science and engineering undergraduate)
+Version 11 | Created: 2026-09-06 | Updated: 2026-12-22 11:27 CST<br>
+총 321 줄 | 읽기 약 20 분 | 이해 약 1 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -126,7 +126,7 @@ Table 3. Three sources of overfitting in wide data
 
 훈련 오차가 0 인 model 이 새 자료에서 나빠지는 모습은 열이 하나뿐인 자료에서도 보인다. 같은 점 16 개에 유연성이 다른 세 model 을 맞추면 아래 [Fig 3](#fig-3) 과 같다.
 
-<img src="overfitting-in-wide-data_fig/fit-capacity.png" width="998" style="max-width: 100%;" alt="Fig 3">
+<img src="overfitting-in-wide-data-ko_fig/fit-capacity.png" width="998" style="max-width: 100%;" alt="Fig 3">
 
 <a id="fig-3"></a>Fig 3. One noisy sample fitted by three models of growing capacity
 
@@ -138,7 +138,7 @@ Table 3. Three sources of overfitting in wide data
 
 반복하며 학습하는 model 에서는 같은 갈림이 iteration 을 따라 나타나며, 그 모양은 아래 [Fig 4](#fig-4) 와 같다.
 
-<img src="overfitting-in-wide-data_fig/training-curve.png" width="345" style="max-width: 100%;" alt="Fig 4">
+<img src="overfitting-in-wide-data-ko_fig/training-curve.png" width="345" style="max-width: 100%;" alt="Fig 4">
 
 <a id="fig-4"></a>Fig 4. Training and validation accuracy against iterations
 
@@ -156,7 +156,7 @@ Table 3. Three sources of overfitting in wide data
 
 앞의 세 원인 가운데 둘은 숫자로 바로 보인다. $n = 100$ 을 고정하고 열의 수만 늘리며 관찰하면 아래 [Fig 5](#fig-5) 와 같다.
 
-<img src="overfitting-in-wide-data_fig/wide-data-overfitting.png" width="1100" style="max-width: 100%;" alt="Fig 5">
+<img src="overfitting-in-wide-data-ko_fig/wide-data-overfitting.png" width="1100" style="max-width: 100%;" alt="Fig 5">
 
 <a id="fig-5"></a>Fig 5. Chance correlation and held-out error as the column count grows
 
