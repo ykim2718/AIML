@@ -1,6 +1,6 @@
 # Feature Spatial Representation for CNN
-Version 3 | Created: 2026-12-21 | Updated: 2026-12-21 22:18 CST<br>
-총 560 줄 | 읽기 약 30 분 | 이해 약 2 시간 (이공계 학부 4학년 기준)
+Version 4 | Created: 2026-12-21 | Updated: 2026-12-21 22:20 CST<br>
+총 548 줄 | 읽기 약 30 분 | 이해 약 2 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -34,6 +34,14 @@ Version 3 | Created: 2026-12-21 | Updated: 2026-12-21 22:18 CST<br>
 **Problem Statement**:
 
 - 1D feature vector 를 2D image 로 바꾸어 (feature spatial representation) CNN 으로 학습하면, 같은 data 라도 feature 의 배열 순서에 따라 예측 성능이 달라진다.
+
+Feature 9 개 (A 부터 I) 를 3 × 3 image 에 배열한 두 예는 아래 Fig 1 이다.
+
+<img src="feature-spatial-representation-for-cnn-ko_fig/fig1.svg" width="800" style="max-width: 100%;" alt="Fig 1">
+
+<a id="fig-1"></a>Fig 1. Same features, different kernel contents
+
+두 배열의 feature 는 같지만, 빨간 점선의 kernel 안에 든 feature 조합이 다르다. 그 결과 arrangement 1 의 예측 $\hat{y}_1$ 과 arrangement 2 의 예측 $\hat{y}_2$ 가 다르다.
 
 **Goal**:
 
@@ -93,7 +101,7 @@ Table 1. Symbols
 
 방법은 쓰는 배열의 개수에 따라 셋으로 나뉜다. 배열의 개수는 하나, 여럿, 0 가운데 하나이므로, 세 범주는 서로 겹치지 않고 모든 경우를 덮는다. 이 분류는 이 문서의 자체 제안이며, 문헌 근거는 없다.
 
-방법을 가르는 축은 아래 Fig 1 이다.
+방법을 가르는 축은 아래 Fig 2 이다.
 
 ```text
 Axes of feature arrangement methods
@@ -105,11 +113,11 @@ Axes of feature arrangement methods
 +-- Model .................. CNN | set model | graph model
 ```
 
-<a id="fig-1"></a>Fig 1. Taxonomy axes
+<a id="fig-2"></a>Fig 2. Taxonomy axes
 
 첫 축이 none 이면 둘째 축도 none 이고, 셋째 축은 set model 이나 graph model 이다.
 
-갈래마다의 방법과 계층은 아래 Fig 2 이다.
+갈래마다의 방법과 계층은 아래 Fig 3 이다.
 
 ```text
 Feature arrangement methods
@@ -131,7 +139,7 @@ Feature arrangement methods
     +-- GAT ......................... message passing on a feature graph
 ```
 
-<a id="fig-2"></a>Fig 2. Method hierarchy
+<a id="fig-3"></a>Fig 3. Method hierarchy
 
 아래 갈래로 갈수록 배열에 대한 가정이 줄어든다. 첫 갈래는 예측에 유리한 배열 하나를 구할 수 있다고 가정하고, 둘째 갈래는 그 가정 없이 여러 배열의 결과를 합치며, 셋째 갈래는 배열 자체를 쓰지 않는다. 대신 둘째 갈래는 학습 계산량이 배열의 개수만큼 늘고, 셋째 갈래는 CNN 을 다른 model 로 바꾸어야 한다.
 
@@ -158,27 +166,7 @@ Table 2. Methods and their principles
 
 CNN 의 예측 성능은 feature 의 배열 순서에 따라 달라진다. CNN 은 이웃한 pixel 이 서로 관련된다는 공간적 국소성 (spatial locality) 을 전제로, 작은 kernel 안의 값만 묶어 계산하기 때문이다.
 
-Feature 9 개 (A 부터 I) 를 3 × 3 image 에 배열한 두 예는 아래 Fig 3 이다.
-
-```text
-1D feature vector:  A B C D E F G H I
-
-   Arrangement 1            Arrangement 2
-
-   [A][B] C                 [A][E] H
-   [D][E] F                 [F][C] G
-    G  H  I                  I  D  B
-
-   kernel: A, B, D, E       kernel: A, E, F, C
-        |                        |
-      2D CNN                   2D CNN
-        |                        |
-   Prediction 1      !=     Prediction 2
-```
-
-<a id="fig-3"></a>Fig 3. Same features, different kernel contents
-
-대괄호는 왼쪽 위에 놓인 2 × 2 kernel 이 덮는 pixel 이다. 같은 위치의 kernel 이 arrangement 1 에서는 A, B, D, E 를, arrangement 2 에서는 A, E, F, C 를 묶는다.
+[Fig 1](#fig-1) 에서 빨간 점선은 왼쪽 위에 놓인 2 × 2 kernel 이다. 같은 위치의 kernel 이 arrangement 1 에서는 A, B, D, E 를, arrangement 2 에서는 A, E, F, C 를 묶는다.
 
 Parameter $\theta$ 를 고정하고 배열을 $\mathbf{P}$ 로 바꾸면, 일반적으로 아래 식이 성립한다.
 
