@@ -1,5 +1,5 @@
 # Machine Learning Architecture Taxonomy: Traditional ML, Shallow and Deep Neural Networks
-Version 1 | Created: 2026-12-22 | Updated: 2026-12-22 13:29 CST<br>
+Version 2 | Created: 2026-12-22 | Updated: 2026-12-22 13:47 CST<br>
 총 285 줄 | 읽기 약 20 분 | 이해 약 1 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
