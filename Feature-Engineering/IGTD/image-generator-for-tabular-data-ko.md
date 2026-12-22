@@ -1,6 +1,6 @@
 # Image Generator for Tabular Data
-Version 5 | Created: 2026-12-22 | Updated: 2026-12-22 11:35 CST<br>
-총 910 줄 | 읽기 약 60 분 | 이해 약 3 시간 (이공계 학부 4학년 기준)
+Version 6 | Created: 2026-12-22 | Updated: 2026-12-22 11:38 CST<br>
+총 875 줄 | 읽기 약 60 분 | 이해 약 3 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -108,17 +108,7 @@ IGTD 의 설정은 네 축으로 나뉜다. 배열은 feature 거리와 pixel �
 
 네 축은 아래 Fig 1 이다.
 
-```text
-Axes of an IGTD configuration
-|
-+-- Feature distance ... Euclidean | Pearson | Spearman | ...
-|
-+-- Pixel distance ..... Euclidean | Manhattan
-|
-+-- Rank error ......... L1 | squared L2
-|
-+-- Search ............. least recently considered feature | best pair
-```
+<img src="image-generator-for-tabular-data-ko_fig/fig1.svg" width="606" style="max-width: 100%;" alt="Fig 1">
 
 <a id="fig-1"></a>Fig 1. Taxonomy axes
 
@@ -126,15 +116,7 @@ Axes of an IGTD configuration
 
 Tabular data 를 image 로 바꾸는 방법에서 IGTD 의 계층은 아래 Fig 2 이다.
 
-```text
-Tabular-to-image methods
-|
-+-- Projection .... DeepInsight ... 2D coordinates, pixels may collide
-|
-+-- Metric ........ REFINED ....... distance values kept, one feature per pixel
-|
-+-- Ordinal ....... IGTD .......... distance order kept, one feature per pixel
-```
+<img src="image-generator-for-tabular-data-ko_fig/fig2.svg" width="606" style="max-width: 100%;" alt="Fig 2">
 
 <a id="fig-2"></a>Fig 2. Method hierarchy
 
@@ -158,24 +140,7 @@ Table 2. Tabular-to-image methods
 
 IGTD 는 두 거리의 순위를 구하고, 순위의 차이를 줄이는 배열을 찾고, 그 배열로 image 를 만든다 [[1](#ref-1)]. 전체 흐름은 아래 Fig 3 이다.
 
-```text
-Training data X                         Pixel grid H x W
-      |                                       |
-Feature distance D^F                    Pixel distance D^P
-      |                                       |
-Feature rank R                          Pixel rank Q
-      |                                       |
-      +-------------------+-------------------+
-                          |
-             Minimize the rank difference
-              by swapping two features
-                          |
-                 Fixed arrangement P*
-                          |
-      Images of training, validation and test data
-                          |
-                         CNN
-```
+<img src="image-generator-for-tabular-data-ko_fig/fig3.svg" width="606" style="max-width: 100%;" alt="Fig 3">
 
 <a id="fig-3"></a>Fig 3. IGTD workflow
 
