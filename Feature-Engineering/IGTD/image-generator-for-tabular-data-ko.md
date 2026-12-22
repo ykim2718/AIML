@@ -1,6 +1,6 @@
 # Image Generator for Tabular Data
-Version 3 | Created: 2026-12-22 | Updated: 2026-12-22 11:15 CST<br>
-총 827 줄 | 읽기 약 50 분 | 이해 약 3 시간 (이공계 학부 4학년 기준)
+Version 4 | Created: 2026-12-22 | Updated: 2026-12-22 11:19 CST<br>
+총 829 줄 | 읽기 약 50 분 | 이해 약 3 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -49,6 +49,7 @@ Version 3 | Created: 2026-12-22 | Updated: 2026-12-22 11:15 CST<br>
 1. IGTD 가 feature 를 pixel 에 배치하는 원리를 식과 숫자 예제로 재현한다.
 2. IGTD 가 보장하는 것과 보장하지 않는 것을 가린다.
 3. 자기 data 에 IGTD 를 적용할 때 거리, 평가 지표, data 분할을 정한다.
+4. 강의 slide 를 만든다.
 
 **Non-Goal**:
 
@@ -61,6 +62,7 @@ Version 3 | Created: 2026-12-22 | Updated: 2026-12-22 11:15 CST<br>
     - Feature 4 개의 예제에서 rank error 는 12 에서 최솟값 4 로 줄어든다 ([7.1](#71-four-features)).
 2. IGTD 는 feature 값을 잃지 않지만, 전역 최적 배열과 예측 성능의 향상은 보장하지 않는다 ([6.4](#64-image-generation), [7.2](#72-nine-features), [8.2](#82-evaluation)).
 3. 거리는 validation 점수로 고르고, 배열은 training set 에서만 정하며, rank error 와 예측 지표를 따로 평가한다 ([꼭지 8](#8-application)).
+4. 강의에 쓸 IGTD 의 원리, 숫자 예제, 적용 방법은 [강의 slide](https://ykim2718.github.io/AIML/Feature-Engineering/IGTD/IGTD_Lecture_Slides.html) 에 있다.
 
 ## 3. Notation
 
