@@ -1,5 +1,6 @@
 # Modeling Elements from Joint Distribution Decomposition for Manufacturing Data
-Version 21 | Created: 2026-10-03 | Updated: 2026-11-07 13:46 UTC
+Version 22 | Created: 2026-10-03 | Updated: 2026-12-22 11:22 CST<br>
+410 lines | Reading: ~40 min | Understanding: ~1.5 h (senior science and engineering undergraduate)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)

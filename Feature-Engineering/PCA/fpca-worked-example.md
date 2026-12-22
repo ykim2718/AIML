@@ -1,5 +1,6 @@
 # FPCA Worked Example
-Version 5 | Created: 2026-08-14 | Updated: 2026-11-07 13:46 UTC
+Version 6 | Created: 2026-08-14 | Updated: 2026-12-22 11:22 CST<br>
+246 lines | Reading: ~30 min | Understanding: ~1.5 h (senior science and engineering undergraduate)
 
 - [1. Notation](#1-notation)
 - [2. The Planted Curves](#2-the-planted-curves)

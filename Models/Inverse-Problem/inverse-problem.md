@@ -1,5 +1,6 @@
 # Inverse Problem and Model Inversion
-Version 85 | Created: 2026-10-25 | Updated: 2026-12-06 12:56 CST
+Version 86 | Created: 2026-10-25 | Updated: 2026-12-22 11:22 CST<br>
+985 lines | Reading: ~140 min | Understanding: ~6 h (senior science and engineering undergraduate)
 
 - [1. Definition](#1-definition)
   - [1.1 Forward problem and inverse problem](#11-forward-problem-and-inverse-problem)

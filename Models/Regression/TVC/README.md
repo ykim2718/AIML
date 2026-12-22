@@ -1,5 +1,6 @@
 # TVC (Time-Varying Coefficient) Regression
-Version 36 | Created: 2026-08-30 | Updated: 2026-11-07 13:46 UTC
+Version 37 | Created: 2026-08-30 | Updated: 2026-12-22 11:22 CST<br>
+330 lines | Reading: ~30 min | Understanding: ~1.5 h (senior science and engineering undergraduate)
 
 - [1. Scope](#1-scope)
 - [2. Why The Coefficient Moves](#2-why-the-coefficient-moves)

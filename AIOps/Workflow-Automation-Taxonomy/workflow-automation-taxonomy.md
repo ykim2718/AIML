@@ -1,5 +1,6 @@
 # Taxonomy of Workflow Automation
-Version 0 | Created: 2026-01-25 | Updated: 2026-12-21 03:33 UTC
+Version 1 | Created: 2026-01-25 | Updated: 2026-12-22 11:22 CST<br>
+53 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 A **workflow** comprises the interdependent processes and people required to reach a result that no single participant can achieve alone \[1\].
 

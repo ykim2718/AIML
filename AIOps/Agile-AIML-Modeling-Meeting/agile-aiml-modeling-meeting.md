@@ -1,5 +1,6 @@
 # Agile AI/ML Modeling Meeting
-Version 20 | Created: 2026-09-21 | Updated: 2026-11-07 13:46 UTC
+Version 21 | Created: 2026-09-21 | Updated: 2026-12-22 11:22 CST<br>
+360 lines | Reading: ~30 min | Understanding: ~1 h (senior science and engineering undergraduate)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)

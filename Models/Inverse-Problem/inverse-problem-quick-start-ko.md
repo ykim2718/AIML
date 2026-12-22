@@ -1,5 +1,6 @@
 # Inverse Model Quick Start
-Version 28 | Created: 2026-10-22 | Updated: 2026-12-06 12:56 CST
+Version 29 | Created: 2026-10-22 | Updated: 2026-12-22 11:22 CST<br>
+총 133 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 ## 1. Purpose
 

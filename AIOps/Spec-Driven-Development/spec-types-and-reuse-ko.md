@@ -1,5 +1,6 @@
 # Spec-Driven Development: Types and Reuse
-Version 8 | Created: 2026-12-15 | Updated: 2026-12-15 12:52 CST
+Version 9 | Created: 2026-12-15 | Updated: 2026-12-22 11:22 CST<br>
+총 146 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)

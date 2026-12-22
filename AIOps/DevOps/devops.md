@@ -1,5 +1,6 @@
 # DevOps in Software Development
-Version 15 | Created: 2026-01-30 | Updated: 2026-12-21 03:33 UTC
+Version 16 | Created: 2026-01-30 | Updated: 2026-12-22 11:22 CST<br>
+342 lines | Reading: ~20 min | Understanding: ~1 h (senior science and engineering undergraduate)
 
 In simple terms, **DevOps** is a cultural and technical bridge that closes the gap between the people who write the code (**Dev**) and the people who keep the servers running (**Ops**). Instead of a "hand-off" where developers throw code over a wall to operators, DevOps creates a **continuous loop** of collaboration, automation, and feedback.
 

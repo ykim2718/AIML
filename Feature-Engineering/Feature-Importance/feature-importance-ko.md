@@ -1,5 +1,6 @@
 # Feature Importance
-Version 5 | Created: 2026-08-31 | Updated: 2026-11-07 13:46 UTC
+Version 6 | Created: 2026-08-31 | Updated: 2026-12-22 11:22 CST<br>
+총 511 줄 | 읽기 약 20 분 | 이해 약 1 시간 (이공계 학부 4학년 기준)
 
 - [1. Scope](#1-scope)
 - [2. Axes Of The Question](#2-axes-of-the-question)

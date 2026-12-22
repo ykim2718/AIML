@@ -1,5 +1,6 @@
 # Noise in LSB
-Version 8 | Created: 2026-08-22 | Updated: 2026-11-07 13:46 UTC
+Version 9 | Created: 2026-08-22 | Updated: 2026-12-22 11:22 CST<br>
+126 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 - [1. Definition](#1-definition)
 - [2. Physical Meaning](#2-physical-meaning)

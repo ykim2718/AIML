@@ -1,5 +1,6 @@
 # Regression Metrics
-Version 45 | Created: 2026-04-08 | Updated: 2026-11-07 13:46 UTC
+Version 46 | Created: 2026-04-08 | Updated: 2026-12-22 11:22 CST<br>
+224 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 - [1. Executive Summary](#1-executive-summary)
 - [2. Metric Hierarchy](#2-metric-hierarchy)

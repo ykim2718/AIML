@@ -1,5 +1,6 @@
 # Multivariate Feature Selection
-Version 69 | Created: 2026-09-12 | Updated: 2026-11-07 13:46 UTC
+Version 70 | Created: 2026-09-12 | Updated: 2026-12-22 11:22 CST<br>
+총 312 줄 | 읽기 약 20 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
   - [1.1 Motivation](#11-motivation)

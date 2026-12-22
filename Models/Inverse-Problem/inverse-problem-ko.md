@@ -1,5 +1,6 @@
 # Inverse Problem and Model Inversion
-Version 172 | Created: 2026-08-28 | Updated: 2026-12-06 12:56 CST
+Version 173 | Created: 2026-08-28 | Updated: 2026-12-22 11:22 CST<br>
+총 985 줄 | 읽기 약 110 분 | 이해 약 5.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Definition](#1-definition)
   - [1.1 Forward problem and inverse problem](#11-forward-problem-and-inverse-problem)

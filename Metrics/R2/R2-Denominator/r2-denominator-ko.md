@@ -1,5 +1,6 @@
 # Referenced R² — Choosing the Baseline in the R² Denominator
-Version 4 | Created: 2026-09-04 | Updated: 2026-11-07 13:46 UTC
+Version 5 | Created: 2026-09-04 | Updated: 2026-12-22 11:22 CST<br>
+총 304 줄 | 읽기 약 30 분 | 이해 약 1.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Question](#1-question)
 - [2. Structure](#2-structure)

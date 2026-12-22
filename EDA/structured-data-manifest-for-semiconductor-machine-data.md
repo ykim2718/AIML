@@ -1,5 +1,6 @@
 # Structured Data Manifest for Semiconductor Machine Data
-Version 76 | Created: 2026-08-07 | Updated: 2026-11-07 13:46 UTC
+Version 77 | Created: 2026-08-07 | Updated: 2026-12-22 11:22 CST<br>
+514 lines | Reading: ~60 min | Understanding: ~3 h (senior science and engineering undergraduate)
 
 - [1. Manifest Files](#1-manifest-files)
 - [2. Catalog](#2-catalog)

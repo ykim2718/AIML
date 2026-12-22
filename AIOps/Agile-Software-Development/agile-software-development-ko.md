@@ -1,5 +1,6 @@
 # Agile Software Development
-Version 9 | Created: 2026-09-13 | Updated: 2026-11-07 13:46 UTC
+Version 10 | Created: 2026-09-13 | Updated: 2026-12-22 11:22 CST<br>
+총 240 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)

@@ -1,5 +1,6 @@
 # What is Agile Development?
-Version 1 | Created: 2026-01-31 | Updated: 2026-12-21 03:33 UTC
+Version 2 | Created: 2026-01-31 | Updated: 2026-12-22 11:22 CST<br>
+89 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 Source: i3solutions, [What is Agile Development?](https://i3solutions.com/agile-development/what-is-agile-development-for-software-development/) September 16, 2021  
 AI Prompt: [RM AI Prompt: Structure-Preserving Audit](https://ykim.synology.me/wordpress/reusable-markdown-ai-prompt-structure-preserving-audit-4892/)  

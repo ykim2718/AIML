@@ -1,5 +1,6 @@
 # Data Modality Taxonomy and Semiconductor Data
-Version 9 | Created: 2026-07-29 | Updated: 2026-11-07 13:46 UTC
+Version 10 | Created: 2026-07-29 | Updated: 2026-12-22 11:22 CST<br>
+297 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 > Data modality is the classification that splits data by "in what form the information is represented".
 > This document first establishes a general taxonomy, then extends the axes to fit the semiconductor domain.

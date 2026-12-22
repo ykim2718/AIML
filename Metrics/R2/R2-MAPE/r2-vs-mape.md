@@ -1,5 +1,6 @@
 # R² 와 MAPE 의 관계 — 실험과 수학적 정리
-Version 4 | Created: 2026-07-16 | Updated: 2026-11-07 13:46 UTC
+Version 5 | Created: 2026-07-16 | Updated: 2026-12-22 11:22 CST<br>
+207 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 - [0. 한 줄 결론](#0-한-줄-결론)
 - [1. 출발: 직선이 나온 합성 데이터](#1-출발-직선이-나온-합성-데이터)

@@ -1,5 +1,6 @@
 # Semiconductor Deposition Equipment AI Agent Proposal
-Version 36 | Created: 2026-10-14 | Updated: 2026-11-07 13:46 UTC
+Version 37 | Created: 2026-10-14 | Updated: 2026-12-22 11:22 CST<br>
+총 398 줄 | 읽기 약 20 분 | 이해 약 1 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Quick Start and Architecture](#2-quick-start-and-architecture)

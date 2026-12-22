@@ -1,5 +1,6 @@
 # Semiconductor Machine Signal Parameterization for ML Modeling: Shape-based Taxonomy
-Version 182 | Created: 2026-08-01 | Updated: 2026-11-07 13:46 UTC
+Version 183 | Created: 2026-08-01 | Updated: 2026-12-22 11:22 CST<br>
+1628 lines | Reading: ~60 min | Understanding: ~2.5 h (senior science and engineering undergraduate)
 
 - [Goals](#goals)
 - [1. Shape Vocabulary](#1-shape-vocabulary)

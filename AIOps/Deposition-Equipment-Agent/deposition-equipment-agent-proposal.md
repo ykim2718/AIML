@@ -1,5 +1,6 @@
 # Semiconductor Deposition Equipment AI Agent Proposal
-Version 1 | Created: 2026-10-18 | Updated: 2026-11-07 13:46 UTC
+Version 2 | Created: 2026-10-18 | Updated: 2026-12-22 11:22 CST<br>
+332 lines | Reading: ~20 min | Understanding: ~1 h (senior science and engineering undergraduate)
 
 - [1. Purpose](#1-purpose)
 - [2. Quick Start and Architecture](#2-quick-start-and-architecture)

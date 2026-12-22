@@ -1,5 +1,6 @@
 # CLTS (Continual Learning for Time Series)
-Version 33 | Created: 2026-08-12 | Updated: 2026-11-07 13:46 UTC
+Version 34 | Created: 2026-08-12 | Updated: 2026-12-22 11:22 CST<br>
+651 lines | Reading: ~80 min | Understanding: ~4 h (senior science and engineering undergraduate)
 
 - [1. Taxonomy](#1-taxonomy)
 - [2. Learning Method: How to Learn](#2-learning-method-how-to-learn)

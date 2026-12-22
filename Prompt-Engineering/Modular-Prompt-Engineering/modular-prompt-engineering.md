@@ -1,5 +1,6 @@
 # Modular Prompt Engineering
-Version 1 | Created: 2026-01-24 | Updated: 2026-12-21 03:33 UTC
+Version 2 | Created: 2026-01-24 | Updated: 2026-12-22 11:22 CST<br>
+82 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 Modular Prompt Engineering is the practice of treating prompts like software code. Instead of writing one "monolithic" prompt that contains the persona, instructions, and examples in a single massive block, you break them down into smaller, reusable **modules**.
 

@@ -1,5 +1,6 @@
 # Hierarchy of LLM Reasoning Techniques
-Version 2 | Created: 2025-10-20 | Updated: 2026-12-21 03:33 UTC
+Version 3 | Created: 2025-10-20 | Updated: 2026-12-22 11:22 CST<br>
+71 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 ## Hierarchy of LLM Reasoning Techniques
 

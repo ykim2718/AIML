@@ -1,5 +1,6 @@
 # Generalized ESD — Detecting an Unknown Number of Outliers
-Version 11 | Created: 2026-08-17 | Updated: 2026-11-07 13:46 UTC
+Version 12 | Created: 2026-08-17 | Updated: 2026-12-22 11:22 CST<br>
+667 lines | Reading: ~60 min | Understanding: ~4.5 h (senior science and engineering undergraduate)
 
 - [1. Scope](#1-scope)
 - [2. Principle](#2-principle)

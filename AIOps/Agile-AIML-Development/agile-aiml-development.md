@@ -1,5 +1,6 @@
 # Agile AI/ML Development
-Version 3 | Created: 2026-09-13 | Updated: 2026-11-07 13:46 UTC
+Version 4 | Created: 2026-09-13 | Updated: 2026-12-22 11:22 CST<br>
+201 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)

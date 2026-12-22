@@ -1,5 +1,6 @@
 # Hampel Identifier — Flagging Outliers with the Median and the MAD
-Version 41 | Created: 2026-08-17 | Updated: 2026-11-07 13:46 UTC
+Version 42 | Created: 2026-08-17 | Updated: 2026-12-22 11:22 CST<br>
+486 lines | Reading: ~50 min | Understanding: ~3 h (senior science and engineering undergraduate)
 
 - [1. Scope](#1-scope)
 - [2. Modified z-score](#2-modified-z-score)

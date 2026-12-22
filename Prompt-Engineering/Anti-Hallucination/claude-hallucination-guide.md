@@ -1,5 +1,6 @@
 # Claude’s Guide to Reducing Hallucinations
-Version 7 | Created: 2026-02-03 | Updated: 2026-12-21 03:33 UTC
+Version 8 | Created: 2026-02-03 | Updated: 2026-12-22 11:22 CST<br>
+55 lines | Reading: ~10 min | Understanding: ~0.5 h (senior science and engineering undergraduate)
 
 <https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations>
 
