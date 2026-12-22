@@ -1,6 +1,6 @@
 # Machine Learning Architecture Taxonomy: Traditional ML, Shallow and Deep Neural Networks
-Version 4 | Created: 2026-12-22 | Updated: 2026-12-22 17:35 CST<br>
-총 718 줄 | 읽기 약 60 분 | 이해 약 3.5 시간 (이공계 학부 4학년 기준)
+Version 4 | Created: 2026-12-22 | Updated: 2026-12-22 17:36 CST<br>
+총 717 줄 | 읽기 약 60 분 | 이해 약 3.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -199,7 +199,6 @@ $H$ 가 0, 1, 3 인 fully connected network 는 아래 Fig 4 이다.
 | Deep NN         | 2 이상        | 4 이상                            |
 
 - Weight 는 선 하나하나에 붙은 숫자 값이고, layer 로 들어오는 선의 수는 그 layer 가 가진 weight 의 개수이다.
-- Input layer 는 들어오는 선이 없으므로 weight 를 갖지 않는다.
 - [Fig 4](#fig-4) (a) 에서 weight 를 가진 layer 는 output layer 1 개이고, weight 는 $4 \times 3 = 12$ 개이다.
 - [Fig 4](#fig-4) (b) 에서 weight 를 가진 layer 는 2 개이고, weight 는 hidden 1 에 $4 \times 5 = 20$ 개, output layer 에 $5 \times 3 = 15$ 개이다.
 - [Fig 4](#fig-4) (c) 에서 weight 를 가진 layer 는 4 개이고, weight 는 hidden 1 에 $4 \times 5 = 20$ 개, hidden 2 와 hidden 3 에 각각 $5 \times 5 = 25$ 개, output layer 에 $5 \times 3 = 15$ 개이다.
