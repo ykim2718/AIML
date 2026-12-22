@@ -1,6 +1,6 @@
 # Feature Spatial Representation for CNN
-Version 2 | Created: 2026-12-21 | Updated: 2026-12-21 21:58 CST<br>
-총 536 줄 | 읽기 약 30 분 | 이해 약 2 시간 (이공계 학부 4학년 기준)
+Version 3 | Created: 2026-12-21 | Updated: 2026-12-21 22:18 CST<br>
+총 560 줄 | 읽기 약 30 분 | 이해 약 2 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -205,6 +205,14 @@ f_{\theta}(\mathcal{R}(\mathbf{x})) \neq f_{\theta}(\mathcal{R}(\mathbf{P}\mathb
 
 유사한 feature 를 2D 평면에서 가깝게 둔 뒤 image 로 바꾼다 (2019) [[1](#ref-1)]. 차원 축소가 feature 의 유사성을 2D 에서 유지한다고 가정한다.
 
+개념도는 아래 Fig 4 이다.
+
+<img src="feature-spatial-representation-for-cnn-ko_fig/fig4.svg" width="240" style="max-width: 100%;" alt="Fig 4">
+
+<a id="fig-4"></a>Fig 4. Concept of DeepInsight, feature clustering
+
+칸 하나가 pixel 하나이다. 파랑, 초록, 주황은 유사한 feature 의 묶음이고, 회색은 서로 다른 묶음의 feature 가 겹친 pixel 이다. 색의 밝기는 묶음 안의 feature 를 구별할 뿐 크기를 뜻하지 않는다.
+
 #### How
 
 절차의 출처는 [[8](#ref-8)] 이다.
@@ -224,6 +232,14 @@ f_{\theta}(\mathcal{R}(\mathbf{x})) \neq f_{\theta}(\mathcal{R}(\mathbf{P}\mathb
 
 Feature 간 거리를 2D 에서도 유지하고, pixel 하나에 feature 를 하나만 둔다 (2020) [[2](#ref-2)]. REFINED 는 REpresentation of Features as Images with NEighborhood Dependencies 의 약자이다.
 
+개념도는 아래 Fig 5 이다.
+
+<img src="feature-spatial-representation-for-cnn-ko_fig/fig5.svg" width="240" style="max-width: 100%;" alt="Fig 5">
+
+<a id="fig-5"></a>Fig 5. Concept of REFINED, distance preservation
+
+흰 점은 feature 이고, 점선은 두 feature 사이의 거리이다. REFINED 는 점선의 길이가 원래의 feature 거리와 맞도록 pixel 을 정한다. 색의 뜻은 [Fig 4](#fig-4) 와 같다.
+
 #### How
 
 절차의 출처는 [[9](#ref-9)] 이다.
@@ -242,6 +258,14 @@ Feature 간 거리를 2D 에서도 유지하고, pixel 하나에 feature 를 하
 #### What
 
 Feature 거리의 순위와 pixel 거리의 순위를 맞춘다 (2021) [[3](#ref-3)]. 거리의 크기가 아니라 순위만 쓰므로, 두 거리의 단위가 달라도 비교할 수 있다.
+
+개념도는 아래 Fig 6 이다.
+
+<img src="feature-spatial-representation-for-cnn-ko_fig/fig6.svg" width="240" style="max-width: 100%;" alt="Fig 6">
+
+<a id="fig-6"></a>Fig 6. Concept of IGTD, distance rank optimization
+
+흰 테두리는 맞바꿀 두 pixel 이고, 점선은 두 feature 의 이동이다. IGTD 는 이 교환을 반복하여 순위 차이를 줄인다. 색의 뜻은 [Fig 4](#fig-4) 와 같다.
 
 #### How
 
@@ -355,7 +379,7 @@ $\mathbf{P}_m$ 을 $m$ 번째 배열, $\theta_m$ 을 그 배열로 학습한 par
 
 ## 9. Order-independent Models
 
-배열 의존성을 없애는 model 은 feature 를 2D 에 배치하지 않고 집합이나 graph 로 다룬다. 구조는 아래 Fig 4 이다.
+배열 의존성을 없애는 model 은 feature 를 2D 에 배치하지 않고 집합이나 graph 로 다룬다. 구조는 아래 Fig 7 이다.
 
 ```text
     A         B         C         D         E
@@ -371,7 +395,7 @@ $\mathbf{P}_m$ 을 $m$ 번째 배열, $\theta_m$ 을 그 배열로 학습한 par
                     Prediction
 ```
 
-<a id="fig-4"></a>Fig 4. Order-independent model structure
+<a id="fig-7"></a>Fig 7. Order-independent model structure
 
 Feature 마다 물리적 의미가 다르므로, 값 $x_i$ 와 함께 feature 를 식별하는 embedding $\mathbf{e}_i$ 를 넣는다. 값만 넣으면 model 은 표준화한 값이 모두 1.0 인 온도와 압력을 구별할 수 없다. 값과 embedding 이 함께 움직이면 아래 식이 모든 $\mathbf{P}$ 에서 성립하며, 이 성질이 permutation invariance 이다.
 
