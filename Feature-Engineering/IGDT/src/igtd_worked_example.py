@@ -1,4 +1,4 @@
-# Feature-Engineering/Feature-Representation/src/igtd_worked_example.py
+# Feature-Engineering/IGDT/src/igtd_worked_example.py
 """Recompute and draw the worked examples of the IGTD document on hypothetical feature distances."""
 
 import argparse
@@ -18,7 +18,7 @@ from matplotlib.transforms import Bbox  # noqa: E402
 from igtd import IGTD  # noqa: E402
 
 __author__ = 'yRocket'
-__version__ = "0.0.0+20261222"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.0.1+20261222"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 __all__ = ['WorkedExample']
 
 
