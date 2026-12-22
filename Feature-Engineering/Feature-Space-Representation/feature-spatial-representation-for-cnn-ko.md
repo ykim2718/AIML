@@ -1,6 +1,6 @@
 # Feature Spatial Representation for CNN
-Version 6 | Created: 2026-12-21 | Updated: 2026-12-21 22:34 CST<br>
-총 611 줄 | 읽기 약 30 분 | 이해 약 2 시간 (이공계 학부 4학년 기준)
+Version 7 | Created: 2026-12-21 | Updated: 2026-12-22 11:08 CST<br>
+총 611 줄 | 읽기 약 30 분 | 이해 약 1.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
