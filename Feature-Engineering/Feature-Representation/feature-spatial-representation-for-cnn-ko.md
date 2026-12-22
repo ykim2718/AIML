@@ -1,6 +1,6 @@
 # Feature Spatial Representation for CNN
-Version 4 | Created: 2026-12-21 | Updated: 2026-12-21 22:20 CST<br>
-총 548 줄 | 읽기 약 30 분 | 이해 약 2 시간 (이공계 학부 4학년 기준)
+Version 5 | Created: 2026-12-21 | Updated: 2026-12-21 22:24 CST<br>
+총 597 줄 | 읽기 약 30 분 | 이해 약 2 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -147,20 +147,69 @@ Feature arrangement methods
 
 Table 2. Methods and their principles
 
-| Method | Group | Core principle | Uses $y$ for arrangement |
-| :---: | :---: | :---: | :---: |
-| DeepInsight [[1](#ref-1)] | Arrangement optimization | 유사한 feature 를 인접한 pixel 에 배치 | No |
-| REFINED [[2](#ref-2)] | Arrangement optimization | Feature 간 거리를 보존하는 2D 배치 | No |
-| IGTD [[3](#ref-3)] | Arrangement optimization | Feature 거리와 pixel 거리의 순위 차이 최소화 | No |
-| Correlation-based ordering | Arrangement optimization | 상관관계가 높은 feature 를 인접 배치 | No |
-| Learnable feature arrangement [[4](#ref-4)] | Arrangement optimization | 예측 loss 로 배열 자체를 학습 | Yes |
-| Permutation augmentation | Sensitivity reduction | 여러 배열을 training data 로 사용 | No |
-| Permutation ensemble | Sensitivity reduction | 여러 배열에서 학습한 model 의 결과 통합 | No |
-| Deep Sets [[5](#ref-5)] | Order-independent | 순서와 무관한 합으로 집합 학습 | N/A |
-| Set Transformer [[6](#ref-6)] | Order-independent | Attention 으로 feature 관계 학습 | N/A |
-| GAT [[7](#ref-7)] | Order-independent | Feature 간 관계를 graph 로 표현 | N/A |
+<table>
+  <tr>
+    <th align="center">Group</th>
+    <th align="center">Method</th>
+    <th align="center">Core principle</th>
+    <th align="center">Uses <i>y</i> for arrangement</th>
+  </tr>
+  <tr>
+    <td align="center" rowspan="5">Arrangement optimization</td>
+    <td align="center">DeepInsight</td>
+    <td align="center">유사한 feature 를 인접한 pixel 에 배치</td>
+    <td align="center">No</td>
+  </tr>
+  <tr>
+    <td align="center">REFINED</td>
+    <td align="center">Feature 간 거리를 보존하는 2D 배치</td>
+    <td align="center">No</td>
+  </tr>
+  <tr>
+    <td align="center">IGTD</td>
+    <td align="center">Feature 거리와 pixel 거리의 순위 차이 최소화</td>
+    <td align="center">No</td>
+  </tr>
+  <tr>
+    <td align="center">Correlation-based ordering</td>
+    <td align="center">상관관계가 높은 feature 를 인접 배치</td>
+    <td align="center">No</td>
+  </tr>
+  <tr>
+    <td align="center">Learnable feature arrangement</td>
+    <td align="center">예측 loss 로 배열 자체를 학습</td>
+    <td align="center">Yes</td>
+  </tr>
+  <tr>
+    <td align="center" rowspan="2">Sensitivity reduction</td>
+    <td align="center">Permutation augmentation</td>
+    <td align="center">여러 배열을 training data 로 사용</td>
+    <td align="center">No</td>
+  </tr>
+  <tr>
+    <td align="center">Permutation ensemble</td>
+    <td align="center">여러 배열에서 학습한 model 의 결과 통합</td>
+    <td align="center">No</td>
+  </tr>
+  <tr>
+    <td align="center" rowspan="3">Order-independent</td>
+    <td align="center">Deep Sets</td>
+    <td align="center">순서와 무관한 합으로 집합 학습</td>
+    <td align="center">N/A</td>
+  </tr>
+  <tr>
+    <td align="center">Set Transformer</td>
+    <td align="center">Attention 으로 feature 관계 학습</td>
+    <td align="center">N/A</td>
+  </tr>
+  <tr>
+    <td align="center">GAT</td>
+    <td align="center">Feature 간 관계를 graph 로 표현</td>
+    <td align="center">N/A</td>
+  </tr>
+</table>
 
-[[4](#ref-4)] 는 permutation 을 학습하는 Gumbel-Sinkhorn 방법의 출처이다. 이를 CNN 의 feature 배열에 쓰는 것은 이 방법의 응용이다.
+방법의 출처는 DeepInsight [[1](#ref-1)], REFINED [[2](#ref-2)], IGTD [[3](#ref-3)], learnable feature arrangement [[4](#ref-4)], Deep Sets [[5](#ref-5)], Set Transformer [[6](#ref-6)], GAT [[7](#ref-7)] 이다. [[4](#ref-4)] 는 permutation 을 학습하는 Gumbel-Sinkhorn 방법의 출처이다. 이를 CNN 의 feature 배열에 쓰는 것은 이 방법의 응용이다.
 
 ## 6. Permutation Sensitivity
 
