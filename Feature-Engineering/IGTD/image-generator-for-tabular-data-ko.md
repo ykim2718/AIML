@@ -1,5 +1,5 @@
 # Image Generator for Tabular Data
-Version 1 | Created: 2026-12-22 | Updated: 2026-12-22 09:40 CST<br>
+Version 2 | Created: 2026-12-22 | Updated: 2026-12-22 11:08 CST<br>
 총 705 줄 | 읽기 약 40 분 | 이해 약 2.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
