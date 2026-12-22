@@ -1,6 +1,6 @@
 # Feature Spatial Representation for CNN
-Version 7 | Created: 2026-12-21 | Updated: 2026-12-22 11:08 CST<br>
-총 611 줄 | 읽기 약 30 분 | 이해 약 1.5 시간 (이공계 학부 4학년 기준)
+Version 8 | Created: 2026-12-21 | Updated: 2026-12-22 11:46 CST<br>
+총 573 줄 | 읽기 약 30 분 | 이해 약 1.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -104,15 +104,7 @@ Table 1. Symbols
 
 방법을 가르는 축은 아래 Fig 2 이다.
 
-```text
-Axes of feature arrangement methods
-|
-+-- Number of arrangements . one | several | none
-|
-+-- Arrangement criterion .. feature similarity | prediction loss | random | none
-|
-+-- Model .................. CNN | set model | graph model
-```
+<img src="feature-spatial-representation-for-cnn-ko_fig/fig2.svg" width="606" style="max-width: 100%;" alt="Fig 2">
 
 <a id="fig-2"></a>Fig 2. Taxonomy axes
 
@@ -120,25 +112,7 @@ Axes of feature arrangement methods
 
 갈래마다의 방법과 계층은 아래 Fig 3 이다.
 
-```text
-Feature arrangement methods
-|
-+-- 1. Arrangement optimization ..... one arrangement, CNN kept
-|   +-- DeepInsight ................. similar features to nearby pixels
-|   +-- REFINED ..................... feature distances kept in 2D
-|   +-- IGTD ........................ distance ranks matched
-|   +-- Correlation-based ordering .. correlated features side by side
-|   +-- Learnable arrangement ....... learned from the prediction loss
-|
-+-- 2. Sensitivity reduction ........ several arrangements, CNN kept
-|   +-- Permutation augmentation .... several arrangements as training data
-|   +-- Permutation ensemble ........ one model per arrangement, outputs averaged
-|
-+-- 3. Order-independent models ..... no arrangement, CNN replaced
-    +-- Deep Sets ................... sum over feature embeddings
-    +-- Set Transformer ............. attention over feature embeddings
-    +-- GAT ......................... message passing on a feature graph
-```
+<img src="feature-spatial-representation-for-cnn-ko_fig/fig3.svg" width="606" style="max-width: 100%;" alt="Fig 3">
 
 <a id="fig-3"></a>Fig 3. Method hierarchy
 
@@ -419,19 +393,7 @@ $\mathbf{P}_m$ 을 $m$ 번째 배열, $\theta_m$ 을 그 배열로 학습한 par
 
 배열 의존성을 없애는 model 은 feature 를 2D 에 배치하지 않고 집합이나 graph 로 다룬다. 구조는 아래 Fig 7 이다.
 
-```text
-    A         B         C         D         E
-    |         |         |         |         |
-  Embed     Embed     Embed     Embed     Embed
-    |         |         |         |         |
-+-------------------------------------------------+
-|     Sum / Self-attention / Message passing      |
-+-------------------------------------------------+
-                        |
-                Invariant pooling
-                        |
-                    Prediction
-```
+<img src="feature-spatial-representation-for-cnn-ko_fig/fig7.svg" width="606" style="max-width: 100%;" alt="Fig 7">
 
 <a id="fig-7"></a>Fig 7. Order-independent model structure
 
