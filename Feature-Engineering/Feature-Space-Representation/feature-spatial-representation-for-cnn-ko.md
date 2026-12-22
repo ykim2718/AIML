@@ -1,5 +1,5 @@
 # Feature Spatial Representation for CNN
-Version 9 | Created: 2026-12-21 | Updated: 2026-12-22 11:49 CST<br>
+Version 10 | Created: 2026-12-21 | Updated: 2026-12-22 13:11 CST<br>
 총 573 줄 | 읽기 약 30 분 | 이해 약 1.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
@@ -38,7 +38,7 @@ Version 9 | Created: 2026-12-21 | Updated: 2026-12-22 11:49 CST<br>
 
 Feature 9 개 (A 부터 I) 를 3 × 3 image 에 배열한 두 예는 아래 Fig 1 이다.
 
-<img src="feature-spatial-representation-for-cnn-ko_fig/fig1.svg" width="480" style="max-width: 100%;" alt="Fig 1">
+<img src="feature-spatial-representation-for-cnn-ko_fig/fig1.svg" width="500" style="max-width: 100%;" alt="Fig 1">
 
 <a id="fig-1"></a>Fig 1. Same features, different kernel contents
 

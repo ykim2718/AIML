@@ -13,7 +13,7 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 matplotlib.use('Agg')
 
 __author__ = 'yRocket'
-__version__ = "0.0.1+20261222"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.0.2+20261222"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 __all__ = ['ArrangementSensitivity']
 
 
@@ -26,10 +26,9 @@ class ArrangementSensitivity:
     FONT_SIZES: Final[dict[str, float]] = {'text': 12.0, 'heading': 14.0, 'formula': 18.0}  # points
     FILE_NAME: Final[str] = 'fig1.svg'
 
-    CARD: Final[str] = '#1c1c1c'
-    LINE: Final[str] = '#4a4a4a'
-    LIGHT: Final[str] = '#ededed'
-    MUTED: Final[str] = '#c4c4c4'
+    CARD: Final[str] = 'none'  # transparent, so the page background shows through
+    LINE: Final[str] = '#8b949e'
+    TEXT: Final[str] = '#757a83'  # readable on both a white and a dark page
     DARK: Final[str] = '#1f2a37'
     KERNEL: Final[str] = '#e53935'
     GROUP_COLORS: Final[dict[str, str]] = {'ABC': '#d6e4ff', 'DEF': '#d5eddf', 'GHI': '#fde3c8'}
@@ -62,14 +61,14 @@ class ArrangementSensitivity:
         self.ax.plot([20, self.WIDTH - 20], [584, 584], color=self.LINE, linewidth=1)
         self._text(x=20, y=622, text=r'$\hat{y}_1 \neq \hat{y}_2$', role='formula', align='left')
         self._text(x=20, y=662, text='Same data, but the kernel learns a different feature combination',
-                   color=self.MUTED, align='left')
+                   color=self.TEXT, align='left')
         self.output_folder.mkdir(parents=True, exist_ok=True)
         path = self.output_folder / self.FILE_NAME
         fig.savefig(path, transparent=True, metadata={'Date': None})
         plt.close(fig)
         return path
 
-    def _text(self, x: float, y: float, text: str, role: str = 'text', color: str = LIGHT,
+    def _text(self, x: float, y: float, text: str, role: str = 'text', color: str = TEXT,
               weight: str = 'normal', align: str = 'center') -> None:
         self.ax.text(x, y, text, fontsize=self.FONT_SIZES[role] * self.scale, color=color, weight=weight,
                      ha=align, va='center_baseline')
@@ -80,14 +79,14 @@ class ArrangementSensitivity:
 
     def _arrow(self, x: float, y: float) -> None:
         self.ax.annotate('', xy=(x, y + 9), xytext=(x, y - 9),
-                         arrowprops={'arrowstyle': '->', 'color': self.LIGHT, 'linewidth': 1.2,
+                         arrowprops={'arrowstyle': '->', 'color': self.TEXT, 'linewidth': 1.2,
                                      'shrinkA': 0, 'shrinkB': 0})
 
     def _color(self, feature: str) -> str:
         return next(color for group, color in self.GROUP_COLORS.items() if feature in group)
 
     def _feature_vector(self) -> None:
-        self._text(x=20, y=31, text='Same 1D feature vector', color=self.MUTED, align='left')
+        self._text(x=20, y=31, text='Same 1D feature vector', color=self.TEXT, align='left')
         center = self.WIDTH / 2
         for index, feature in enumerate(self.FEATURES):
             x = center + (index - (len(self.FEATURES) - 1) / 2) * 46
@@ -110,7 +109,7 @@ class ArrangementSensitivity:
         self.ax.add_patch(Rectangle((left - 2, self.GRID_TOP - 2), side, side, facecolor='none',
                                     edgecolor=self.KERNEL, linewidth=2.4, linestyle=(0, (2.2, 1.2))))
         inside = ', '.join(''.join(features[:self.KERNEL_SIZE] for features in rows[:self.KERNEL_SIZE]))
-        self._text(x=center, y=388, text=f'Inside kernel: {inside}', color=self.MUTED)
+        self._text(x=center, y=388, text=f'Inside kernel: {inside}', color=self.TEXT)
         self._arrow(x=center, y=418)
         self._box(x=center - 215.5, y=437, width=431, height=52, radius=10, face=self.CARD, edge=self.LINE)
         self._text(x=center, y=463, text='2D CNN', role='heading')
