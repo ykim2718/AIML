@@ -1,4 +1,4 @@
-# Feature-Engineering/Feature-Representation/src/igtd.py
+# Feature-Engineering/IGDT/src/igtd.py
 """Image Generator for Tabular Data: arrange features on a pixel grid by matching distance ranks."""
 
 from typing import Literal, Optional, TypeAlias
@@ -8,7 +8,7 @@ from scipy.spatial.distance import pdist, squareform
 from scipy.stats import rankdata
 
 __author__ = 'yRocket'
-__version__ = "0.0.1+20261222"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.0.2+20261222"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 __all__ = ['IGTD', 'distance_rank_matrix']
 
 
