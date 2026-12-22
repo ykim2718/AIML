@@ -8,7 +8,7 @@ from scipy.spatial.distance import pdist, squareform
 from scipy.stats import rankdata
 
 __author__ = 'yRocket'
-__version__ = "0.0.0+20261222"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
+__version__ = "0.0.1+20261222"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 __all__ = ['IGTD', 'distance_rank_matrix']
 
 
@@ -55,6 +55,7 @@ class IGTD:
             raise ValueError("initial_order is not a permutation of the features")
         last_considered = np.full(feature_count, -1)
         self.history_ = [self.rank_error(order=order)]
+        self.order_, best_error = order.copy(), self.history_[0]
         for iteration in range(self.max_iterations):
             error = self.history_[-1]
             feature = int(np.argmin(last_considered))  # the feature left unconsidered for the longest time
@@ -62,15 +63,17 @@ class IGTD:
             pixel = int(np.flatnonzero(order == feature)[0])
             changes = self._swap_changes(order=order, pixel=pixel)
             partner = int(np.argmin(changes))
-            if error > 0 and -changes[partner] / error > max(self.min_swap_reduction, 1e-12):
+            if error > 0 and -changes[partner] / error > self.min_swap_reduction:
+                last_considered[order[partner]] = iteration  # both swapped features count as considered
                 order[[pixel, partner]] = order[[partner, pixel]]
                 error += changes[partner]
+                if error < best_error:  # a negative min_swap_reduction lets the error rise again later
+                    self.order_, best_error = order.copy(), error
             self.history_.append(float(error))
             if iteration + 1 >= self.patience:
                 past = self.history_[-1 - self.patience]
-                if past == 0 or (past - error) / past < self.min_total_reduction:
+                if past == 0 or (past - min(self.history_[-self.patience:])) / past < self.min_total_reduction:
                     break
-        self.order_ = order
         return self
 
     def rank_error(self, order: np.ndarray) -> float:
@@ -101,5 +104,5 @@ class IGTD:
         change[:, pixel] = 0
         change[rows, rows] = 0
         result = change.sum(axis=1)
-        result[pixel] = 0
+        result[pixel] = np.inf  # a feature is never swapped with itself
         return result

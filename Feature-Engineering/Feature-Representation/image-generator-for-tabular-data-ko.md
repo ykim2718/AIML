@@ -1,6 +1,6 @@
 # Image Generator for Tabular Data
 Version 0 | Created: 2026-12-22 | Updated: 2026-12-22 02:24 CST<br>
-총 703 줄 | 읽기 약 40 분 | 이해 약 2.5 시간 (이공계 학부 4학년 기준)
+총 705 줄 | 읽기 약 40 분 | 이해 약 2.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -137,7 +137,7 @@ Table 2. Tabular-to-image methods
 | Aspect | DeepInsight | REFINED | IGTD |
 | :---: | :---: | :---: | :---: |
 | Core method | 비선형 projection | 거리를 보존하는 배치 | 거리 순위의 일치 |
-| Optimization | t-SNE 또는 kernel PCA | Bayesian MDS 와 배치 최적화 | Feature 맞바꾸기 |
+| Optimization | t-SNE 또는 kernel PCA | Bayesian MDS 와 hill climbing | Feature 맞바꾸기 |
 | Pixel collision | 생길 수 있음 | 없음 | 없음 |
 | Uses target | No | No | No |
 | Global optimum | 보장 없음 | 보장 없음 | 보장 없음 |
@@ -256,8 +256,8 @@ $E_2$ 를 최소화하는 것은 QAP 이고, 두 순위의 Spearman 상관계수
 1. 초기 배열을 정하고 rank error 를 구한다.
 2. 가장 오래 검토하지 않은 feature 하나를 고른다.
 3. 그 feature 를 다른 모든 feature 와 맞바꾼 $\Delta E_{ab}$ 를 구하고, 가장 작은 쌍을 고른다.
-4. Rank error 의 감소율 $-\Delta E_{ab} / E(\mathbf{P})$ 가 $t_{\mathrm{swap}}$ 보다 크면 맞바꾼다.
-5. 최근 $S_{\mathrm{con}}$ 번 반복의 감소율이 $t_{\mathrm{con}}$ 보다 작거나 반복이 $S_{\mathrm{max}}$ 번이면 멈추고, 아니면 2 로 돌아간다.
+4. Rank error 의 감소율 $-\Delta E_{ab} / E(\mathbf{P})$ 가 $t_{\mathrm{swap}}$ 보다 크면 맞바꾸고, 두 feature 를 모두 검토한 것으로 기록한다. 아니면 고른 feature 만 기록한다.
+5. 최근 $S_{\mathrm{con}}$ 번 반복의 감소율이 $t_{\mathrm{con}}$ 보다 작거나 반복이 $S_{\mathrm{max}}$ 번이면 멈추고, 그동안 rank error 가 가장 작았던 배열을 $\mathbf{P}^{\ast}$ 로 정한다. 아니면 2 로 돌아간다.
 
 원 논문의 실험 설정은 아래 Table 3 이다 [[1](#ref-1)].
 
@@ -293,7 +293,7 @@ Table 4. Computational cost
 
 #### Interpretation
 
-탐색은 rank error 를 늘리지 않으므로 초기 배열보다 나빠지지 않는다. 멈춘 배열은 local optimum 일 수 있고, 전역 최적이라는 보장은 없다. 초기 배열을 여러 개 두고 rank error 가 가장 작은 결과를 고르면 이 위험이 줄어든다.
+$t_{\mathrm{swap}}$ 이 0 이상이면 탐색은 rank error 를 늘리지 않는다. 음수로 두면 rank error 가 커지는 맞바꾸기도 허용하여 local optimum 을 벗어날 수 있다. 멈춘 배열은 local optimum 일 수 있고, 전역 최적이라는 보장은 없다. 초기 배열을 여러 개 두고 rank error 가 가장 작은 결과를 고르면 이 위험이 줄어든다.
 
 ### 6.4 Image Generation
 
@@ -368,7 +368,7 @@ Feature 9 개를 세 묶음 (A–C, D–F, G–I) 으로 두고 3 × 3 격자에
 - (b) 탐색이 멈춘 배열이다. 같은 묶음의 feature 가 이웃한 pixel 에 모여 있다.
 - (c) 반복마다의 $E_1$ 이다. 467 에서 249 로 줄어든다. Feature 9 개를 한 번씩 더 검토해도 줄지 않아 탐색을 멈췄다. 빨간 점선은 배열 362,880 개를 모두 계산한 최솟값 244 이다.
 
-탐색은 전역 최솟값보다 5 만큼 큰 local optimum 에서 멈췄다. 무작위 초기 배열 1,000 개에서 같은 탐색을 되풀이하면 30.1 % 가 244 에 이르고, 나머지도 249 를 넘지 않는다. 이 비율은 이 예제의 값이며, feature 가 많은 data 에는 적용되지 않는다.
+탐색은 전역 최솟값보다 5 만큼 큰 local optimum 에서 멈췄다. 무작위 초기 배열 1,000 개에서 같은 탐색을 되풀이하면 26.9 % 가 244 에 이르고, 나머지도 249 를 넘지 않는다. 이 비율은 이 예제의 값이며, feature 가 많은 data 에는 적용되지 않는다.
 
 그림과 숫자는 아래 명령으로 다시 얻는다. `numpy`, `scipy`, `matplotlib` 이 필요하다.
 
@@ -456,6 +456,8 @@ Rank error 와 예측 성능은 다른 양이므로 따로 평가한다. IGTD �
 ```
 
 두 해가 같다는 보장은 없다. 서로 상관이 높은 두 feature 가 $y$ 와 무관할 수 있고, 서로 독립인 두 feature 의 상호작용이 예측에 중요할 수 있다.
+
+원 논문의 약물 반응 예측에서 IGTD image 로 학습한 CNN 의 평균 $R^2$ 는 두 data 모두 비교한 방법 가운데 가장 높았으나, REFINED image 로 학습한 CNN 과의 차이는 통계적으로 유의하지 않았다 [[1](#ref-1)]. 이 결과는 그 data 의 결과이므로, 자기 data 에서는 다시 비교한다.
 
 평가 지표는 아래 Table 8 이다.
 
