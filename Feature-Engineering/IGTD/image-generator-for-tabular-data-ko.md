@@ -1,6 +1,6 @@
 # Image Generator for Tabular Data
-Version 4 | Created: 2026-12-22 | Updated: 2026-12-22 11:19 CST<br>
-총 829 줄 | 읽기 약 50 분 | 이해 약 3 시간 (이공계 학부 4학년 기준)
+Version 5 | Created: 2026-12-22 | Updated: 2026-12-22 11:35 CST<br>
+총 910 줄 | 읽기 약 60 분 | 이해 약 3 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -18,10 +18,12 @@ Version 4 | Created: 2026-12-22 | Updated: 2026-12-22 11:19 CST<br>
     - [7.2 Nine Features](#72-nine-features)
 - [8. Application](#8-application)
     - [8.1 Distance Selection](#81-distance-selection)
-    - [8.2 Evaluation](#82-evaluation)
-    - [8.3 Data Leakage](#83-data-leakage)
-    - [8.4 Virtual Metrology](#84-virtual-metrology)
-    - [8.5 Ablation Study](#85-ablation-study)
+    - [8.2 Image Size](#82-image-size)
+    - [8.3 Evaluation](#83-evaluation)
+    - [8.4 Data Leakage](#84-data-leakage)
+    - [8.5 Virtual Metrology](#85-virtual-metrology)
+    - [8.6 Ablation Study](#86-ablation-study)
+    - [8.7 Limitations](#87-limitations)
 - [9. Implementation](#9-implementation)
 - [10. Further Work](#10-further-work)
 - [References](#references)
@@ -48,7 +50,7 @@ Version 4 | Created: 2026-12-22 | Updated: 2026-12-22 11:19 CST<br>
 
 1. IGTD 가 feature 를 pixel 에 배치하는 원리를 식과 숫자 예제로 재현한다.
 2. IGTD 가 보장하는 것과 보장하지 않는 것을 가린다.
-3. 자기 data 에 IGTD 를 적용할 때 거리, 평가 지표, data 분할을 정한다.
+3. 자기 data 에 IGTD 를 적용할 때 거리, image 크기, 평가 지표, data 분할을 정한다.
 4. 강의 slide 를 만든다.
 
 **Non-Goal**:
@@ -60,8 +62,9 @@ Version 4 | Created: 2026-12-22 | Updated: 2026-12-22 11:19 CST<br>
 
 1. IGTD 는 feature 거리의 순위와 pixel 거리의 순위가 맞도록 feature 의 위치를 맞바꾸어 배열 하나를 정한다 ([꼭지 6](#6-principle)).
     - Feature 4 개의 예제에서 rank error 는 12 에서 최솟값 4 로 줄어든다 ([7.1](#71-four-features)).
-2. IGTD 는 feature 값을 잃지 않지만, 전역 최적 배열과 예측 성능의 향상은 보장하지 않는다 ([6.4](#64-image-generation), [7.2](#72-nine-features), [8.2](#82-evaluation)).
-3. 거리는 validation 점수로 고르고, 배열은 training set 에서만 정하며, rank error 와 예측 지표를 따로 평가한다 ([꼭지 8](#8-application)).
+2. IGTD 는 feature 값을 잃지 않지만, 전역 최적 배열과 예측 성능의 향상은 보장하지 않는다 ([6.4](#64-image-generation), [7.2](#72-nine-features), [8.3](#83-evaluation)).
+    - IGTD 는 같은 pattern 이 image 의 다른 위치에서 같은 뜻을 갖는 것도 보장하지 않는다 ([8.7](#87-limitations)).
+3. 거리는 validation 점수로 고르고, image 크기는 pixel 의 수가 feature 의 수와 같은 정사각형에 가까운 격자로 두고, 배열은 training set 에서만 정하며, rank error 와 예측 지표를 따로 평가한다 ([꼭지 8](#8-application)).
 4. 강의에 쓸 IGTD 의 원리, 숫자 예제, 적용 방법은 [강의 slide](https://ykim2718.github.io/AIML/Feature-Engineering/IGTD/IGTD_Lecture_Slides.html) 에 있다.
 
 ## 3. Notation
@@ -365,7 +368,60 @@ $E_1$ 의 감소율은 $1 - 4/12 = 66.7$ % 이다. 배열 24 개를 모두 계�
 
 ### 7.2 Nine Features
 
-Feature 9 개를 세 묶음 (A–C, D–F, G–I) 으로 두고 3 × 3 격자에 배치한 결과는 아래 Fig 4 이다.
+Feature 9 개를 세 묶음 (A–C, D–F, G–I) 으로 두고 3 × 3 격자에 배치한다. Sample 은 2 개이고, feature 의 값은 아래 Table 7 이다.
+
+Table 7. Values of nine features
+
+| Sample | A | B | C | D | E | F | G | H | I |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| $x_{1i}$ | 0.00 | 0.12 | 0.30 | 3.00 | 3.20 | 3.30 | 6.00 | 6.20 | 6.40 |
+| $x_{2i}$ | 0.00 | 0.25 | 0.50 | 0.00 | 0.20 | 0.40 | 0.00 | 0.15 | 0.40 |
+
+식 (1) 의 Euclidean 거리는 아래이다. 행과 열의 차례는 A 부터 I 까지이며, 소수 셋째 자리에서 반올림했다.
+
+```math
+\mathbf{D}^{F} = \begin{bmatrix}
+0 & 0.28 & 0.58 & 3.00 & 3.21 & 3.32 & 6.00 & 6.20 & 6.41 \\
+0.28 & 0 & 0.31 & 2.89 & 3.08 & 3.18 & 5.89 & 6.08 & 6.28 \\
+0.58 & 0.31 & 0 & 2.75 & 2.92 & 3.00 & 5.72 & 5.91 & 6.10 \\
+3.00 & 2.89 & 2.75 & 0 & 0.28 & 0.50 & 3.00 & 3.20 & 3.42 \\
+3.21 & 3.08 & 2.92 & 0.28 & 0 & 0.22 & 2.81 & 3.00 & 3.21 \\
+3.32 & 3.18 & 3.00 & 0.50 & 0.22 & 0 & 2.73 & 2.91 & 3.10 \\
+6.00 & 5.89 & 5.72 & 3.00 & 2.81 & 2.73 & 0 & 0.25 & 0.57 \\
+6.20 & 6.08 & 5.91 & 3.20 & 3.00 & 2.91 & 0.25 & 0 & 0.32 \\
+6.41 & 6.28 & 6.10 & 3.42 & 3.21 & 3.10 & 0.57 & 0.32 & 0
+\end{bmatrix} \hspace{5em} (13)
+```
+
+반올림하기 전의 거리로 36 쌍에 매긴 순위는 아래이다.
+
+```math
+\mathbf{R} = \begin{bmatrix}
+0 & 3 & 9 & 16.5 & 24.5 & 26 & 31 & 34 & 36 \\
+3 & 0 & 5 & 13 & 20 & 22 & 29 & 32 & 35 \\
+9 & 5 & 0 & 11 & 15 & 19 & 28 & 30 & 33 \\
+16.5 & 13 & 11 & 0 & 4 & 7 & 16.5 & 23 & 27 \\
+24.5 & 20 & 15 & 4 & 0 & 1 & 12 & 18 & 24.5 \\
+26 & 22 & 19 & 7 & 1 & 0 & 10 & 14 & 21 \\
+31 & 29 & 28 & 16.5 & 12 & 10 & 0 & 2 & 8 \\
+34 & 32 & 30 & 23 & 18 & 14 & 2 & 0 & 6 \\
+36 & 35 & 33 & 27 & 24.5 & 21 & 8 & 6 & 0
+\end{bmatrix} \hspace{5em} (14)
+```
+
+3 × 3 격자의 pixel 36 쌍의 순위는 아래 Table 8 이다.
+
+Table 8. Average ranks of 36 pixel pairs
+
+| Distance | Pairs | Average rank |
+| :---: | :---: | :---: |
+| 1 | 12 | 6.5 |
+| $\sqrt{2}$ | 8 | 16.5 |
+| 2 | 6 | 23.5 |
+| $\sqrt{5}$ | 8 | 30.5 |
+| $\sqrt{8}$ | 2 | 35.5 |
+
+배열을 행 순서로 읽으면 초기 배열은 A, E, H, F, C, G, I, D, B 이고, 탐색이 멈춘 배열은 H, G, I, F, D, B, E, C, A 이다. 식 (14) 와 Table 8 의 순위를 식 (5) 에 넣으면 $E_1$ 은 초기 배열에서 467, 멈춘 배열에서 249 이다. 두 배열과 탐색 과정은 아래 Fig 4 이다.
 
 <img src="image-generator-for-tabular-data-ko_fig/fig4.svg" width="800" style="max-width: 100%;" alt="Fig 4">
 
@@ -387,9 +443,9 @@ python3 src/igtd_worked_example.py --output-folder image-generator-for-tabular-d
 
 ### 8.1 Distance Selection
 
-Feature 거리는 어떤 관계를 가깝다고 볼지를 정하며, validation 점수로 고른다. 후보는 아래 Table 7 이다.
+Feature 거리는 어떤 관계를 가깝다고 볼지를 정하며, validation 점수로 고른다. 후보는 아래 Table 9 이다.
 
-Table 7. Feature distances
+Table 9. Feature distances
 
 <table>
   <tr>
@@ -454,21 +510,36 @@ Table 7. Feature distances
 
 상관이 음수인 쌍은 거리에 따라 위치가 갈린다. $r = -0.9$ 이면 $1 - r = 1.9$ 로 가장 먼 쪽이고, $1 - |r| = 0.1$ 로 가까운 쪽이다. 반대로 움직이는 두 feature 를 한 kernel 에 넣으려면 $1 - |r|$ 를 쓴다.
 
-### 8.2 Evaluation
+### 8.2 Image Size
+
+$H$ 와 $W$ 는 $HW = N$ 인 쌍 가운데 차이가 가장 작은 쌍으로 둔다. $N = 100$ 이면 10 × 10 이다. 위아래나 좌우로 맞닿은 pixel 쌍은 아래 식의 개수이며, $HW$ 가 같으면 $H + W$ 가 작을수록 많다. 이 선택은 이 문서의 자체 제안이다.
+
+```math
+H(W - 1) + W(H - 1) = 2HW - H - W \hspace{15em} (15)
+```
+
+$N$ 이 소수이거나 $H$ 와 $W$ 의 차이가 커지면, 아래 두 방법 가운데 하나로 두 수를 맞춘다.
+
+- **Feature 선택**: $HW$ 를 $N$ 보다 작게 정하고, training set 에서 분산이 큰 feature $HW$ 개만 쓴다. 표준화하면 모든 분산이 1 이 되므로, 분산은 표준화하기 전에 구한다. 뺀 feature 의 값은 image 에 남지 않는다.
+- **빈 pixel**: $HW$ 를 $N$ 보다 크게 정하고, 표준화한 data 에 값이 모두 0 인 열 $HW - N$ 개를 더한다. Feature 의 값은 모두 남는다. 빈 열과 표준화한 feature 의 Euclidean 거리는 모두 $\sqrt{M}$ 이고 빈 열끼리의 거리는 0 이므로, 빈 열은 서로 가까운 feature 로 배치된다. 상관 거리는 값이 일정한 열에서 정의되지 않으므로 쓰지 않는다.
+
+예를 들어 $N = 97$ 이면 분산이 큰 feature 81 개를 골라 9 × 9 로 두거나, 빈 열 3 개를 더해 10 × 10 으로 둔다. 두 방법은 validation 점수로 고른다.
+
+### 8.3 Evaluation
 
 Rank error 와 예측 성능은 다른 양이므로 따로 평가한다. IGTD 의 배열은 $y$ 없이 식 (7) 로 정하지만, 예측에 가장 좋은 배열은 아래 식의 해이다. $\mathcal{L}$ 은 예측 loss 이다.
 
 ```math
-\mathrm{arg\,min}_{\mathbf{P} \in \mathcal{P}_N} \min_{\theta} \mathcal{L}(y, f_{\theta}(\mathrm{reshape}_{H,W}(\mathbf{P}\mathbf{x}))) \hspace{12em} (13)
+\mathrm{arg\,min}_{\mathbf{P} \in \mathcal{P}_N} \min_{\theta} \mathcal{L}(y, f_{\theta}(\mathrm{reshape}_{H,W}(\mathbf{P}\mathbf{x}))) \hspace{12em} (16)
 ```
 
 두 해가 같다는 보장은 없다. 서로 상관이 높은 두 feature 가 $y$ 와 무관할 수 있고, 서로 독립인 두 feature 의 상호작용이 예측에 중요할 수 있다.
 
 원 논문의 약물 반응 예측에서 IGTD image 로 학습한 CNN 의 평균 $R^2$ 는 두 data 모두 비교한 방법 가운데 가장 높았으나, REFINED image 로 학습한 CNN 과의 차이는 통계적으로 유의하지 않았다 [[1](#ref-1)]. 이 결과는 그 data 의 결과이므로, 자기 data 에서는 다시 비교한다.
 
-평가 지표는 아래 Table 8 이다.
+평가 지표는 아래 Table 10 이다.
 
-Table 8. Evaluation metrics
+Table 10. Evaluation metrics
 
 | Quality | Metric | Better |
 | :---: | :---: | :---: |
@@ -485,16 +556,16 @@ Table 8. Evaluation metrics
 $NP(k)$ 는 이웃이 얼마나 보존되었는지를 잰 값이다. $\mathcal{N}^{F}_i(k)$ 와 $\mathcal{N}^{P}_i(k)$ 는 feature $i$ 에서 가장 가까운 feature $k$ 개를 각각 feature 거리와 pixel 거리로 고른 집합이다. 거리가 같을 때 고르는 순서를 미리 정한다.
 
 ```math
-NP(k) = \frac{1}{Nk} \sum_{i=1}^{N} |\mathcal{N}^{F}_i(k) \cap \mathcal{N}^{P}_i(k)| \hspace{15em} (14)
+NP(k) = \frac{1}{Nk} \sum_{i=1}^{N} |\mathcal{N}^{F}_i(k) \cap \mathcal{N}^{P}_i(k)| \hspace{15em} (17)
 ```
 
 $S_{\mathrm{arr}}$ 는 초기 배열 $B$ 개로 배열 탐색과 CNN 학습을 되풀이하여 얻은 $R^2_1, \ldots, R^2_B$ 의 표준편차이다.
 
 ```math
-S_{\mathrm{arr}} = \mathrm{std}(R^2_1, \ldots, R^2_B) \hspace{19em} (15)
+S_{\mathrm{arr}} = \mathrm{std}(R^2_1, \ldots, R^2_B) \hspace{19em} (18)
 ```
 
-### 8.3 Data Leakage
+### 8.4 Data Leakage
 
 배열은 training set 에서만 정한다. IGTD 는 $y$ 를 쓰지 않지만, 전체 data 로 거리를 구하면 test set 의 분포가 배열에 들어간다.
 
@@ -503,17 +574,17 @@ S_{\mathrm{arr}} = \mathrm{std}(R^2_1, \ldots, R^2_B) \hspace{19em} (15)
 3. 같은 scaler 와 $\mathbf{P}^{\ast}$ 를 validation set 과 test set 에 적용한다.
 4. Validation 점수로 거리와 hyperparameter 를 고르고, test set 은 마지막 평가에 한 번 쓴다.
 
-### 8.4 Virtual Metrology
+### 8.5 Virtual Metrology
 
 Virtual metrology 에서는 온도, 압력, RF power, 유량 같은 공정 변수를 IGTD 로 배치하고, CNN 으로 wafer 의 두께 profile 을 예측한다.
 
 입력 image 와 출력 wafer 의 공간은 다르다. 입력의 격자는 feature 의 통계적 관계로 만든 인공 공간이고, 출력의 좌표는 wafer 의 실제 측정 위치이다. 따라서 입력 image 의 위치를 wafer 의 위치로 해석하지 않는다.
 
-### 8.5 Ablation Study
+### 8.6 Ablation Study
 
-IGTD 의 효과는 아래 Table 9 의 실험을 견주어 가린다. 이 실험 구성은 이 문서의 자체 제안이다.
+IGTD 의 효과는 아래 Table 11 의 실험을 견주어 가린다. 이 실험 구성은 이 문서의 자체 제안이다.
 
-Table 9. Ablation experiments
+Table 11. Ablation experiments
 
 | Experiment | Representation | Model | Question |
 | :---: | :---: | :---: | :---: |
@@ -527,6 +598,14 @@ Table 9. Ablation experiments
 | E8 | Feature token | Set Transformer | 배열이 필요한가 |
 
 모든 실험에서 data 분할, 학습 횟수, seed 를 같게 두고, E3 부터 E6 까지는 CNN 구조도 같게 둔다. E6 가 E3 보다 좋지 않으면 배열 최적화의 효과가 없는 것이고, E1 보다 좋지 않으면 image 로 바꿀 이유가 없다. Wafer 공정 data 는 시간, batch, 장비를 기준으로 나누어, 같은 batch 의 wafer 가 training set 과 test set 에 함께 들지 않게 한다.
+
+### 8.7 Limitations
+
+IGTD 와 CNN 을 함께 쓸 때 남는 한계는 아래 셋이다.
+
+- **Weight sharing**: CNN 은 같은 kernel 을 모든 위치에 적용하므로, 같은 pattern 이 위치가 달라도 같은 뜻일 때 유리하다. IGTD 의 격자에서는 위치마다 다른 feature 가 놓이므로 이 조건이 보장되지 않는다. Fig 4 의 (b) 에서 나란한 H, G 에 곱하는 두 weight 는 나란한 E, C 에도 똑같이 곱해진다. Weight sharing 이 없는 MLP 와의 비교는 Table 11 의 E2 와 E6 이다.
+- **세 feature 이상의 상호작용**: 식 (5) 와 식 (6) 은 feature 쌍의 순위만 더한다. $x_1$ 과 $x_2$ 가 서로 독립이고 각각 1 과 −1 을 같은 확률로 가지면, $x_3 = x_1 x_2$ 는 두 feature 로 정해지지만 세 쌍의 상관계수는 모두 0 이다. 상관 거리로는 이 관계가 배열에 반영되지 않는다.
+- **Distribution shift**: $\mathbf{P}^{\ast}$ 는 training set 의 거리로 정해 고정한다. 새 data 에서 feature 사이의 관계가 바뀌면 가까이 놓인 feature 가 더는 비슷하지 않을 수 있다. 새 data 와 validation set 에서 같은 수의 sample 로 $\mathbf{R}$ 을 각각 다시 구하고, $\mathbf{P}^{\ast}$ 의 $E_1$ 을 비교하면 이 변화를 확인할 수 있다. 이 확인 방법은 이 문서의 자체 제안이다.
 
 ## 9. Implementation
 
@@ -567,11 +646,11 @@ print(images_train.shape, images_test.shape)  # (160, 1, 10, 10) (40, 1, 10, 10)
 - **무엇을 하는가**: Pixel 거리가 가까운 쌍의 순위 차이에 큰 가중치를 주어, CNN 의 kernel 에 함께 드는 관계를 먼저 맞춘다.
 
 ```math
-E_{\mathrm{local}}(\mathbf{P}) = \sum_{i \lt j} \frac{1}{1 + D^{P}_{ij}} |R'_{ij} - Q_{ij}| \hspace{15em} (16)
+E_{\mathrm{local}}(\mathbf{P}) = \sum_{i \lt j} \frac{1}{1 + D^{P}_{ij}} |R'_{ij} - Q_{ij}| \hspace{15em} (19)
 ```
 
 - **왜 지금인가**: 식 (5) 는 모든 쌍을 같은 무게로 보지만, 한 kernel 에 드는 쌍은 일부이다. 3 × 3 kernel 하나에는 feature 9 개의 36 쌍만 든다.
-- **무엇이 필요한가**: 같은 CNN 에서 식 (5) 와 식 (16) 의 배열을 비교한 validation 점수.
+- **무엇이 필요한가**: 같은 CNN 에서 식 (5) 와 식 (19) 의 배열을 비교한 validation 점수.
 
 **Supervised IGTD**:
 
@@ -584,7 +663,7 @@ E_{\mathrm{local}}(\mathbf{P}) = \sum_{i \lt j} \frac{1}{1 + D^{P}_{ij}} |R'_{ij
 - **무엇을 하는가**: 예측 loss 와 rank error 를 함께 줄인다. $\alpha \ge 0$ 는 rank error 의 가중치이다.
 
 ```math
-\min_{\mathbf{P}, \theta} \left[ \mathcal{L}(\mathbf{P}, \theta) + \alpha E(\mathbf{P}) \right] \hspace{19em} (17)
+\min_{\mathbf{P}, \theta} \left[ \mathcal{L}(\mathbf{P}, \theta) + \alpha E(\mathbf{P}) \right] \hspace{19em} (20)
 ```
 
 - **왜 지금인가**: Gumbel-Sinkhorn 방법으로 permutation 을 미분할 수 있는 행렬로 근사할 수 있다 [[6](#ref-6)].
@@ -595,7 +674,7 @@ E_{\mathrm{local}}(\mathbf{P}) = \sum_{i \lt j} \frac{1}{1 + D^{P}_{ij}} |R'_{ij
 - **무엇을 하는가**: 통계적 거리, 물리적 거리, target 관련 거리를 섞는다. $a$, $b$, $c$ 는 0 이상이고 합이 1 이다.
 
 ```math
-D^{F}_{ij} = a D^{\mathrm{stat}}_{ij} + b D^{\mathrm{phys}}_{ij} + c D^{\mathrm{target}}_{ij} \hspace{15em} (18)
+D^{F}_{ij} = a D^{\mathrm{stat}}_{ij} + b D^{\mathrm{phys}}_{ij} + c D^{\mathrm{target}}_{ij} \hspace{15em} (21)
 ```
 
 - **왜 지금인가**: 공정 변수에는 chamber, subsystem, process step 처럼 통계만으로 드러나지 않는 관계가 기록되어 있다.
@@ -624,6 +703,7 @@ D^{F}_{ij} = a D^{\mathrm{stat}}_{ij} + b D^{\mathrm{phys}}_{ij} + c D^{\mathrm{
 
 - **Average rank**: 값이 같은 원소들이 차지하는 순위의 평균. 네 원소가 1 위부터 4 위까지 같은 값이면 모두 2.5 이다.
 - **dCor**: 두 변수의 표본 쌍 거리 행렬을 각각 중심화하여 구한 공분산을 표준화한 값. 0 에서 1 사이이다.
+- **Distribution shift**: 학습에 쓴 data 의 확률분포와 새 data 의 확률분포가 다른 상태.
 - **GAT**: graph 에서 이웃 node 의 정보를 attention weight 로 가중 평균하는 신경망.
 - **Kernel**: convolution layer 에서 이웃한 pixel 의 값에 곱해 더하는 작은 weight 행렬. 모든 위치에서 같은 값을 쓴다.
 - **Local optimum**: 한 번의 맞바꾸기로는 목적 함수가 더 줄지 않는 배열.
@@ -637,6 +717,7 @@ D^{F}_{ij} = a D^{\mathrm{stat}}_{ij} + b D^{\mathrm{phys}}_{ij} + c D^{\mathrm{
 - **Spearman correlation**: 두 변수를 평균 순위로 바꾼 뒤 구한 Pearson 상관계수.
 - **t-SNE**: 고차원에서 점 쌍이 이웃일 확률과 저차원에서 이웃일 확률 사이의 Kullback-Leibler divergence 를 최소화하는 좌표를 구하는 차원 축소.
 - **Virtual metrology**: 공정 중에 얻은 장비 data 로 계측값을 예측하는 것.
+- **Weight sharing**: 한 layer 의 여러 위치에서 같은 weight 를 쓰는 계산 방법.
 
 ### A.2 Abbreviations
 
@@ -650,7 +731,7 @@ D^{F}_{ij} = a D^{\mathrm{stat}}_{ij} + b D^{\mathrm{phys}}_{ij} + c D^{\mathrm{
 - **MDS**: Multidimensional Scaling
 - **MLP**: Multilayer Perceptron
 - **NMI**: Normalized Mutual Information
-- **NP**: Neighborhood Preservation (식 (14)), Nondeterministic Polynomial time (NP-hard)
+- **NP**: Neighborhood Preservation (식 (17)), Nondeterministic Polynomial time (NP-hard)
 - **PCA**: Principal Component Analysis
 - **PNG**: Portable Network Graphics
 - **QAP**: Quadratic Assignment Problem
@@ -683,19 +764,19 @@ $E_2$ 의 최소화는 trace 의 최대화이고, 순위 vector 사이 상관계
 $\mathbf{R}'$ 과 $\mathbf{Q}$ 는 대칭이고 대각 원소가 0 이므로, 모든 원소의 차이 제곱합은 식 (6) 의 2 배이다. $\lVert \cdot \rVert_F$ 는 모든 원소의 제곱합의 제곱근이다.
 
 ```math
-2E_2(\mathbf{P}) = \lVert \mathbf{P}\mathbf{R}\mathbf{P}^{\top} - \mathbf{Q} \rVert_F^2 \hspace{19em} (19)
+2E_2(\mathbf{P}) = \lVert \mathbf{P}\mathbf{R}\mathbf{P}^{\top} - \mathbf{Q} \rVert_F^2 \hspace{19em} (22)
 ```
 
 제곱을 전개하면 아래이다. Permutation 은 원소의 위치만 바꾸므로 $\lVert \mathbf{P}\mathbf{R}\mathbf{P}^{\top} \rVert_F = \lVert \mathbf{R} \rVert_F$ 이다.
 
 ```math
-2E_2(\mathbf{P}) = \lVert \mathbf{R} \rVert_F^2 + \lVert \mathbf{Q} \rVert_F^2 - 2\,\mathrm{tr}(\mathbf{P}\mathbf{R}\mathbf{P}^{\top}\mathbf{Q}) \hspace{12em} (20)
+2E_2(\mathbf{P}) = \lVert \mathbf{R} \rVert_F^2 + \lVert \mathbf{Q} \rVert_F^2 - 2\,\mathrm{tr}(\mathbf{P}\mathbf{R}\mathbf{P}^{\top}\mathbf{Q}) \hspace{12em} (23)
 ```
 
 앞의 두 항은 $\mathbf{P}$ 와 무관하다. 따라서 $E_2$ 를 최소화하는 배열은 trace 를 최대화하는 배열이며, 이것이 QAP 의 형태이다.
 
 ```math
-\mathrm{arg\,min}_{\mathbf{P}} E_2(\mathbf{P}) = \mathrm{arg\,max}_{\mathbf{P}} \mathrm{tr}(\mathbf{P}\mathbf{R}\mathbf{P}^{\top}\mathbf{Q}) \hspace{12em} (21)
+\mathrm{arg\,min}_{\mathbf{P}} E_2(\mathbf{P}) = \mathrm{arg\,max}_{\mathbf{P}} \mathrm{tr}(\mathbf{P}\mathbf{R}\mathbf{P}^{\top}\mathbf{Q}) \hspace{12em} (24)
 ```
 
 ### B.2 Spearman Correlation
@@ -703,22 +784,22 @@ $\mathbf{R}'$ 과 $\mathbf{Q}$ 는 대칭이고 대각 원소가 0 이므로, �
 $\mathbf{r} \in \mathbb{R}^{K}$ 와 $\mathbf{q} \in \mathbb{R}^{K}$ 를 $\mathbf{R}'$ 과 $\mathbf{Q}$ 에서 $i \lt j$ 인 원소를 늘어놓은 vector 라 하면 식 (6) 은 아래이다.
 
 ```math
-E_2(\mathbf{P}) = \lVert \mathbf{r} \rVert^2 + \lVert \mathbf{q} \rVert^2 - 2\,\mathbf{r}^{\top}\mathbf{q} \hspace{17em} (22)
+E_2(\mathbf{P}) = \lVert \mathbf{r} \rVert^2 + \lVert \mathbf{q} \rVert^2 - 2\,\mathbf{r}^{\top}\mathbf{q} \hspace{17em} (25)
 ```
 
 배열을 바꾸면 $\mathbf{r}$ 의 원소는 순서만 바뀌므로 평균과 분산, $\lVert \mathbf{r} \rVert$ 가 그대로이다. 상관계수에서 $\mathbf{P}$ 에 따라 바뀌는 것도 $\mathbf{r}^{\top}\mathbf{q}$ 하나이므로, 두 vector 가 상수가 아니면 아래 식이 성립한다.
 
 ```math
-\mathrm{arg\,min}_{\mathbf{P}} E_2(\mathbf{P}) = \mathrm{arg\,max}_{\mathbf{P}} \mathrm{Corr}(\mathbf{r}, \mathbf{q}) \hspace{15em} (23)
+\mathrm{arg\,min}_{\mathbf{P}} E_2(\mathbf{P}) = \mathrm{arg\,max}_{\mathbf{P}} \mathrm{Corr}(\mathbf{r}, \mathbf{q}) \hspace{15em} (26)
 ```
 
 $\mathbf{r}$ 과 $\mathbf{q}$ 는 순위이므로 이 상관계수가 Spearman 상관계수이다. 거리가 같은 쌍이 없으면 아래 식으로도 구한다.
 
 ```math
-\rho_s = 1 - \frac{6E_2}{K(K^2 - 1)} \hspace{19em} (24)
+\rho_s = 1 - \frac{6E_2}{K(K^2 - 1)} \hspace{19em} (27)
 ```
 
-격자에는 거리가 같은 쌍이 많으므로 식 (24) 대신 평균 순위의 Pearson 상관계수를 계산한다.
+격자에는 거리가 같은 쌍이 많으므로 식 (27) 대신 평균 순위의 Pearson 상관계수를 계산한다.
 
 ## Appendix C. Public Implementations
 
@@ -726,9 +807,9 @@ $\mathbf{r}$ 과 $\mathbf{q}$ 는 순위이므로 이 상관계수가 Spearman �
 
 ### C.1 Official IGTD
 
-원 논문의 저자가 공개한 Python 구현이며, license 는 MIT 이다 [[7](#ref-7)]. Script 는 branch 마다 다르고, 아래 Table 10 의 다섯 파일이 모두 있는 branch 는 `MultiChannel_Image` 이다. `main` branch 에는 `IGTD_Functions.py` 와 `Example_Run.py` 만 있다.
+원 논문의 저자가 공개한 Python 구현이며, license 는 MIT 이다 [[7](#ref-7)]. Script 는 branch 마다 다르고, 아래 Table 12 의 다섯 파일이 모두 있는 branch 는 `MultiChannel_Image` 이다. `main` branch 에는 `IGTD_Functions.py` 와 `Example_Run.py` 만 있다.
 
-Table 10. Scripts of the official repository
+Table 12. Scripts of the official repository
 
 | Script | Role |
 | :---: | :---: |
@@ -797,9 +878,9 @@ model.transform(test_df, "test_images")
 
 ### C.3 Related Repositories
 
-공식 구현에서 갈라진 저장소와 응용은 아래 Table 11 이다.
+공식 구현에서 갈라진 저장소와 응용은 아래 Table 13 이다.
 
-Table 11. Related repositories
+Table 13. Related repositories
 
 | Name | Content |
 | :---: | :---: |
@@ -808,13 +889,13 @@ Table 11. Related repositories
 | VitaScreen [[11](#ref-11)] | IGTD image 와 CNN 으로 당뇨병 위험을 예측하는 응용 |
 | TINTOlib Crash Course [[12](#ref-12)] | TINTOlib 의 regression 과 classification 실습 notebook |
 
-S-IGTD 의 논문이 적은 GitHub 주소는 열리지 않아, Table 11 의 내용은 논문 초록을 따랐다.
+S-IGTD 의 논문이 적은 GitHub 주소는 열리지 않아, Table 13 의 내용은 논문 초록을 따랐다.
 
 ### C.4 Comparison
 
-두 구현의 차이는 아래 Table 12 이다.
+두 구현의 차이는 아래 Table 14 이다.
 
-Table 12. Official IGTD and TINTOlib
+Table 14. Official IGTD and TINTOlib
 
 | Criterion | Official IGTD | TINTOlib |
 | :---: | :---: | :---: |
@@ -826,4 +907,4 @@ Table 12. Official IGTD and TINTOlib
 | CNN code | Script 로 제공 | 별도 notebook 으로 제공 |
 | License | MIT | Apache 2.0 |
 
-TINTOlib 에서는 data 분할과 CNN 구조를 그대로 두고 변환 class 만 바꾸어 IGTD, DeepInsight, REFINED 의 예측 점수를 비교할 수 있다. 비교의 조건은 [8.5](#85-ablation-study) 와 같다.
+TINTOlib 에서는 data 분할과 CNN 구조를 그대로 두고 변환 class 만 바꾸어 IGTD, DeepInsight, REFINED 의 예측 점수를 비교할 수 있다. 비교의 조건은 [8.6](#86-ablation-study) 와 같다.
