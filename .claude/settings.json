@@ -1,17 +1,4 @@
 {
-  "extraKnownMarketplaces": {
-    "claude-configuration": {
-      "source": {
-        "source": "github",
-        "repo": "ykim2718/Claude-Configuration"
-      }
-    }
-  },
-  "enabledPlugins": {
-    "yrocket-md-doc@claude-configuration": true,
-    "yrocket-coding@claude-configuration": true,
-    "yrocket-slides@claude-configuration": true
-  },
   "env": {
     "TZ": "America/Chicago"
   },
@@ -37,5 +24,19 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "yrocket-md-doc@claude-configuration": true,
+    "yrocket-coding@claude-configuration": true,
+    "yrocket-slides@claude-configuration": true,
+    "yrocket-sdd@claude-configuration": true
+  },
+  "extraKnownMarketplaces": {
+    "claude-configuration": {
+      "source": {
+        "source": "github",
+        "repo": "ykim2718/Claude-Configuration"
+      }
+    }
   }
 }
