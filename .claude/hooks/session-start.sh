@@ -1,5 +1,6 @@
 #!/bin/bash
 # .claude/hooks/session-start.sh
+# version = "0.1.0+20261227"  # Semantic Versioning: Major.Minor.Patch+YYYYMMDD
 # Install the marketplace plugins so their skills load in a web session.
 #
 # .claude/settings.json names the marketplace and enables the plugin, but a
@@ -18,7 +19,7 @@ set -uo pipefail
 command -v claude >/dev/null 2>&1 || exit 0
 
 MARKETPLACE='ykim2718/Claude-Configuration'
-PLUGINS='yrocket-md-doc@claude-configuration yrocket-coding@claude-configuration'
+PLUGINS='yrocket-md-doc@claude-configuration yrocket-coding@claude-configuration yrocket-sdd@claude-configuration'
 REPO_URL='https://github.com/ykim2718/Claude-Configuration.git'
 LOG="$HOME/.claude/plugin-bootstrap.log"
 
