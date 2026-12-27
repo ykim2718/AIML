@@ -1,0 +1,7 @@
+model,A,B,C,gate,label_side
+M1,72,60,84,pass,right
+M2,36,30,42,pass,left
+M3,90,75,15,fail,bottom
+M4,85,40,55,fail,right
+M5,30,80,70,pass,left
+M6,30,15,95,pass,left

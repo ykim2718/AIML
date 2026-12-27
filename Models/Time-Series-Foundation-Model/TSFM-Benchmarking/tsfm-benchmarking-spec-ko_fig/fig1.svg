@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="606" height="144" viewBox="0 0 606 144" font-family="Inter, 'Segoe UI', 'Malgun Gothic', Arial, sans-serif" role="img">
+<title>Benchmarking Flow</title><desc>Task / Data definition → Baseline setup → Fixed test conditions → Performance / resource profiling → Pareto / suitability decision</desc>
+<rect width="606" height="144" fill="#ffffff"/>
+<text x="16" y="32" font-size="18" font-weight="600" fill="#0f172a">Benchmarking Flow</text>
+<rect x="16.0" y="52" width="89.2" height="76" rx="14" fill="#f8fafc"/>
+<text x="60.6" y="85.5" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">Task / Data</text>
+<text x="60.6" y="103.5" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">definition</text>
+<path d="M111.2 90.0H131.2M126.2 85.0L131.2 90.0L126.2 95.0" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+<rect x="137.2" y="52" width="89.2" height="76" rx="14" fill="#f8fafc"/>
+<text x="181.8" y="85.5" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">Baseline</text>
+<text x="181.8" y="103.5" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">setup</text>
+<path d="M232.4 90.0H252.4M247.4 85.0L252.4 90.0L247.4 95.0" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+<rect x="258.4" y="52" width="89.2" height="76" rx="14" fill="#f8fafc"/>
+<text x="303.0" y="85.5" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">Fixed test</text>
+<text x="303.0" y="103.5" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">conditions</text>
+<path d="M353.6 90.0H373.6M368.6 85.0L373.6 90.0L368.6 95.0" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+<rect x="379.6" y="52" width="89.2" height="76" rx="14" fill="#f8fafc"/>
+<text x="424.2" y="76.5" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">Performance</text>
+<text x="424.2" y="94.5" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">/ resource</text>
+<text x="424.2" y="112.5" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">profiling</text>
+<path d="M474.8 90.0H494.8M489.8 85.0L494.8 90.0L489.8 95.0" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+<rect x="500.8" y="52" width="89.2" height="76" rx="14" fill="#f8fafc"/>
+<text x="545.4" y="76.5" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">Pareto /</text>
+<text x="545.4" y="94.5" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">suitability</text>
+<text x="545.4" y="112.5" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">decision</text>
+</svg>
