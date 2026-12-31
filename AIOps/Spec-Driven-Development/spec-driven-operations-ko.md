@@ -1,5 +1,5 @@
 # Spec-Driven Operations (SDO)
-Version 1 | Created: 2026-12-31 | Updated: 2026-12-31 17:15 CST<br>
+Version 2 | Created: 2026-12-31 | Updated: 2026-12-31 17:21 CST<br>
 총 314 줄 | 읽기 약 20 분 | 이해 약 1 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
