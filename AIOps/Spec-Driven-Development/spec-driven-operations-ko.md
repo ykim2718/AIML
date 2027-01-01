@@ -1,12 +1,12 @@
 # Spec-Driven Operations (SDO)
-Version 7 | Created: 2026-12-31 | Updated: 2026-12-31 18:23 CST<br>
+Version 8 | Created: 2026-12-31 | Updated: 2026-12-31 18:24 CST<br>
 총 262 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
 - [3. Taxonomy and its Hierarchy](#3-taxonomy-and-its-hierarchy)
     - [3.1 Comparison](#31-comparison)
-- [4. SDO Execution Framework](#4-sdo-execution-framework)
+- [4. SDO Framework](#4-sdo-framework)
     - [4.1 Spec Components](#41-spec-components)
     - [4.2 Behavior Items](#42-behavior-items)
     - [4.3 Operations Cycle](#43-operations-cycle)
@@ -41,7 +41,7 @@ Version 7 | Created: 2026-12-31 | Updated: 2026-12-31 18:23 CST<br>
 ## 2. Summary
 
 1. SDD 는 development spec 으로 model 을 개발하고 검증하며, SDO 는 operations spec 으로 그 model 을 배포하고 운영한다 ([꼭지 3](#3-taxonomy-and-its-hierarchy)).
-2. SDO 의 실행 체계에서는 담당자가 네 요소의 operations spec 을 쓰고, operations agent 가 그 spec 의 일곱 가지 behavior 항목을 다섯 단계의 운영 순환으로 실행한다 ([꼭지 4](#4-sdo-execution-framework)).
+2. SDO 의 실행 체계에서는 담당자가 네 요소의 operations spec 을 쓰고, operations agent 가 그 spec 의 일곱 가지 behavior 항목을 다섯 단계의 운영 순환으로 실행한다 ([꼭지 4](#4-sdo-framework)).
 3. Benchmarking 한 네 사례는 SDO 의 일부를 각각 갖추고 있으나, 재학습과 재검증까지 spec 으로 정한 사례는 확인되지 않았다 ([5.2](#52-findings)).
 4. SDO 는 GitOps, intent-based operations, SRE, MLOps, AIOps 와 유사하며, 운영 기준을 development spec 과 연결한다는 점에서 다르다 ([꼭지 6](#6-comparison-with-related-technologies)).
 
@@ -87,7 +87,7 @@ Table 1. Roles of SDD and SDO
 
 재학습은 development spec 을 바꾸는가에 따라 역할이 갈린다. Feature, model 구조, algorithm 을 그대로 두고 새 data 로 다시 학습하면 SDO 이고, 셋 가운데 하나라도 바꾸면 SDD 이다.
 
-## 4. SDO Execution Framework
+## 4. SDO Framework
 
 SDO 의 실행 체계는 실행의 기준인 operations spec, 실행할 작업인 behavior 항목, 실행의 순서인 운영 순환으로 이루어진다. Operations spec 은 담당자가 쓰고 승인하며, 실행은 operations agent 가 맡는다.
 
