@@ -1,6 +1,6 @@
 # Spec-Driven Operations (SDO)
-Version 10 | Created: 2026-12-31 | Updated: 2026-12-31 18:34 CST<br>
-총 292 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
+Version 11 | Created: 2026-12-31 | Updated: 2026-12-31 18:36 CST<br>
+총 294 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -199,21 +199,22 @@ DevOps 는 개발과 운영을 모두 다루므로 SDE 전체와 비교한다. D
 
 ### 6.1 AI Agentic Operation
 
-AI Agentic Operation 은 기존 시스템의 유지보수에 AI agent 를 쓰는 운영이며, 출처에서는 AgenticOps 라고 한다 [[13](#ref-13)]. SDO 와 AI Agentic Operation 을 비교하면 아래 Table 7 이다.
+AI Agentic Operation 은 기존 시스템의 유지보수에 AI agent 를 쓰는 운영이며, 출처에서는 AgenticOps 라고 한다 [[13](#ref-13)]. SDO 는 대응을 운영 전에 spec 으로 정하고, AI Agentic Operation 은 운영 중에 agent 가 증거를 보고 다음 작업을 고른다 [[14](#ref-14)]. 이 차이에서 나오는 SDO 의 SWOT 은 아래 Table 7 이다.
 
-Table 7. SDO and AI Agentic Operation
+Table 7. SWOT of SDO against AI Agentic Operation
 
-| #     | Aspect            | SDO                                        | AI Agentic Operation                         | Source                          |
-| :---: | :---------------: | :----------------------------------------: | :------------------------------------------: | :-----------------------------: |
-| 1     | Executor          | AI agent                                   | AI agent                                     | [[13](#ref-13)]                 |
-| 2     | Basis of decision | 승인된 operations spec                     | 현재까지 모은 증거와 운영 지식               | [[14](#ref-14)]                 |
-| 3     | Response          | Spec 에 미리 적은 대응                     | 증거에 따라 agent 가 고른 다음 관측이나 작업 | [[14](#ref-14)]                 |
-| 4     | Limit of action   | Spec 에 적은 대응과 실행 방식              | 정책과 권한이 허용한 작업                    | [[14](#ref-14)]                 |
-| 5     | Unresolved case   | 적힌 대응이 없으면 담당자에게 알림         | 증거가 부족하면 멈추고 담당자에게 넘김       | [[14](#ref-14)]                 |
-| 6     | Human role        | Spec 의 작성과 승인, 정한 항목의 실행 승인 | 정책의 결정, 사전 승인되지 않은 작업의 승인  | [[14](#ref-14)] [[16](#ref-16)] |
-| 7     | Record            | Spec 의 version, 관측값, 판정, 작업        | 관측, 추론, 작업, 확인한 결과                | [[16](#ref-16)]                 |
+| #     | Category    | Item                                                                                                         | Basis                       |
+| :---: | :---------: | :----------------------------------------------------------------------------------------------------------: | :-------------------------: |
+| 1     | Strength    | 대응을 미리 승인하므로 agent 가 할 작업을 운영 전에 알 수 있다                                               | [4.2](#42-behavior-items)   |
+| 2     | Strength    | 운영 기준이 development spec 과 연결되어 개발과 운영의 기준이 이어진다                                       | [4.1](#41-spec-components)  |
+| 3     | Weakness    | Spec 에 없는 상황은 agent 가 더 조사하지 않고 담당자에게 넘긴다                                              | [4.3](#43-operations-cycle) |
+| 4     | Weakness    | 담당자가 대응을 미리 적고 계속 고쳐야 한다                                                                   | [4.3](#43-operations-cycle) |
+| 5     | Opportunity | 조사된 22 개 시스템 가운데 변경을 실행하는 것은 2 개뿐이며, 실행 권한을 넓히려면 명시된 작업 한계가 필요하다 | [[14](#ref-14)]             |
+| 6     | Opportunity | 중요한 기반 시설의 운영자는 agent 의 결정에 설명과 추적을 요구한다                                           | [[16](#ref-16)]             |
+| 7     | Threat      | 시스템의 구성이 계속 바뀌어, 고정된 규칙만으로는 조사할 수 없는 장애가 많다                                  | [[14](#ref-14)]             |
+| 8     | Threat      | AI Agentic Operation 제품도 작업별 승인과 기록을 제공하여 SDO 와의 차이가 줄어든다                           | [[16](#ref-16)]             |
 
-Source 열은 AI Agentic Operation 열의 출처이다. 둘은 AI agent 가 정해진 권한 안에서 운영 작업을 실행한다는 점에서 유사하다. 차이는 대응을 정하는 때이다. SDO 는 대응을 운영 전에 spec 으로 정하고, AI Agentic Operation 은 운영 중에 agent 가 증거를 보고 고른다. 따라서 SDO 는 agent 의 선택을 operations spec 으로 제한한 AI Agentic Operation 으로 볼 수 있으며, 이는 이 문서의 해석이다.
+Strength 와 weakness 는 SDO 의 실행 체계에서, opportunity 와 threat 는 출처에서 확인한 외부 상황에서 도출한 이 문서의 평가이다.
 
 ## References
 
@@ -290,3 +291,4 @@ Source 열은 AI Agentic Operation 열의 출처이다. 둘은 AI agent 가 정�
 - **SDO**: Spec-Driven Operations
 - **SLO**: Service Level Objective
 - **SRE**: Site Reliability Engineering
+- **SWOT**: Strengths, Weaknesses, Opportunities, and Threats
