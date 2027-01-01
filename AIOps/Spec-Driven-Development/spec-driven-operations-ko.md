@@ -1,5 +1,5 @@
 # Spec-Driven Operations (SDO)
-Version 6 | Created: 2026-12-31 | Updated: 2026-12-31 18:22 CST<br>
+Version 7 | Created: 2026-12-31 | Updated: 2026-12-31 18:23 CST<br>
 총 262 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
@@ -235,7 +235,7 @@ DevOps 는 개발과 운영을 모두 다루므로 SDE 전체와 비교한다. D
 - **development spec**: Model 개발의 범위, data schema, 구조와 algorithm, 합격 기준을 적은 문서.
 - **drift**: 운영 data 의 분포, 또는 feature 와 target 의 관계가 학습 data 와 달라지는 현상.
 - **operational feedback**: 운영 순환에서 남긴 관측값, 판정, 작업의 기록. 두 spec 을 고치는 근거가 된다.
-- **operations agent**: Operations spec 에 따라 배포, 모니터링, 유지보수를 실행하는 AI agent.
+- **operations agent**: Operations spec 에 따라 배포, 실행, 모니터링, 유지보수를 맡는 AI agent.
 - **operations spec**: 운영의 범위, 실시간 data 와 log 의 schema, 운영 절차와 대응 정책, 합격 기준을 적은 문서.
 - **revalidation**: 재학습한 model 이 합격 기준을 만족하는지 교체 전에 다시 검사하는 작업.
 - **rollback**: 운영 중인 model 을 이전 version 으로 되돌리는 작업.
