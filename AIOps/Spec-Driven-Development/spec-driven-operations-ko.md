@@ -1,5 +1,5 @@
 # Spec-Driven Operations (SDO)
-Version 12 | Created: 2026-12-31 | Updated: 2026-12-31 18:36 CST<br>
+Version 13 | Created: 2026-12-31 | Updated: 2026-12-31 19:09 CST<br>
 총 292 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
@@ -49,7 +49,7 @@ Version 12 | Created: 2026-12-31 | Updated: 2026-12-31 18:36 CST<br>
 ## 3. Taxonomy and its Hierarchy
 
 > **Definition: SDO**<br>
-> 시스템의 배포, 실행, 모니터링, 유지보수와 지속적인 운영 검증을 spec 을 기준으로 수행하는 방법론이다.
+> Development spec 과 연결된 operations spec 을 기준으로, AI agent 가 시스템의 배포, 실행, 모니터링, 유지보수를 수행하고 그 결과를 계속 검증하는 운영 방법론이다.
 
 SDE 의 대상은 spec 으로 개발하고 운영하는 모든 시스템이며, web 서비스, data 처리 program, 장비 제어 software, AI/ML model 이 그 예이다. SDE 의 작업은 판정 기준이 되는 spec 에 따라 둘로 나뉜다. Development spec 으로 판정하는 작업이 SDD, operations spec 으로 판정하는 작업이 SDO 이다. 모든 작업을 두 spec 가운데 하나로만 판정하므로, 두 범주는 겹치지 않고 빠진 작업도 없다. 이 구분에 spec 의 요소를 둘째 축으로 더하면 아래 [Fig 1](#fig-1) 이다.
 
