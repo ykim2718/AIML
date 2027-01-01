@@ -1,5 +1,5 @@
 # Spec-Driven Operations (SDO)
-Version 16 | Created: 2026-12-31 | Updated: 2027-01-01 10:53 CST<br>
+Version 17 | Created: 2026-12-31 | Updated: 2027-01-01 10:55 CST<br>
 총 410 줄 | 읽기 약 20 분 | 이해 약 1 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
@@ -12,7 +12,7 @@ Version 16 | Created: 2026-12-31 | Updated: 2027-01-01 10:53 CST<br>
     - [4.3 Operations Cycle](#43-operations-cycle)
     - [4.4 Operations Skills](#44-operations-skills)
     - [4.5 Autonomy Levels](#45-autonomy-levels)
-    - [4.6 Minimum File Structure](#46-minimum-file-structure)
+    - [4.6 Proposed File Structure](#46-proposed-file-structure)
 - [5. Benchmarking](#5-benchmarking)
     - [5.1 Cases](#51-cases)
     - [5.2 Findings](#52-findings)
@@ -215,9 +215,9 @@ Table 6. Autonomy levels of the operations agent
 
 SDO 에서 AI agent 를 활용하는 핵심 영역은 L2 이다. 모든 대응을 미리 정의할 수 있다면 AI agent 를 쓸 필요가 줄어들고, 모든 판단을 AI agent 에 맡기면 spec 을 기준으로 한다는 특성이 약해진다. 따라서 spec 은 실행 방법뿐 아니라 agent 의 판단 및 행동 범위도 정의해야 한다.
 
-### 4.6 Minimum File Structure
+### 4.6 Proposed File Structure
 
-SDO 를 Git repository 에서 구현할 때 시작할 수 있는 최소 구조는 아래와 같다.
+SDO 를 Git repository 에서 구현할 때 제안하는 구조는 아래와 같다.
 
 ```text
 project/
