@@ -1,6 +1,6 @@
 # Spec-Driven Operations (SDO)
-Version 3 | Created: 2026-12-31 | Updated: 2026-12-31 17:44 CST<br>
-총 277 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
+Version 4 | Created: 2026-12-31 | Updated: 2026-12-31 18:03 CST<br>
+총 272 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -43,7 +43,7 @@ Version 3 | Created: 2026-12-31 | Updated: 2026-12-31 17:44 CST<br>
 1. SDD 는 development spec 으로 model 을 개발하고 검증하며, SDO 는 operations spec 으로 그 model 을 배포하고 운영한다 ([꼭지 3](#3-taxonomy-and-its-hierarchy)).
 2. SDO 의 체계는 development spec 과 이어지는 네 요소의 operations spec, 일곱 가지 behavior 항목, 다섯 단계의 운영 순환으로 이루어진다 ([꼭지 4](#4-sdo-framework)).
 3. Benchmarking 한 여섯 사례는 SDO 의 일부를 각각 갖추고 있으나, 재학습과 재검증까지 spec 으로 정한 사례는 확인되지 않았다 ([5.2](#52-findings)).
-4. SDO 는 기존 운영 기술을 operations spec 하나로 묶으며, SDD 와 합치면 DevOps 와 유사하다 ([꼭지 6](#6-comparison-with-related-technologies)).
+4. SDO 는 GitOps, intent-based operations, SRE, MLOps, AIOps 와 유사하며, 운영 기준을 development spec 과 연결한다는 점에서 다르다 ([꼭지 6](#6-comparison-with-related-technologies)).
 
 ## 3. Taxonomy and its Hierarchy
 
@@ -89,7 +89,7 @@ Table 1. Roles of SDD and SDO
 
 ## 4. SDO Framework
 
-SDO 의 체계는 operations spec 의 요소, behavior 의 항목, 운영 순환의 세 부분이다.
+SDO 의 체계는 operations spec 의 네 요소, behavior 의 일곱 항목, 다섯 단계의 운영 순환이다.
 
 ### 4.1 Spec Components
 
@@ -104,29 +104,29 @@ Table 2. Operations spec linked to the development spec
 | 3     | Behavior            | Model 구조와 algorithm | 운영 절차와 대응 정책   | 재학습에 쓰는 구조와 algorithm |
 | 4     | Acceptance Criteria | Model 개발의 합격 기준 | 운영 상태의 합격 기준   | 검증에서 얻은 성능             |
 
-Operations spec 은 특정 제품에 묶이지 않는 text 파일로 적고 version 을 관리한다. Link 열은 development spec 에서 정한 값을 operations spec 이 그대로 받는 항목이다. Development spec 이 바뀌면 link 열의 항목부터 operations spec 을 고친다. Acceptance criteria 는 지표, 한계값, 측정 기간을 함께 적어, operations agent 가 합격 여부를 계산할 수 있게 한다.
+Operations spec 은 특정 제품에 묶이지 않는 text 파일로 적고 version 을 관리한다. Link 열은 operations spec 이 development spec 과 그 검증 결과에서 그대로 받는 항목이다. Development spec 이 바뀌면 link 열의 항목부터 operations spec 을 고친다. Acceptance criteria 는 지표, 한계값, 측정 기간을 함께 적어, operations agent 가 합격 여부를 계산할 수 있게 한다.
 
 ### 4.2 Behavior Items
 
-AI/ML 시스템의 behavior 항목은 아래 Table 3 의 일곱 가지이다.
+AI/ML 시스템의 behavior 항목은 아래 Table 3 이다.
 
 Table 3. Behavior items of an operations spec
 
 | #     | Item                           | Content of the spec                     |
 | :---: | :----------------------------: | :-------------------------------------: |
-| 1     | Model deployment               | 배포할 model version 과 배포 승인 조건  |
-| 2     | Model serving                  | 응답 시간과 오류율의 한계               |
-| 3     | Data and model monitoring      | 지표, 측정 기간, 측정 간격              |
-| 4     | Drift detection                | 기준 data, 비교 통계량, 한계값          |
-| 5     | Retraining and revalidation    | 재학습의 실행 조건과 재검증의 합격 기준 |
+| 1     | Model deployment               | 배포할 model version 과 배포 조건       |
+| 2     | Model serving                  | 요청 처리 방식과 지연, 오류에 대한 대응 |
+| 3     | Data and model monitoring      | 계산할 지표와 측정 간격                 |
+| 4     | Drift detection                | 기준 data 와 비교 통계량                |
+| 5     | Retraining and revalidation    | 재학습의 실행 조건과 재검증의 절차      |
 | 6     | Model replacement and rollback | 교체 조건과 되돌아갈 model version      |
 | 7     | Incident management            | 알림 대상과 담당자에게 넘기는 조건      |
 
-항목마다 실행 방식을 담당자의 승인을 받고 실행하는 것과 승인 없이 실행하는 것 가운데 하나로 정한다. 재검증에 합격한 model 만 교체하고, 합격하지 못하면 운영 중인 model 을 유지하며 담당자에게 알린다.
+한계값은 acceptance criteria 에만 적고, behavior 항목은 그 기준을 가리킨다. 항목마다 실행 방식을 담당자의 승인을 받고 실행하는 것과 승인 없이 실행하는 것 가운데 하나로 정한다. 재검증에 합격한 model 만 교체하고, 합격하지 못하면 운영 중인 model 을 유지하며 담당자에게 알린다.
 
 ### 4.3 Operations Cycle
 
-Operations agent 는 아래 다섯 단계를 되풀이한다.
+Operations agent 는 아래 단계를 되풀이한다.
 
 1. **Read**: 승인된 operations spec 의 현재 version 을 읽는다.
 2. **Observe**: 실시간 data 와 운영 log 에서 지표를 계산한다.
@@ -138,7 +138,7 @@ Operations agent 는 아래 다섯 단계를 되풀이한다.
 
 ## 5. Benchmarking
 
-Benchmarking 은 운영 기준을 문서나 파일로 정해 쓰는 공개 사례를 SDO 의 체계와 대조한 것이다.
+Benchmarking 의 대상은 운영의 기준이나 절차를 문서나 파일로 정해 쓰고, 그 방법을 공식 문서로 공개한 사례이다.
 
 ### 5.1 Cases
 
@@ -176,24 +176,28 @@ Table 5. Practices adopted from the cases
 
 ## 6. Comparison with Related Technologies
 
-기존 관련 기술과 SDO 를 비교하면 아래 Table 6 이다.
+관련 기술은 SDO 와 유사한 점을 기준으로 선정했다. SDO 의 체계에서 뽑은 아래 네 특징 가운데 둘 이상이 출처에서 확인되는 기술이 대상이다.
+
+1. **Declared criteria**: 운영의 목표나 기준을 미리 선언한다.
+2. **Continuous comparison**: 운영 중인 상태를 관측하여 목표나 기준과 계속 비교한다.
+3. **Automatic response**: 이상이 있으면 정해진 대응을 자동으로 실행한다.
+4. **AI execution**: AI 가 운영 작업을 실행한다.
+
+선정한 다섯 기술을 네 특징으로 비교하면 아래 Table 6 이다. `O` 는 출처에서 확인된 특징이고, `-` 는 확인되지 않은 특징이다.
 
 Table 6. Related technologies and SDO
 
-| #     | Technology              | Core concept                        | Relation to SDO      | Difference of SDO                   | Source          |
-| :---: | :---------------------: | :---------------------------------: | :------------------: | :---------------------------------: | :-------------: |
-| 1     | GitOps                  | 선언한 목표 상태를 기반으로 한 운영 | 기술 기반            | Model 의 성능 기준과 재학습을 포함  | [[9](#ref-9)]   |
-| 2     | Declarative operations  | 원하는 운영 상태의 정의             | Spec 의 표현 방식    | 대응 정책을 함께 정의               | [[10](#ref-10)] |
-| 3     | PaC                     | 정책의 code 화                      | 운영 제약조건의 표현 | 운영 절차와 합격 기준을 포함        | [[11](#ref-11)] |
-| 4     | IaC                     | Infrastructure 의 code 화           | 운영 환경의 구현     | Model 과 data 의 운영을 포함        | [[12](#ref-12)] |
-| 5     | MLOps                   | ML 시스템의 개발과 운영의 통합      | 적용 분야            | 운영만 다루고 기준을 spec 으로 고정 | [[13](#ref-13)] |
-| 6     | AIOps                   | AI 를 이용한 IT 운영의 자동화       | 운영 실행 수단       | AI 의 작업 범위를 spec 으로 제한    | [[14](#ref-14)] |
-| 7     | Intent-based operations | 달성 방법 없이 목표와 결과만 선언   | 유사한 방법론        | 대응 정책까지 선언                  | [[15](#ref-15)] |
-| 8     | SRE                     | 서비스 신뢰성의 관리                | 합격 기준의 표현     | Model 의 성능과 drift 를 포함       | [[16](#ref-16)] |
+| #     | Technology              | Declared criteria | Continuous comparison | Automatic response | AI execution | Difference of SDO                     | Source          |
+| :---: | :---------------------: | :---------------: | :-------------------: | :----------------: | :----------: | :-----------------------------------: | :-------------: |
+| 1     | GitOps                  | O                 | O                     | O                  | -            | Model 의 성능 기준과 재학습을 포함    | [[9](#ref-9)]   |
+| 2     | Intent-based operations | O                 | O                     | O                  | -            | 목표와 함께 대응 방법도 선언          | [[10](#ref-10)] |
+| 3     | SRE                     | O                 | O                     | -                  | -            | 대응까지 spec 으로 정해 agent 가 실행 | [[11](#ref-11)] |
+| 4     | MLOps                   | -                 | O                     | O                  | -            | 운영 기준을 development spec 과 연결  | [[12](#ref-12)] |
+| 5     | AIOps                   | -                 | -                     | O                  | O            | AI 의 작업 범위를 spec 으로 제한      | [[13](#ref-13)] |
 
-Relation 열과 difference 열은 각 출처의 정의를 SDO 의 정의와 대조한 이 문서의 판단이다. 7 행의 출처는 network 관리에 한정된 정의이다.
+SDO 는 네 특징을 모두 갖추며, 기준을 development spec 과 연결한다는 점에서 다섯 기술과 다르다. 2 행의 출처는 network 관리에 한정된 정의이다.
 
-SDD 와 SDO 를 합친 SDE 는 DevOps 와 유사하다. 둘 다 개발과 운영을 하나의 순환으로 잇고, 운영 결과를 다시 개발에 반영한다. DevOps 의 중심은 조직의 문화와 일하는 방식이고 [[17](#ref-17)], SDE 의 중심은 spec 을 기준으로 한 agent 의 실행이다.
+DevOps 는 개발과 운영을 모두 다루므로 SDE 전체와 비교한다. DevOps 와 SDE 는 개발과 운영을 하나의 순환으로 잇고, 운영 결과를 다시 개발에 반영한다는 점에서 유사하다. DevOps 의 중심은 조직의 문화와 일하는 방식이고 [[14](#ref-14)], SDE 의 중심은 spec 을 기준으로 한 agent 의 실행이다.
 
 ## References
 
@@ -216,21 +220,15 @@ SDD 와 SDO 를 합친 SDE 는 DevOps 와 유사하다. 둘 다 개발과 운영
 <a id="ref-9"></a>
 [9] OpenGitOps. [GitOps Principles](https://opengitops.dev/). Version 1.0.0.<br>
 <a id="ref-10"></a>
-[10] The Kubernetes Authors. [Controllers](https://kubernetes.io/docs/concepts/architecture/controller/). Kubernetes Documentation.<br>
+[10] Clemm, A., Ciavaglia, L., Granville, L. Z., & Tantsura, J. (2022). [Intent-Based Networking - Concepts and Definitions](https://datatracker.ietf.org/doc/html/rfc9315). RFC 9315, IRTF.<br>
 <a id="ref-11"></a>
-[11] Open Policy Agent contributors. [Open Policy Agent (OPA)](https://www.openpolicyagent.org/docs/latest/). OPA Documentation.<br>
+[11] Jones, C., Wilkes, J., Murphy, N., & Smith, C. (2017). [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/). *Site Reliability Engineering*, Google.<br>
 <a id="ref-12"></a>
-[12] HashiCorp. [What is Terraform?](https://developer.hashicorp.com/terraform/intro). HashiCorp Developer.<br>
+[12] Kazmierczak, J., Salama, K., & Huerta, V. [MLOps: Continuous delivery and automation pipelines in machine learning](https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning). Google Cloud Architecture Center.<br>
 <a id="ref-13"></a>
-[13] Kazmierczak, J., Salama, K., & Huerta, V. [MLOps: Continuous delivery and automation pipelines in machine learning](https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning). Google Cloud Architecture Center.<br>
+[13] IBM. [What is AIOps?](https://www.ibm.com/think/topics/aiops). IBM Think.<br>
 <a id="ref-14"></a>
-[14] IBM. [What is AIOps?](https://www.ibm.com/think/topics/aiops). IBM Think.<br>
-<a id="ref-15"></a>
-[15] Clemm, A., Ciavaglia, L., Granville, L. Z., & Tantsura, J. (2022). [Intent-Based Networking - Concepts and Definitions](https://datatracker.ietf.org/doc/html/rfc9315). RFC 9315, IRTF.<br>
-<a id="ref-16"></a>
-[16] Jones, C., Wilkes, J., Murphy, N., & Smith, C. (2017). [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/). *Site Reliability Engineering*, Google.<br>
-<a id="ref-17"></a>
-[17] Amazon Web Services. [What is DevOps?](https://aws.amazon.com/devops/what-is-devops/). AWS.
+[14] Amazon Web Services. [What is DevOps?](https://aws.amazon.com/devops/what-is-devops/). AWS.
 
 ---
 
@@ -264,11 +262,8 @@ SDD 와 SDO 를 합친 SDE 는 DevOps 와 유사하다. 둘 다 개발과 운영
 - **AI-DLC**: AI-Driven Development Life Cycle
 - **AIOps**: Artificial Intelligence for IT Operations
 - **DevOps**: Development and Operations
-- **IaC**: Infrastructure as Code
-- **IT**: Information Technology
 - **ML**: Machine Learning
 - **MLOps**: Machine Learning Operations
-- **PaC**: Policy as Code
 - **SDD**: Spec-Driven Development
 - **SDE**: Spec-Driven Engineering
 - **SDO**: Spec-Driven Operations
