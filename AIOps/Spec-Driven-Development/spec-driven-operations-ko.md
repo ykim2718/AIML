@@ -1,5 +1,5 @@
 # Spec-Driven Operations (SDO)
-Version 21 | Created: 2026-12-31 | Updated: 2027-01-01 11:13 CST<br>
+Version 22 | Created: 2026-12-31 | Updated: 2027-01-01 11:14 CST<br>
 총 410 줄 | 읽기 약 20 분 | 이해 약 1 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
@@ -96,7 +96,7 @@ Table 1. Roles of SDD and SDO
 SDO 의 핵심은 아래 세 가지이다.
 
 ```math
-\large \mathrm{SDO} =
+\Large \mathrm{SDO} =
 \begin{cases}
 \mathrm{Executable\ Spec} \\
 \mathrm{Spec\text{-}constrained\ Execution} \\
