@@ -1,5 +1,5 @@
 # Spec-Driven Operations (SDO)
-Version 17 | Created: 2026-12-31 | Updated: 2027-01-01 10:55 CST<br>
+Version 18 | Created: 2026-12-31 | Updated: 2027-01-01 11:00 CST<br>
 총 410 줄 | 읽기 약 20 분 | 이해 약 1 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
@@ -45,7 +45,7 @@ Version 17 | Created: 2026-12-31 | Updated: 2027-01-01 10:55 CST<br>
 ## 2. Summary
 
 1. SDD 는 development spec 으로 시스템을 개발하고 검증하며, SDO 는 operations spec 으로 그 시스템을 배포하고 운영한다 ([꼭지 3](#3-taxonomy-and-its-hierarchy)).
-2. SDO 의 핵심은 실행 가능한 spec, spec 에 의해 통제되는 실행, 지속적인 검증의 세 가지이다. Operations agent 는 spec 이 허용하는 범위에서 대응을 고르고, 실행한 결과를 acceptance criteria 로 검증한다 ([꼭지 4](#4-sdo-framework)).
+2. SDO 의 핵심은 executable **spec**, spec-constrained **execution**, continuous **verification** 의 세 가지이다 ([꼭지 4](#4-sdo-framework)).
 3. Benchmarking 한 네 사례는 SDO 의 다섯 특징 가운데 일부를 각각 갖추고 있으나, 모두 갖춘 사례는 확인되지 않았다 ([5.2](#52-findings)).
 4. SDO 는 기존 기술을 역할에 따라 통합하여 활용하며, AgenticOps 를 spec 기반으로 구현하는 방법론이다 ([꼭지 6](#6-comparison-with-related-technologies)).
 
