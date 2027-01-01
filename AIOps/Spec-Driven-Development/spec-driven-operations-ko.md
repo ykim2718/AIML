@@ -1,6 +1,6 @@
 # Spec-Driven Operations (SDO)
-Version 9 | Created: 2026-12-31 | Updated: 2026-12-31 18:27 CST<br>
-총 264 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
+Version 10 | Created: 2026-12-31 | Updated: 2026-12-31 18:34 CST<br>
+총 292 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -14,6 +14,7 @@ Version 9 | Created: 2026-12-31 | Updated: 2026-12-31 18:27 CST<br>
     - [5.1 Cases](#51-cases)
     - [5.2 Findings](#52-findings)
 - [6. Comparison with Related Technologies](#6-comparison-with-related-technologies)
+    - [6.1 AI Agentic Operation](#61-ai-agentic-operation)
 - [References](#references)
 - [Appendix A. Terminology](#appendix-a-terminology)
     - [A.1 Glossary](#a1-glossary)
@@ -43,7 +44,7 @@ Version 9 | Created: 2026-12-31 | Updated: 2026-12-31 18:27 CST<br>
 1. SDD 는 development spec 으로 시스템을 개발하고 검증하며, SDO 는 operations spec 으로 그 시스템을 배포하고 운영한다 ([꼭지 3](#3-taxonomy-and-its-hierarchy)).
 2. SDO 의 실행 체계에서는 담당자가 네 요소의 operations spec 을 쓰고, operations agent 가 그 spec 의 일곱 가지 behavior 항목을 다섯 단계의 운영 순환으로 실행한다 ([꼭지 4](#4-sdo-framework)).
 3. Benchmarking 한 네 사례는 SDO 의 네 특징 가운데 일부를 각각 갖추고 있으나, 모두 갖춘 사례는 확인되지 않았다 ([5.2](#52-findings)).
-4. SDO 는 GitOps, intent-based operations, SRE, MLOps, AIOps 와 유사하며, 운영 기준을 development spec 과 연결한다는 점에서 다르다 ([꼭지 6](#6-comparison-with-related-technologies)).
+4. SDO 는 GitOps, intent-based operations, SRE, MLOps, AIOps, AI Agentic Operation 과 유사하며, 운영 기준을 development spec 과 연결한다는 점에서 다르다 ([꼭지 6](#6-comparison-with-related-technologies)).
 
 ## 3. Taxonomy and its Hierarchy
 
@@ -179,21 +180,40 @@ Table 5. Practices adopted from the cases
 
 ## 6. Comparison with Related Technologies
 
-관련 기술은 SDO 와 유사한 점을 기준으로 선정했다. 유사한 점은 [꼭지 5](#5-benchmarking) 의 네 특징인 기준의 선언, 계속되는 비교, 자동 대응, AI 의 실행이며, 둘 이상이 출처에서 확인되는 기술을 골랐다. 선정한 다섯 기술을 비교하면 아래 Table 6 이고, `O` 와 `-` 의 뜻은 Table 4 와 같다.
+관련 기술은 SDO 와 유사한 점을 기준으로 선정했다. 유사한 점은 [꼭지 5](#5-benchmarking) 의 네 특징인 기준의 선언, 계속되는 비교, 자동 대응, AI 의 실행이며, 둘 이상이 출처에서 확인되는 기술을 골랐다. 선정한 여섯 기술을 비교하면 아래 Table 6 이고, `O` 와 `-` 의 뜻은 Table 4 와 같다.
 
 Table 6. Related technologies and SDO
 
-| #     | Technology              | Declared criteria | Continuous comparison | Automatic response | AI execution | Difference of SDO                     | Source          |
-| :---: | :---------------------: | :---------------: | :-------------------: | :----------------: | :----------: | :-----------------------------------: | :-------------: |
-| 1     | GitOps                  | O                 | O                     | O                  | -            | 운영 결과를 development spec 에 반영  | [[8](#ref-8)]   |
-| 2     | Intent-based operations | O                 | O                     | O                  | -            | 목표와 함께 대응 방법도 선언          | [[9](#ref-9)]   |
-| 3     | SRE                     | O                 | O                     | -                  | -            | 대응까지 spec 으로 정해 agent 가 실행 | [[10](#ref-10)] |
-| 4     | MLOps                   | -                 | O                     | O                  | -            | ML 이외의 시스템에도 적용             | [[11](#ref-11)] |
-| 5     | AIOps                   | -                 | -                     | O                  | O            | AI 의 작업 범위를 spec 으로 제한      | [[12](#ref-12)] |
+| #     | Technology              | Declared criteria | Continuous comparison | Automatic response | AI execution | Difference of SDO                     | Source                          |
+| :---: | :---------------------: | :---------------: | :-------------------: | :----------------: | :----------: | :-----------------------------------: | :-----------------------------: |
+| 1     | GitOps                  | O                 | O                     | O                  | -            | 운영 결과를 development spec 에 반영  | [[8](#ref-8)]                   |
+| 2     | Intent-based operations | O                 | O                     | O                  | -            | 목표와 함께 대응 방법도 선언          | [[9](#ref-9)]                   |
+| 3     | SRE                     | O                 | O                     | -                  | -            | 대응까지 spec 으로 정해 agent 가 실행 | [[10](#ref-10)]                 |
+| 4     | MLOps                   | -                 | O                     | O                  | -            | ML 이외의 시스템에도 적용             | [[11](#ref-11)]                 |
+| 5     | AIOps                   | -                 | -                     | O                  | O            | AI 의 작업 범위를 spec 으로 제한      | [[12](#ref-12)]                 |
+| 6     | AI Agentic Operation    | -                 | -                     | O                  | O            | 판정 기준과 대응을 spec 에 미리 선언  | [[13](#ref-13)] [[14](#ref-14)] |
 
-SDO 는 네 특징을 모두 갖추며, 기준을 development spec 과 연결한다는 점에서 다섯 기술과 다르다. 2 행의 출처는 network 관리에 한정된 정의이다.
+SDO 는 네 특징을 모두 갖추며, 기준을 development spec 과 연결한다는 점에서 여섯 기술과 다르다. 2 행의 출처는 network 관리에 한정된 정의이다.
 
-DevOps 는 개발과 운영을 모두 다루므로 SDE 전체와 비교한다. DevOps 와 SDE 는 개발과 운영을 하나의 순환으로 잇고, 운영 결과를 다시 개발에 반영한다는 점에서 유사하다. DevOps 의 중심은 조직의 문화와 일하는 방식이고 [[13](#ref-13)], SDE 의 중심은 spec 을 기준으로 한 agent 의 실행이다.
+DevOps 는 개발과 운영을 모두 다루므로 SDE 전체와 비교한다. DevOps 와 SDE 는 개발과 운영을 하나의 순환으로 잇고, 운영 결과를 다시 개발에 반영한다는 점에서 유사하다. DevOps 의 중심은 조직의 문화와 일하는 방식이고 [[15](#ref-15)], SDE 의 중심은 spec 을 기준으로 한 agent 의 실행이다.
+
+### 6.1 AI Agentic Operation
+
+AI Agentic Operation 은 기존 시스템의 유지보수에 AI agent 를 쓰는 운영이며, 출처에서는 AgenticOps 라고 한다 [[13](#ref-13)]. SDO 와 AI Agentic Operation 을 비교하면 아래 Table 7 이다.
+
+Table 7. SDO and AI Agentic Operation
+
+| #     | Aspect            | SDO                                        | AI Agentic Operation                         | Source                          |
+| :---: | :---------------: | :----------------------------------------: | :------------------------------------------: | :-----------------------------: |
+| 1     | Executor          | AI agent                                   | AI agent                                     | [[13](#ref-13)]                 |
+| 2     | Basis of decision | 승인된 operations spec                     | 현재까지 모은 증거와 운영 지식               | [[14](#ref-14)]                 |
+| 3     | Response          | Spec 에 미리 적은 대응                     | 증거에 따라 agent 가 고른 다음 관측이나 작업 | [[14](#ref-14)]                 |
+| 4     | Limit of action   | Spec 에 적은 대응과 실행 방식              | 정책과 권한이 허용한 작업                    | [[14](#ref-14)]                 |
+| 5     | Unresolved case   | 적힌 대응이 없으면 담당자에게 알림         | 증거가 부족하면 멈추고 담당자에게 넘김       | [[14](#ref-14)]                 |
+| 6     | Human role        | Spec 의 작성과 승인, 정한 항목의 실행 승인 | 정책의 결정, 사전 승인되지 않은 작업의 승인  | [[14](#ref-14)] [[16](#ref-16)] |
+| 7     | Record            | Spec 의 version, 관측값, 판정, 작업        | 관측, 추론, 작업, 확인한 결과                | [[16](#ref-16)]                 |
+
+Source 열은 AI Agentic Operation 열의 출처이다. 둘은 AI agent 가 정해진 권한 안에서 운영 작업을 실행한다는 점에서 유사하다. 차이는 대응을 정하는 때이다. SDO 는 대응을 운영 전에 spec 으로 정하고, AI Agentic Operation 은 운영 중에 agent 가 증거를 보고 고른다. 따라서 SDO 는 agent 의 선택을 operations spec 으로 제한한 AI Agentic Operation 으로 볼 수 있으며, 이는 이 문서의 해석이다.
 
 ## References
 
@@ -222,7 +242,13 @@ DevOps 는 개발과 운영을 모두 다루므로 SDE 전체와 비교한다. D
 <a id="ref-12"></a>
 [12] IBM. [What is AIOps?](https://www.ibm.com/think/topics/aiops). IBM Think.<br>
 <a id="ref-13"></a>
-[13] Amazon Web Services. [What is DevOps?](https://aws.amazon.com/devops/what-is-devops/). AWS.
+[13] Wang, Z., Pei, C., Liu, Y., et al. (2026). [Agent System Operations: Categorization, Challenges, and Future Directions](https://arxiv.org/abs/2606.01581). arXiv:2606.01581.<br>
+<a id="ref-14"></a>
+[14] Zhao, H., Qian, W., Yin, J., & Deng, S. (2026). [From AIOps Pipelines to Agentic Service Operations: A Survey of Capability, Authority, and Evidence](https://arxiv.org/abs/2611.21620). arXiv:2611.21620.<br>
+<a id="ref-15"></a>
+[15] Amazon Web Services. [What is DevOps?](https://aws.amazon.com/devops/what-is-devops/). AWS.<br>
+<a id="ref-16"></a>
+[16] Vaccaro, J. (2026). [From signal to action: The next step in Cisco AgenticOps](https://blogs.cisco.com/networking/from-signal-to-action-the-next-step-in-cisco-agenticops). Cisco Blogs.
 
 ---
 
@@ -231,6 +257,7 @@ DevOps 는 개발과 운영을 모두 다루므로 SDE 전체와 비교한다. D
 ### A.1 Glossary
 
 - **acceptance criteria**: 결과가 spec 을 만족하는지 가르는 조건.
+- **AI Agentic Operation**: 기존 시스템의 유지보수에 AI agent 를 쓰는 운영.
 - **baseline**: 이후의 관측값과 비교하려고 기준 data 에서 미리 계산한 지표의 값.
 - **benchmarking**: 공개된 사례를 같은 항목으로 대조하여, 갖춘 것과 빠진 것을 가리는 조사.
 - **development agent**: Development spec 에 따라 설계, 구현, 검증을 실행하는 AI agent.
@@ -251,6 +278,7 @@ DevOps 는 개발과 운영을 모두 다루므로 SDE 전체와 비교한다. D
 
 ### A.2 Abbreviations
 
+- **AgenticOps**: Agentic Operations
 - **AI**: Artificial Intelligence
 - **AI-DLC**: AI-Driven Development Life Cycle
 - **AIOps**: Artificial Intelligence for IT Operations
