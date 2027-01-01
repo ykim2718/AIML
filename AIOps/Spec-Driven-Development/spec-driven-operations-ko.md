@@ -1,5 +1,5 @@
 # Spec-Driven Operations (SDO)
-Version 13 | Created: 2026-12-31 | Updated: 2026-12-31 19:09 CST<br>
+Version 14 | Created: 2026-12-31 | Updated: 2026-12-31 19:11 CST<br>
 총 292 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
@@ -213,7 +213,7 @@ Table 7. SDO and AI Agentic Operation
 | 6     | Human role        | Spec 의 작성과 승인, 정한 항목의 실행 승인 | 정책의 결정, 사전 승인되지 않은 작업의 승인  | [[14](#ref-14)] [[16](#ref-16)] |
 | 7     | Record            | Spec 의 version, 관측값, 판정, 작업        | 관측, 추론, 작업, 확인한 결과                | [[16](#ref-16)]                 |
 
-Source 열은 AI Agentic Operation 열의 출처이다. 둘은 AI agent 가 정해진 권한 안에서 운영 작업을 실행한다는 점에서 유사하다. 차이는 대응을 정하는 때이다. SDO 는 대응을 운영 전에 spec 으로 정하고, AI Agentic Operation 은 운영 중에 agent 가 증거를 보고 고른다. 따라서 SDO 는 agent 의 선택을 operations spec 으로 제한한 AI Agentic Operation 으로 볼 수 있으며, 이는 이 문서의 해석이다.
+Source 열은 AI Agentic Operation 열의 출처이다. 둘은 AI agent 가 정해진 권한 안에서 운영 작업을 실행한다는 점에서 유사하다. 차이는 대응을 정하는 때이다. SDO 는 대응을 운영 전에 spec 으로 정하고, AI Agentic Operation 은 운영 중에 agent 가 증거를 보고 고른다. 따라서 SDO 는 agent 의 선택을 operations spec 으로 제한한 AI Agentic Operation 으로 볼 수 있으며, 이는 이 문서의 해석이다. 🥑
 
 ## References
 
