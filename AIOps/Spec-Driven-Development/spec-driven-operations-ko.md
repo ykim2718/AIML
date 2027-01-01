@@ -1,6 +1,6 @@
 # Spec-Driven Operations (SDO)
-Version 15 | Created: 2026-12-31 | Updated: 2026-12-31 23:10 CST<br>
-총 416 줄 | 읽기 약 20 분 | 이해 약 1 시간 (이공계 학부 4학년 기준)
+Version 16 | Created: 2026-12-31 | Updated: 2027-01-01 10:53 CST<br>
+총 410 줄 | 읽기 약 20 분 | 이해 약 1 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -222,26 +222,21 @@ SDO 를 Git repository 에서 구현할 때 시작할 수 있는 최소 구조�
 ```text
 project/
 ├── specs/
-│   ├── development-spec.yaml
-│   ├── operations-spec.yaml
-│   └── operations-schema.json
-├── sdo/
-│   ├── orchestrator.py
-│   ├── evaluator.py
-│   ├── policy_engine.py
-│   ├── agent.py
-│   ├── executor.py
-│   └── verifier.py
+│   ├── development-spec
+│   └── operations-spec
+├── operations-cycle/
 └── skills/
-    ├── diagnose/
-    │   └── SKILL.md
-    ├── retrain/
-    │   └── SKILL.md
-    └── recover/
-        └── SKILL.md
+    ├── spec-interpretation/
+    ├── system-diagnosis/
+    ├── drift-diagnosis/
+    ├── model-retraining/
+    ├── model-revalidation/
+    ├── deployment/
+    ├── recovery/
+    └── spec-improvement/
 ```
 
-`specs/` 는 두 spec 과 operations spec 의 형식을 검사하는 schema, `sdo/` 는 운영 순환을 실행하는 code, `skills/` 는 operations agent 의 skill 을 둔다. 최초 구현에서는 Kubernetes, Temporal 같은 복잡한 infrastructure 를 도입하지 않고 Python, YAML, Pydantic, scheduler, LLM API 만으로 SDO 의 기본적인 실행 가능성을 검증할 수 있다.
+`specs/` 에는 두 spec 을, `operations-cycle/` 에는 Table 4 의 단계를 실행하는 구현을, `skills/` 에는 Table 5 의 skill 을 둔다. AI/ML model 이 없는 시스템에서는 Table 5 의 3, 4, 5 행에 해당하는 폴더를 뺀다. 구현 언어와 도구는 시스템에 맞게 고른다.
 
 ## 5. Benchmarking
 
@@ -406,7 +401,6 @@ Source 열은 AgenticOps 열의 출처이다. 비교의 결론은 아래와 같�
 - **AIOps**: Artificial Intelligence for IT Operations
 - **API**: Application Programming Interface
 - **DevOps**: Development and Operations
-- **LLM**: Large Language Model
 - **ML**: Machine Learning
 - **MLOps**: Machine Learning Operations
 - **SDD**: Spec-Driven Development
