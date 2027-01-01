@@ -1,6 +1,6 @@
 # Spec-Driven Operations (SDO)
-Version 4 | Created: 2026-12-31 | Updated: 2026-12-31 18:03 CST<br>
-총 272 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
+Version 5 | Created: 2026-12-31 | Updated: 2026-12-31 18:11 CST<br>
+총 262 줄 | 읽기 약 10 분 | 이해 약 0.5 시간 (이공계 학부 4학년 기준)
 
 - [1. Purpose](#1-purpose)
 - [2. Summary](#2-summary)
@@ -42,7 +42,7 @@ Version 4 | Created: 2026-12-31 | Updated: 2026-12-31 18:03 CST<br>
 
 1. SDD 는 development spec 으로 model 을 개발하고 검증하며, SDO 는 operations spec 으로 그 model 을 배포하고 운영한다 ([꼭지 3](#3-taxonomy-and-its-hierarchy)).
 2. SDO 의 체계는 development spec 과 이어지는 네 요소의 operations spec, 일곱 가지 behavior 항목, 다섯 단계의 운영 순환으로 이루어진다 ([꼭지 4](#4-sdo-framework)).
-3. Benchmarking 한 여섯 사례는 SDO 의 일부를 각각 갖추고 있으나, 재학습과 재검증까지 spec 으로 정한 사례는 확인되지 않았다 ([5.2](#52-findings)).
+3. Benchmarking 한 네 사례는 SDO 의 일부를 각각 갖추고 있으나, 재학습과 재검증까지 spec 으로 정한 사례는 확인되지 않았다 ([5.2](#52-findings)).
 4. SDO 는 GitOps, intent-based operations, SRE, MLOps, AIOps 와 유사하며, 운영 기준을 development spec 과 연결한다는 점에서 다르다 ([꼭지 6](#6-comparison-with-related-technologies)).
 
 ## 3. Taxonomy and its Hierarchy
@@ -138,50 +138,46 @@ Operations agent 는 아래 단계를 되풀이한다.
 
 ## 5. Benchmarking
 
-Benchmarking 의 대상은 운영의 기준이나 절차를 문서나 파일로 정해 쓰고, 그 방법을 공식 문서로 공개한 사례이다.
-
-### 5.1 Cases
-
-여섯 사례를 SDO 의 체계로 대조하면 아래 Table 4 이다. `-` 는 인용한 문서에서 확인되지 않은 항목이다.
-
-Table 4. Public cases against the SDO framework
-
-| #     | Case                    | Spec                   | Acceptance criteria               | Response                     | AI agent | Link to development              | Source                      |
-| :---: | :---------------------: | :--------------------: | :-------------------------------: | :--------------------------: | :------: | :------------------------------: | :-------------------------: |
-| 1     | Argo Rollouts           | AnalysisTemplate       | 측정값의 성공 조건                | 배포의 진행, 중단, 일시 정지 | -        | -                                | [[1](#ref-1)]               |
-| 2     | OpenSLO                 | YAML 로 적은 SLO       | SLO                               | -                            | -        | -                                | [[2](#ref-2)]               |
-| 3     | SageMaker Model Monitor | constraints.json       | Data 의 제약과 한계값             | 알림                         | -        | 학습 data 로 만든 baseline       | [[3](#ref-3)] [[4](#ref-4)] |
-| 4     | Azure SRE Agent         | Incident response plan | -                                 | 장애 완화                    | 사용     | -                                | [[5](#ref-5)] [[6](#ref-6)] |
-| 5     | Itential                | 승인된 spec            | 자동화 결과의 acceptance criteria | 승인된 정책 범위의 작업      | 사용     | As-built record                  | [[7](#ref-7)]               |
-| 6     | AI-DLC Operations Agent | SLO 와 runbook         | SLO                               | 경보와 runbook               | 사용     | 다음 개발로 보내는 feedback 문서 | [[8](#ref-8)]               |
-
-1 행부터 3 행은 기준을 파일로 정하지만 AI agent 의 사용은 확인되지 않고, 4 행부터 6 행은 AI agent 가 운영 작업을 맡는다. 3 행의 SageMaker Model Monitor 는 신규 고객을 받지 않는다 [[3](#ref-3)].
-
-### 5.2 Findings
-
-여섯 사례의 문서에서 재학습과 재검증의 조건을 spec 으로 정해 자동으로 실행하는 기능은 확인되지 않았다. SageMaker Model Monitor 에서도 재학습은 알림을 받은 사용자가 할 수 있는 조치이다 [[3](#ref-3)]. Table 3 의 5 행은 SDO 가 이 사례들에 더하는 항목이다.
-
-사례에서 확인해 SDO 의 체계에 반영한 방법은 아래 Table 5 이다.
-
-Table 5. Practices adopted from the cases
-
-| #     | Case                    | Practice                                              | Place in SDO               |
-| :---: | :---------------------: | :---------------------------------------------------: | :------------------------: |
-| 1     | Argo Rollouts           | 지표, 측정 간격, 성공 조건을 한 파일에 기록           | Acceptance criteria        |
-| 2     | OpenSLO                 | 특정 제품에 묶이지 않는 형식                          | Operations spec 의 형식    |
-| 3     | SageMaker Model Monitor | 학습 data 에서 운영 기준을 도출                       | Development spec 과의 연결 |
-| 4     | Azure SRE Agent         | 조건마다 승인 실행과 자율 실행을 선택                 | Behavior 의 실행 방식      |
-| 5     | Itential                | 실제로 배포한 상태의 기록을 다음 변경의 기준으로 사용 | Record 단계                |
-| 6     | AI-DLC Operations Agent | 운영 결과를 다음 개발의 근거로 전달                   | Operational feedback       |
-
-## 6. Comparison with Related Technologies
-
-관련 기술은 SDO 와 유사한 점을 기준으로 선정했다. SDO 의 체계에서 뽑은 아래 네 특징 가운데 둘 이상이 출처에서 확인되는 기술이 대상이다.
+Benchmarking 의 대상은 공식 문서에서 SDO 의 아래 네 특징 가운데 둘 이상이 확인되는 사례이다.
 
 1. **Declared criteria**: 운영의 목표나 기준을 미리 선언한다.
 2. **Continuous comparison**: 운영 중인 상태를 관측하여 목표나 기준과 계속 비교한다.
 3. **Automatic response**: 이상이 있으면 정해진 대응을 자동으로 실행한다.
 4. **AI execution**: AI 가 운영 작업을 실행한다.
+
+### 5.1 Cases
+
+네 사례를 SDO 의 특징과 대조하면 아래 Table 4 이다. `O` 는 인용한 문서에서 확인된 특징이고, `-` 는 확인되지 않은 항목이다.
+
+Table 4. Public cases against the SDO framework
+
+| #     | Case                    | Spec                   | Declared criteria | Continuous comparison | Automatic response | AI execution | Link to development              | Source                      |
+| :---: | :---------------------: | :--------------------: | :---------------: | :-------------------: | :----------------: | :----------: | :------------------------------: | :-------------------------: |
+| 1     | Argo Rollouts           | AnalysisTemplate       | O                 | O                     | O                  | -            | -                                | [[1](#ref-1)]               |
+| 2     | SageMaker Model Monitor | constraints.json       | O                 | O                     | -                  | -            | 학습 data 로 만든 baseline       | [[2](#ref-2)] [[3](#ref-3)] |
+| 3     | Azure SRE Agent         | Incident response plan | -                 | -                     | O                  | O            | -                                | [[4](#ref-4)] [[5](#ref-5)] |
+| 4     | AI-DLC Operations Agent | SLO 와 runbook         | O                 | O                     | -                  | O            | 다음 개발로 보내는 feedback 문서 | [[6](#ref-6)]               |
+
+1 행은 배포 중의 측정값이 성공 조건을 벗어나면 배포를 중단한다. 2 행은 data 가 제약을 벗어나면 알림을 보내며, 신규 고객을 받지 않는 제품이다. 3 행은 장애가 들어오면 AI agent 가 원인을 조사하고, 설정에 따라 승인을 받거나 승인 없이 완화 작업을 실행한다. 4 행은 AI agent 가 SLO 를 추적하고 경보와 runbook 을 만든다.
+
+### 5.2 Findings
+
+네 사례의 문서에서 재학습과 재검증의 조건을 spec 으로 정해 자동으로 실행하는 기능은 확인되지 않았다. SageMaker Model Monitor 에서도 재학습은 알림을 받은 사용자가 할 수 있는 조치이다 [[2](#ref-2)]. Table 3 의 5 행은 SDO 가 이 사례들에 더하는 항목이다.
+
+사례에서 확인해 SDO 의 체계에 반영한 방법은 아래 Table 5 이다.
+
+Table 5. Practices adopted from the cases
+
+| #     | Case                    | Practice                                    | Place in SDO               |
+| :---: | :---------------------: | :-----------------------------------------: | :------------------------: |
+| 1     | Argo Rollouts           | 지표, 측정 간격, 성공 조건을 한 파일에 기록 | Acceptance criteria        |
+| 2     | SageMaker Model Monitor | 학습 data 에서 운영 기준을 도출             | Development spec 과의 연결 |
+| 3     | Azure SRE Agent         | 조건마다 승인 실행과 자율 실행을 선택       | Behavior 의 실행 방식      |
+| 4     | AI-DLC Operations Agent | 운영 결과를 다음 개발의 근거로 전달         | Operational feedback       |
+
+## 6. Comparison with Related Technologies
+
+관련 기술은 SDO 와 유사한 점을 기준으로 선정했다. [꼭지 5](#5-benchmarking) 의 네 특징인 기준의 선언, 계속된 비교, 자동 대응, AI 의 실행 가운데 둘 이상이 출처에서 확인되는 기술이 대상이다.
 
 선정한 다섯 기술을 네 특징으로 비교하면 아래 Table 6 이다. `O` 는 출처에서 확인된 특징이고, `-` 는 확인되지 않은 특징이다.
 
@@ -189,46 +185,42 @@ Table 6. Related technologies and SDO
 
 | #     | Technology              | Declared criteria | Continuous comparison | Automatic response | AI execution | Difference of SDO                     | Source          |
 | :---: | :---------------------: | :---------------: | :-------------------: | :----------------: | :----------: | :-----------------------------------: | :-------------: |
-| 1     | GitOps                  | O                 | O                     | O                  | -            | Model 의 성능 기준과 재학습을 포함    | [[9](#ref-9)]   |
-| 2     | Intent-based operations | O                 | O                     | O                  | -            | 목표와 함께 대응 방법도 선언          | [[10](#ref-10)] |
-| 3     | SRE                     | O                 | O                     | -                  | -            | 대응까지 spec 으로 정해 agent 가 실행 | [[11](#ref-11)] |
-| 4     | MLOps                   | -                 | O                     | O                  | -            | 운영 기준을 development spec 과 연결  | [[12](#ref-12)] |
-| 5     | AIOps                   | -                 | -                     | O                  | O            | AI 의 작업 범위를 spec 으로 제한      | [[13](#ref-13)] |
+| 1     | GitOps                  | O                 | O                     | O                  | -            | Model 의 성능 기준과 재학습을 포함    | [[7](#ref-7)]   |
+| 2     | Intent-based operations | O                 | O                     | O                  | -            | 목표와 함께 대응 방법도 선언          | [[8](#ref-8)]   |
+| 3     | SRE                     | O                 | O                     | -                  | -            | 대응까지 spec 으로 정해 agent 가 실행 | [[9](#ref-9)]   |
+| 4     | MLOps                   | -                 | O                     | O                  | -            | 운영 기준을 development spec 과 연결  | [[10](#ref-10)] |
+| 5     | AIOps                   | -                 | -                     | O                  | O            | AI 의 작업 범위를 spec 으로 제한      | [[11](#ref-11)] |
 
 SDO 는 네 특징을 모두 갖추며, 기준을 development spec 과 연결한다는 점에서 다섯 기술과 다르다. 2 행의 출처는 network 관리에 한정된 정의이다.
 
-DevOps 는 개발과 운영을 모두 다루므로 SDE 전체와 비교한다. DevOps 와 SDE 는 개발과 운영을 하나의 순환으로 잇고, 운영 결과를 다시 개발에 반영한다는 점에서 유사하다. DevOps 의 중심은 조직의 문화와 일하는 방식이고 [[14](#ref-14)], SDE 의 중심은 spec 을 기준으로 한 agent 의 실행이다.
+DevOps 는 개발과 운영을 모두 다루므로 SDE 전체와 비교한다. DevOps 와 SDE 는 개발과 운영을 하나의 순환으로 잇고, 운영 결과를 다시 개발에 반영한다는 점에서 유사하다. DevOps 의 중심은 조직의 문화와 일하는 방식이고 [[12](#ref-12)], SDE 의 중심은 spec 을 기준으로 한 agent 의 실행이다.
 
 ## References
 
 <a id="ref-1"></a>
 [1] Argo Project. [Analysis & Progressive Delivery](https://github.com/argoproj/argo-rollouts/blob/master/docs/features/analysis.md). GitHub.<br>
 <a id="ref-2"></a>
-[2] OpenSLO. [OpenSLO](https://github.com/OpenSLO/OpenSLO). GitHub.<br>
+[2] Amazon Web Services. [Data and model quality monitoring with Amazon SageMaker Model Monitor](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor.html). Amazon SageMaker AI Developer Guide.<br>
 <a id="ref-3"></a>
-[3] Amazon Web Services. [Data and model quality monitoring with Amazon SageMaker Model Monitor](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor.html). Amazon SageMaker AI Developer Guide.<br>
+[3] Amazon Web Services. [Schema for Constraints (constraints.json file)](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-byoc-constraints.html). Amazon SageMaker AI Developer Guide.<br>
 <a id="ref-4"></a>
-[4] Amazon Web Services. [Schema for Constraints (constraints.json file)](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-byoc-constraints.html). Amazon SageMaker AI Developer Guide.<br>
+[4] Microsoft. [Incident Response Plans in Azure SRE Agent](https://learn.microsoft.com/en-us/azure/sre-agent/incident-response-plans). Microsoft Learn.<br>
 <a id="ref-5"></a>
-[5] Microsoft. [Incident Response Plans in Azure SRE Agent](https://learn.microsoft.com/en-us/azure/sre-agent/incident-response-plans). Microsoft Learn.<br>
+[5] Microsoft. [Run Modes in Azure SRE Agent](https://learn.microsoft.com/en-us/azure/sre-agent/run-modes). Microsoft Learn.<br>
 <a id="ref-6"></a>
-[6] Microsoft. [Run Modes in Azure SRE Agent](https://learn.microsoft.com/en-us/azure/sre-agent/run-modes). Microsoft Learn.<br>
+[6] AWS Labs. [Operations Agent](https://awslabs.github.io/aidlc-workflows/guide/agents/operations-agent/). AI-DLC Workflows.<br>
 <a id="ref-7"></a>
-[7] Itential. [Spec-Driven Development - Agentic Autonomous Operations](https://www.itential.com/resource/guide/spec-driven-development/agentic-autonomous-operations/). Itential.<br>
+[7] OpenGitOps. [GitOps Principles](https://opengitops.dev/). Version 1.0.0.<br>
 <a id="ref-8"></a>
-[8] AWS Labs. [Operations Agent](https://awslabs.github.io/aidlc-workflows/guide/agents/operations-agent/). AI-DLC Workflows.<br>
+[8] Clemm, A., Ciavaglia, L., Granville, L. Z., & Tantsura, J. (2022). [Intent-Based Networking - Concepts and Definitions](https://datatracker.ietf.org/doc/html/rfc9315). RFC 9315, IRTF.<br>
 <a id="ref-9"></a>
-[9] OpenGitOps. [GitOps Principles](https://opengitops.dev/). Version 1.0.0.<br>
+[9] Jones, C., Wilkes, J., Murphy, N., & Smith, C. (2017). [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/). *Site Reliability Engineering*, Google.<br>
 <a id="ref-10"></a>
-[10] Clemm, A., Ciavaglia, L., Granville, L. Z., & Tantsura, J. (2022). [Intent-Based Networking - Concepts and Definitions](https://datatracker.ietf.org/doc/html/rfc9315). RFC 9315, IRTF.<br>
+[10] Kazmierczak, J., Salama, K., & Huerta, V. [MLOps: Continuous delivery and automation pipelines in machine learning](https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning). Google Cloud Architecture Center.<br>
 <a id="ref-11"></a>
-[11] Jones, C., Wilkes, J., Murphy, N., & Smith, C. (2017). [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/). *Site Reliability Engineering*, Google.<br>
+[11] IBM. [What is AIOps?](https://www.ibm.com/think/topics/aiops). IBM Think.<br>
 <a id="ref-12"></a>
-[12] Kazmierczak, J., Salama, K., & Huerta, V. [MLOps: Continuous delivery and automation pipelines in machine learning](https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning). Google Cloud Architecture Center.<br>
-<a id="ref-13"></a>
-[13] IBM. [What is AIOps?](https://www.ibm.com/think/topics/aiops). IBM Think.<br>
-<a id="ref-14"></a>
-[14] Amazon Web Services. [What is DevOps?](https://aws.amazon.com/devops/what-is-devops/). AWS.
+[12] Amazon Web Services. [What is DevOps?](https://aws.amazon.com/devops/what-is-devops/). AWS.
 
 ---
 
@@ -237,7 +229,6 @@ DevOps 는 개발과 운영을 모두 다루므로 SDE 전체와 비교한다. D
 ### A.1 Glossary
 
 - **acceptance criteria**: 결과가 spec 을 만족하는지 가르는 조건.
-- **as-built record**: 실제로 배포한 상태를 승인된 설계와 대조하여, 달라진 점과 그 이유를 적은 기록.
 - **baseline**: 이후의 관측값과 비교하려고 기준 data 에서 미리 계산한 지표의 값.
 - **benchmarking**: 공개된 사례를 같은 항목으로 대조하여, 갖춘 것과 빠진 것을 가리는 조사.
 - **development agent**: Development spec 에 따라 설계, 구현, 검증을 실행하는 AI agent.
@@ -269,4 +260,3 @@ DevOps 는 개발과 운영을 모두 다루므로 SDE 전체와 비교한다. D
 - **SDO**: Spec-Driven Operations
 - **SLO**: Service Level Objective
 - **SRE**: Site Reliability Engineering
-- **YAML**: YAML Ain't Markup Language
